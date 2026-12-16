@@ -51,10 +51,10 @@ a.lk { color: var(--gold-hi); font-size: 14px; }
 <main class="wrap" id="app" hidden></main>
 <div id="toast" class="toast" hidden></div>
 <script type="module">
-import { initPlay, openScanner } from "/iso-xmas/play.js";
-import { pubCode, PTS } from "/iso-xmas/ref.js";
-import { db, EV, liveRef } from "/iso-xmas/core.js";
-import { F, EVENT, KINDS, kindOf, poolAt, TEAMS, team, teamIcon, ORN_TYPES, ORN_COLORS, CAND_COLORS, starsOf, stateRef, playersCol, playerRef, shakeCol, shakeRef, voteCol, voteRef, privRef, esc, shuffle, newId, ownerGate, startSnow, weightedPick } from "/iso-xmas/core.js";
+import { initPlay, openScanner } from "/iso-xmas/play.js?v=2";
+import { pubCode, PTS } from "/iso-xmas/ref.js?v=2";
+import { db, EV, liveRef } from "/iso-xmas/core.js?v=2";
+import { F, EVENT, KINDS, kindOf, poolAt, TEAMS, team, teamIcon, ORN_TYPES, ORN_COLORS, CAND_COLORS, starsOf, stateRef, playersCol, playerRef, shakeCol, shakeRef, voteCol, voteRef, privRef, esc, shuffle, newId, ownerGate, startSnow, weightedPick } from "/iso-xmas/core.js?v=2";
 
 startSnow(document.querySelector(".snow"), 30);
 const $app = document.getElementById("app");

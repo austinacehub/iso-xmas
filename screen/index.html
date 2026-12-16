@@ -310,10 +310,10 @@ html, body { height: 100%; overflow: hidden; background: #160206; }
 </div>
 <button class="btn sm ctl" id="fs" hidden>全屏</button>
 <script type="module">
-import { startReferee } from "/iso-xmas/refrun.js";
-import { CARDS, card as cardOf, PTS, GIFT_CATS } from "/iso-xmas/ref.js";
-import { liveRef } from "/iso-xmas/core.js";
-import { F, EVENT, TEAMS, team, teamIcon, ornSvg, revealDelay, hash as h2, poolAt, starsOf, stateRef, playersCol, shakeCol, voteCol, esc, ownerGate, startSnow } from "/iso-xmas/core.js";
+import { startReferee } from "/iso-xmas/refrun.js?v=2";
+import { CARDS, card as cardOf, PTS, GIFT_CATS } from "/iso-xmas/ref.js?v=2";
+import { liveRef } from "/iso-xmas/core.js?v=2";
+import { F, EVENT, TEAMS, team, teamIcon, ornSvg, revealDelay, hash as h2, poolAt, starsOf, stateRef, playersCol, shakeCol, voteCol, esc, ownerGate, startSnow } from "/iso-xmas/core.js?v=2";
 
 const $fit = document.getElementById("fit"), $stage = document.getElementById("stage"), $scene = document.getElementById("scene"), $sky = document.getElementById("sky");
 const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $stage.style.transform = `translate(-50%, -50%) scale(${s})`; };

@@ -1,5 +1,5 @@
 // ISO 星光圣诞夜 — shared setup for the phone page, the big screen and the host console.
-import { db, auth, isRealOwner } from "/iso-xmas/fbx.js";
+import { db, auth, isRealOwner } from "/iso-xmas/fbx.js?v=2";
 import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 

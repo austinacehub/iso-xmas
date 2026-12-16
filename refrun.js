@@ -1,6 +1,6 @@
 // 在大屏（owner 登录）上跑裁判：盯着事件、玩家、状态，算好后写回。
-import { F, db, EV, stateRef, playerRef, playersCol, privRef, liveRef } from "/iso-xmas/core.js";
-import { compute, canon } from "/iso-xmas/ref.js";
+import { F, db, EV, stateRef, playerRef, playersCol, privRef, liveRef } from "/iso-xmas/core.js?v=2";
+import { compute, canon } from "/iso-xmas/ref.js?v=2";
 
 const ms = v => (v && v.toMillis ? v.toMillis() : (typeof v === "number" ? v : 0));
 const win = w => (w ? { openAt: ms(w.openAt), closeAt: ms(w.closeAt) || 0 } : null);

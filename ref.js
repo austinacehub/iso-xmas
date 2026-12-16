@@ -1,6 +1,6 @@
 // 星光裁判：从事件记录（ev 集合）重新算出每个人的星光、卡牌、对战。
 // 纯函数：同样的玩家 + 事件 + 时间 → 同样的结果。大屏（owner）跑它，把结果写回每个人的 g 字段。
-import { hash } from "/iso-xmas/core.js";
+import { hash } from "/iso-xmas/core.js?v=2";
 
 export const PTS = { reg: 5, in: 5, find: 5, net: 1, netX: 2, netCap: 30, bingo: 2, line: 5, tree: 3 };
 export const DUEL_MS = 12000;

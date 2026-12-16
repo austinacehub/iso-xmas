@@ -1,6 +1,6 @@
 // 手机端：星光任务、我的星光码、扫码、商店、卡牌、被出卡时的弹窗
-import { F, db, EV, esc, liveRef } from "/iso-xmas/core.js";
-import { CARDS, card, BINGO, GIFT_CATS, pubCode, PTS } from "/iso-xmas/ref.js";
+import { F, db, EV, esc, liveRef } from "/iso-xmas/core.js?v=2";
+import { CARDS, card, BINGO, GIFT_CATS, pubCode, PTS } from "/iso-xmas/ref.js?v=2";
 
 const ms = v => (v && v.toMillis ? v.toMillis() : (typeof v === "number" ? v : 0));
 const open = w => !!(w && w.openAt && !w.closeAt);
