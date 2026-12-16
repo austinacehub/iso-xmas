@@ -18,7 +18,6 @@ export function initPlay(ctx) {
 }
 let lastRef = 0;
 export function setSkew() {} // 旧接口：手机不再读服务器时钟（省额度），倒数用本机时间
-}
 
 async function post(t, extra) {
   try { await F.addDoc(F.collection(db, "xmas", EV, "ev"), { by: C.pid, t, ...extra, at: F.serverTimestamp() }); return true; }
