@@ -1,0 +1,71 @@
+rules_version = '2';
+// ISO 星光圣诞夜 — 独立 Firebase 项目的规则（跟 ACE Club 无关）
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email in ['austinhewach@gmail.com', 'carolchongys@gmail.com']
+        && request.auth.token.email_verified == true;
+    }
+    match /xmas/{ev} {
+      allow read: if true;
+      allow write: if isOwner();
+      function xmasText(d, k, n) { return d.get(k, '') is string && d.get(k, '').size() <= n; }
+      function xmasPlayer(d) {
+        return d.name is string && d.name.size() >= 1 && d.name.size() <= 24
+          && xmasText(d, 'phone', 20) && d.get('kind', 'member') in ['member', 'guest', 'funding', 'nonfunding']
+          && d.get('wishes', []) is list && d.get('wishes', []).size() <= 3
+          && d.get('facts', []) is list && d.get('facts', []).size() <= 3
+          && xmasText(d, 'msg', 80) && d.get('in', false) is bool
+          && d.get('team', 'deer') in ['deer', 'snow', 'ginger', 'bell', 'gift', 'cane', 'red', 'green', 'gold', 'white', 'blue', 'purple']
+          && (!('orn' in d) || (d.orn is map && d.orn.get('t', '') in ['ball', 'star', 'bell', 'heart'] && d.orn.get('c', '') is string && d.orn.get('c', '').size() <= 9));
+      }
+      match /players/{pid} {
+        allow get: if true;
+        allow list, delete: if isOwner();
+        allow create: if isOwner() || (pid.matches('^[A-Za-z0-9]{16,64}$')
+          && request.resource.data.keys().hasOnly(['name', 'phone', 'kind', 'wishes', 'facts', 'msg', 'in', 'at'])
+          && request.resource.data.at == request.time && xmasPlayer(request.resource.data));
+        allow update: if isOwner() || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone', 'kind', 'wishes', 'facts', 'msg', 'in', 'team', 'orn'])
+          && xmasPlayer(request.resource.data));
+      }
+      // 雪橇大赛: each phone keeps its own shake count for the current heat
+      match /shake/{pid} {
+        allow read, delete: if isOwner();
+        allow write: if exists(/databases/$(database)/documents/xmas/$(ev)/players/$(pid))
+          && request.resource.data.keys().hasOnly(['team', 'n', 'heat', 'at'])
+          && request.resource.data.n is int && request.resource.data.n >= 0 && request.resource.data.n <= 5000
+          && request.resource.data.team in ['deer', 'snow', 'ginger', 'bell', 'gift', 'cane', 'red', 'green', 'gold', 'white', 'blue', 'purple']
+          && request.resource.data.heat is string && request.resource.data.heat.size() <= 20;
+      }
+      // T 台灯海: one vote per phone per round
+      match /votes/{pid} {
+        allow read, delete: if isOwner();
+        allow write: if exists(/databases/$(database)/documents/xmas/$(ev)/players/$(pid))
+          && request.resource.data.keys().hasOnly(['round', 'c', 'at'])
+          && request.resource.data.c is int && request.resource.data.c >= 0 && request.resource.data.c <= 11
+          && request.resource.data.round is string && request.resource.data.round.size() <= 20;
+      }
+      // 星光事件：手机只能「新增」自己的事件（扫码、买卡、出卡、回应）；分数由大屏裁判算，手机改不了
+      match /ev/{id} {
+        allow read, delete: if isOwner();
+        allow create: if exists(/databases/$(database)/documents/xmas/$(ev)/players/$(request.resource.data.by))
+          && request.resource.data.keys().hasOnly(['by', 't', 'k', 'code', 'cell', 'card', 'd', 'dbl', 'at'])
+          && request.resource.data.at == request.time
+          && request.resource.data.t in ['scan', 'buy', 'use', 'resp']
+          && xmasText(request.resource.data, 'k', 10) && xmasText(request.resource.data, 'code', 8)
+          && xmasText(request.resource.data, 'card', 10) && xmasText(request.resource.data, 'd', 30)
+          && request.resource.data.get('cell', 0) is int && request.resource.data.get('dbl', false) is bool;
+      }
+      // 裁判写的公开资料：live/pub（星光榜、动态、对战，只有大屏和控制台读）、live/dir（名单，手机选人时读一次）、live/hb（心跳 + 时钟）
+      match /live/{d} {
+        allow read: if d != 'pub' || isOwner();
+        allow write: if isOwner();
+      }
+      // owners only
+      match /private/{d} {
+        allow read, write: if isOwner();
+      }
+    }
+  }
+}

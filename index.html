@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3D0710">
+<title>ISO 星光圣诞夜</title>
+<meta property="og:title" content="ISO Christmas Private Party · 26.12.2026">
+<meta property="og:description" content="报名、写下你的心愿，等一份为你用心准备的礼物。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Pinyon+Script&family=Cinzel:wght@500;600&family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/iso-xmas/xmas.css">
+<style>
+.wrap { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: calc(22px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom)); display: grid; gap: 16px; }
+.top { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.top .hand { font-size: 70px; line-height: 1.05; margin-top: -4px; }
+.info { display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; font-size: 13px; line-height: 1.4; }
+.info div { padding: 2px 6px; }
+.info div + div { border-left: 1px solid rgba(233,201,135,.45); }
+.info b { display: block; font-family: var(--serif); font-weight: 600; font-size: 14px; color: var(--gold-hi); }
+.kvl { font-size: 14px; line-height: 1.5; }
+.kvl .muted { display: inline-block; min-width: 92px; }
+.dots { display: flex; gap: 8px; align-items: center; }
+.dots i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,240,214,.6); display: inline-block; }
+.top .logo { height: 44px; width: auto; }
+.top h1 { margin: 0; }
+.lights { height: 26px; margin: -10px -20px 0; background: radial-gradient(circle at 22px 14px, #FFE3A8 0 3.5px, rgba(255,210,140,.35) 4px, transparent 9px) 0 0/44px 26px; opacity: .95; }
+label.f { display: grid; gap: 8px; font-size: 15px; color: var(--gold-hi); }
+label.f small, .hint { color: var(--muted); font-size: 13px; font-weight: 400; }
+.in { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid rgba(233,201,135,.35); background: rgba(255,255,255,.05); font-size: 16px; }
+.in:focus { outline: none; border-color: var(--gold); }
+textarea.in { resize: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg { display: grid; gap: 8px; }
+.seg button { min-height: 52px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; padding: 0 16px; border: 1px solid rgba(233,201,135,.3); background: transparent; color: var(--muted); }
+.seg button.on { border-color: #FFF0D6; color: #5A0A16; background: linear-gradient(180deg, #FFF3DC, #EBC98A); font-weight: 700; }
+.err { color: #FF8C9C; font-size: 13px; min-height: 18px; }
+.stars { display: flex; align-items: baseline; gap: 10px; }
+.stars b { font-family: var(--serif); font-weight: 900; font-size: 48px; line-height: 1; }
+.mission h3, .live h3 { margin: 0 0 10px; font-family: var(--cn-serif); font-size: 20px; color: var(--gold-hi); }
+.teamgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.teamgrid button { min-height: 64px; border-radius: 14px; border: 2px solid transparent; color: #111; font-weight: 700; }
+.shakebox { border-radius: 20px; padding: 26px 18px; text-align: center; display: grid; gap: 12px; color: #fff; }
+.shakebox .n { font-family: var(--serif); font-weight: 900; font-size: 72px; line-height: 1; }
+.tapzone { min-height: 120px; border-radius: 18px; border: 2px dashed rgba(255,255,255,.6); background: rgba(255,255,255,.12); font-size: 22px; font-weight: 900; color: #fff; touch-action: manipulation; }
+.cands { display: grid; gap: 12px; }
+.cands button { min-height: 70px; border-radius: 16px; border: 0; font-family: var(--serif); font-weight: 900; font-size: 22px; color: #3A0610; }
+.lightsea { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; }
+.lightsea b { font-family: var(--serif); font-weight: 900; font-size: 46px; line-height: 1.15; }
+.lightsea .sw { position: absolute; bottom: calc(30px + env(safe-area-inset-bottom)); }
+.lightsea.dark { background: #0b0103; }
+.lightsea .pulse { width: 18px; height: 18px; border-radius: 50%; background: var(--gold-hi); box-shadow: 0 0 30px var(--gold); animation: pul 1.4s ease-in-out infinite; }
+@keyframes pul { 50% { transform: scale(.5); opacity: .4; } }
+.sortlit { overflow: hidden; }
+.sortlit::before { content: ""; position: absolute; left: 50%; top: 42%; width: 1400px; height: 1400px; margin: -700px 0 0 -700px; background: repeating-conic-gradient(rgba(255,255,255,.16) 0 7deg, transparent 7deg 20deg); -webkit-mask: radial-gradient(circle, #000, transparent 60%); mask: radial-gradient(circle, #000, transparent 60%); animation: spin 24s linear infinite; pointer-events: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.sortlit > * { position: relative; }
+.sortlit .ic img { height: 240px !important; }
+.sortlit .ic { animation: popIn .9s cubic-bezier(.2,1.6,.4,1) both, bob 2.4s 1s ease-in-out infinite; filter: drop-shadow(0 10px 30px rgba(0,0,0,.35)); }
+.sortlit b, .sortlit span { color: #FFF8EC; text-shadow: 0 2px 16px rgba(0,0,0,.35); animation: rise .7s .35s both; }
+@keyframes popIn { from { transform: scale(.2) rotate(-20deg); opacity: 0; } }
+@keyframes bob { 50% { transform: translateY(-10px) rotate(3deg); } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+.starcard .sc-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.mycode { flex: none; display: grid; justify-items: center; gap: 2px; padding: 10px 14px; border-radius: 16px; border: 1px solid rgba(233,201,135,.55); background: linear-gradient(180deg, rgba(255,240,205,.14), rgba(255,240,205,.04)); color: var(--cream); font: inherit; }
+.mycode .caps { font-size: 10px; letter-spacing: .25em; color: var(--gold-hi); } .mycode b { font-family: var(--serif); font-size: 26px; letter-spacing: .12em; }
+.sealed, .giftno { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.25); font-size: 15px; } .giftno b { font-size: 26px; font-family: var(--serif); }
+.tasks .tk { padding: 12px 0; border-top: 1px solid rgba(233,201,135,.18); } .tasks .tk:first-of-type { border-top: 0; padding-top: 2px; }
+.tasks .tk > div:first-child { display: flex; flex-direction: column; gap: 2px; } .tasks .tk b { color: var(--cream); font-size: 16px; }
+.clue { margin: 8px 0 10px; font-family: var(--cn-serif); font-size: 19px; color: var(--gold-hi); line-height: 1.5; }
+.bingo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.bc { min-height: 86px; border-radius: 12px; border: 1px solid rgba(233,201,135,.35); background: rgba(255,240,205,.05); color: var(--cream); font: inherit; font-size: 12px; line-height: 1.35; padding: 8px 6px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; text-align: center; }
+.bc i { font-style: normal; font-size: 11px; color: var(--gold-hi); } .bc.done { background: linear-gradient(180deg, rgba(242,198,109,.35), rgba(242,198,109,.12)); border-color: var(--gold-hi); }
+.bc.done b { font-size: 12px; color: #FFF4D8; }
+.lastlog { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.25); font-size: 14px; }
+.giftcats { display: grid; gap: 6px; padding: 14px; border-radius: 14px; background: rgba(255,240,205,.06); border: 1px solid rgba(233,201,135,.3); }
+.giftcats b { color: var(--gold-hi); } .giftcats ol { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.giftcats li span { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; border-radius: 6px; background: var(--gold-hi); color: #3a0a10; font-weight: 800; font-size: 12px; }
+.shopgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cardbtn { display: grid; gap: 4px; justify-items: start; text-align: left; padding: 12px; border-radius: 14px; border: 1px solid rgba(233,201,135,.35); background: linear-gradient(160deg, rgba(110,14,28,.9), rgba(40,4,10,.9)); color: var(--cream); font: inherit; }
+.cardbtn:disabled { opacity: .45; } .cardbtn .ci, .mc .ci { font-size: 28px; line-height: 1; } .cardbtn b { font-size: 15px; } .cardbtn .cd, .mc .cd { font-size: 12px; opacity: .8; line-height: 1.4; }
+.cardbtn .cp { margin-top: 2px; font-weight: 800; color: var(--gold-hi); }
+.cardbtn.k-def, .mc.k-def { background: linear-gradient(160deg, rgba(20,70,60,.9), rgba(8,30,26,.9)); } .cardbtn.k-gift, .mc.k-gift { background: linear-gradient(160deg, rgba(120,84,20,.9), rgba(50,32,6,.9)); }
+.mine { display: grid; gap: 8px; } .mc { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(233,201,135,.3); background: linear-gradient(160deg, rgba(110,14,28,.9), rgba(40,4,10,.9)); }
+.mc b { display: block; font-size: 15px; } .peek { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.25); font-size: 14px; }
+.ovl[hidden], .inbox[hidden] { display: none !important; }
+.ovl { position: fixed; inset: 0; z-index: 60; background: rgba(12,1,4,.88); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 20px; }
+.ovl-in { width: min(420px, 100%); max-height: 92vh; overflow: auto; text-align: center; display: grid; gap: 4px; }
+body.noscroll { overflow: hidden; }
+.bigqr img { width: min(300px, 78vw); height: auto; border-radius: 18px; background: #fff; padding: 10px; } .bigcode { font-family: var(--serif); font-size: 52px; letter-spacing: .25em; color: var(--gold-hi); margin: 6px 0 14px; }
+.camwrap { position: relative; border-radius: 18px; overflow: hidden; background: #000; aspect-ratio: 1; } .camwrap video { width: 100%; height: 100%; object-fit: cover; }
+.camframe { position: absolute; inset: 18%; border: 3px solid rgba(255,230,170,.9); border-radius: 18px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); }
+.camwrap p { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; color: #fff; }
+.pklist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 52vh; overflow: auto; }
+.pklist button { padding: 12px 8px; border-radius: 12px; border: 1px solid rgba(233,201,135,.35); background: rgba(255,240,205,.06); color: var(--cream); font: inherit; font-size: 15px; }
+.dbl { display: flex; justify-content: center; gap: 8px; align-items: center; margin: 0 0 12px; font-size: 16px; }
+.inbox { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 20px; background: radial-gradient(80% 60% at 50% 40%, #b01530, #3a0510 70%, #12010a); animation: ibIn .4s cubic-bezier(.2,1.5,.4,1); }
+@keyframes ibIn { from { transform: scale(1.2); opacity: 0; } }
+.ib-in { width: min(420px, 100%); text-align: center; display: grid; gap: 10px; color: #FFF4E2; }
+.ib-ic { font-size: 96px; line-height: 1; animation: bob 1s ease-in-out infinite; } @keyframes bob { 50% { transform: translateY(-10px) rotate(-4deg); } }
+.ib-t { font-size: 18px; } .ib-t b { color: var(--gold-hi); font-size: 22px; } .ib-c { font-family: var(--cn-serif); font-size: 40px; font-weight: 900; }
+.ib-n { font-family: var(--serif); font-size: 64px; font-weight: 900; color: var(--gold-hi); line-height: 1; } .ib-o { display: grid; gap: 10px; margin-top: 6px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #FFF8EC; }
+.opick { display: flex; gap: 10px; flex-wrap: wrap; }
+.opick button { width: 64px; height: 64px; border-radius: 16px; border: 1px solid rgba(233,201,135,.35); background: rgba(40,4,10,.4); display: grid; place-items: center; }
+.opick button.on { border: 2px solid #FFF0D6; background: rgba(255,240,214,.14); box-shadow: 0 0 20px rgba(255,210,140,.35); }
+.cpick button { width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(255,240,214,.35); }
+.cpick button.on { border: 3px solid #FFF0D6; box-shadow: 0 0 16px rgba(255,210,140,.6); }
+.hung svg { animation: popIn .9s cubic-bezier(.2,1.6,.4,1) both, bob 2.4s 1s ease-in-out infinite; }
+.cert img { width: 100%; border-radius: 10px; display: block; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.foot { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<canvas class="snow" aria-hidden="true"></canvas>
+<main id="app" class="wrap"><p class="muted">正在打开…</p></main>
+<div id="toast" class="toast" hidden></div>
+<script src="/iso-xmas/vendor/qrcode.js"></script>
+<script type="module">
+import { initPlay, setSkew, starCard, taskPanel, shopPanel, bindPlay, GIFT_CATS } from "/iso-xmas/play.js";
+import { F, EVENT, KINDS, kindOf, poolAt, teamIcon, ORN_TYPES, ORN_COLORS, ornSvg, revealDelay, TEAMS, team, WISH_PRESETS, CAND_COLORS, starsOf, stateRef, playerRef, shakeRef, voteRef, esc, newId, startSnow } from "/iso-xmas/core.js";
+
+startSnow(document.querySelector(".snow"), 45);
+const $app = document.getElementById("app");
+const KEY = "isoXmas2026Pid";
+const qs = new URLSearchParams(location.search);
+const IN = qs.get("in") === "1";
+let pid = null;
+const hm = location.hash.match(/p=([A-Za-z0-9]{16,40})/);
+if (hm) { pid = hm[1]; try { localStorage.setItem(KEY, pid); } catch (e) {} history.replaceState(null, "", location.pathname + location.search); }
+if (!pid) { try { pid = localStorage.getItem(KEY); } catch (e) {} }
+
+const S = { p: undefined, st: {}, edit: false, painted: "", form: null, shake: { heat: null, n: 0, sent: 0, on: false }, myVote: null, voteShow: true, cert: null, checkedIn: false };
+
+const PLAY = { pid: null, getS: () => S, toast: m => toast(m), render: () => render() };
+initPlay(PLAY);
+function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3200); }
+
+// ---------- live data ----------
+F.onSnapshot(stateRef(), s => { S.st = s.exists() ? s.data() : {}; if (!s.metadata.hasPendingWrites) setSkew(S.st); render(); }, () => {});
+let unP = null;
+function watchMe() {
+  if (unP) unP();
+  PLAY.pid = pid;
+  if (!pid) { S.p = null; render(); return; }
+  unP = F.onSnapshot(playerRef(pid), s => {
+    S.p = s.exists() ? s.data() : null;
+    if (!S.p) { try { localStorage.removeItem(KEY); } catch (e) {} pid = null; }
+    if (S.p && IN && !S.p.in && !S.checkedIn) { S.checkedIn = true; F.updateDoc(playerRef(pid), { in: true }).then(() => toast("签到成功 · 星光 +5 ✨")).catch(() => {}); }
+    render();
+  }, () => { S.p = null; render(); });
+}
+watchMe();
+
+// ---------- views ----------
+function head() {
+  return `<div class="lights" aria-hidden="true"></div><div class="top"><img class="logo" src="/iso-xmas/iso-logo.png" alt="ISO">
+    <span class="hand foil">Christmas</span><span class="caps" style="font-size:13px;color:var(--cream)">Private Party</span>
+    <span class="sparkle" style="font-size:14px;letter-spacing:.6em;margin:6px 0 2px">✦ ✦ ✦</span></div>
+    <div class="info"><div><b>26/12/26</b>${EVENT.day}</div><div><b>6:00 PM</b>${EVENT.title}</div><div><b>Puchong / PJ</b>星期四公布</div></div>`;
+}
+
+function render() {
+  if (S.p === undefined) return;
+  const view = (!S.p || S.edit) ? "form" : "home";
+  if (view === "form") { if (S.painted !== "form") { S.painted = "form"; paintForm(); } return; }
+  S.painted = "home"; paintHome();
+}
+
+function blankForm(p) {
+  return { name: p?.name || "", phone: p?.phone || "", kind: p?.kind && p.kind !== "member" ? p.kind : (p ? kindOf(p.kind).id : ""), wishes: (p?.wishes || []).slice(), facts: [0, 1, 2].map(i => (p?.facts || [])[i] || ""), msg: p?.msg || "", custom: "" };
+}
+
+function paintForm() {
+  const editing = !!S.p;
+  if (!editing && S.st.regOpen === false && !IN) {
+    $app.innerHTML = head() + `<div class="card"><h3 class="serif" style="margin:0 0 8px">报名已截止</h3><p class="muted" style="margin:0">配对已经完成。如果你是今晚现场来的朋友，请扫现场的签到 QR 加入。</p></div>`;
+    return;
+  }
+  S.form = S.form || blankForm(S.p);
+  const f = S.form;
+  $app.innerHTML = head() + `
+  <form id="reg" class="card" style="display:grid;gap:18px" novalidate>
+    <div><h2 class="serif" style="margin:0;font-size:22px">${editing ? "修改我的资料" : IN ? "现场报名" : "报名 · 我的星光档案"}</h2>
+    <p class="hint" style="margin:6px 0 0">${IN && !editing ? "今晚现场加入的朋友，填好就能一起玩游戏。" : "填好资料，当晚就能做任务赚星光、买卡、抢礼物。"}</p></div>
+    <label class="f">你的名字 <input class="in" id="fName" maxlength="24" autocomplete="name" value="${esc(f.name)}"></label>
+    <label class="f">WhatsApp 号码 <small>只给 ISO 联络用</small><input class="in" id="fPhone" inputmode="tel" maxlength="20" autocomplete="tel" value="${esc(f.phone)}"></label>
+    <div class="f" style="display:grid;gap:8px;color:var(--gold-hi)">你的身份
+      <div class="seg">${KINDS.map(k => `<button type="button" data-k="${k.id}" class="${f.kind === k.id ? "on" : ""}"><span>${k.label}</span></button>`).join("")}</div></div>
+    <div class="giftcats"><b>🎁 礼物（${EVENT.budget}）请从这几类里挑一份</b>
+      <ol>${GIFT_CATS.map(([k, t]) => `<li><span>${k}</span>${t}</li>`).join("")}</ol>
+      <p class="hint" style="margin:6px 0 0">当晚会随机分配礼物，用心挑一份你自己也会想收到的 ✨</p></div>
+    <div style="display:grid;gap:10px"><span style="color:var(--gold-hi)">3 个关于你的冷知识 <small class="hint">当晚别人要靠这些线索找到你，越有趣越好</small></span>
+      ${[0, 1, 2].map(i => `<input class="in" id="fFact${i}" maxlength="40" placeholder="${["例如：今年一个人去了冰岛", "例如：我会弹吉他", "例如：我是 2024 年加入 ISO 的"][i]}" value="${esc(f.facts[i])}">`).join("")}</div>
+    <label class="f">想对谁说一句话 <small>晚餐时会出现在大屏祝福墙</small><textarea class="in" id="fMsg" rows="3" maxlength="80" placeholder="谢谢今年带我开第一单的…">${esc(f.msg)}</textarea></label>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn" type="submit" id="go">${editing ? "保存" : "提交，领取我的入场星卡"}</button>
+    ${editing ? `<button type="button" class="btn ghost" id="cancel">取消</button>` : ""}
+  </form>`;
+  const $ = id => document.getElementById(id);
+  const sync = () => { f.name = $("fName").value; f.phone = $("fPhone").value; f.facts = [0, 1, 2].map(i => $("fFact" + i).value); f.msg = $("fMsg").value; };
+  $app.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { sync(); f.kind = b.dataset.k; S.painted = ""; paintForm(); S.painted = "form"; });
+  if ($("cancel")) $("cancel").onclick = () => { S.edit = false; S.form = null; render(); };
+  $("reg").onsubmit = async e => {
+    e.preventDefault(); sync();
+    const err = $("err"); err.textContent = "";
+    const name = f.name.trim(), phone = f.phone.replace(/[^\d+]/g, "");
+    if (!name) { err.textContent = "请写你的名字"; return $("fName").focus(); }
+    if (phone.length < 8) { err.textContent = "请写正确的 WhatsApp 号码"; return $("fPhone").focus(); }
+    if (!f.kind) { err.textContent = "请选你的身份（报名费不同）"; return; }
+    const facts = f.facts.map(x => x.trim()).filter(Boolean);
+    if (!facts.length) { err.textContent = "至少写 1 个冷知识"; return $("fFact0").focus(); }
+    const data = { name, phone, kind: f.kind, wishes: [], facts: facts.slice(0, 3), msg: f.msg.trim().slice(0, 80) };
+    $("go").disabled = true;
+    try {
+      if (S.p) await F.updateDoc(playerRef(pid), data);
+      else {
+        const id = newId();
+        await F.setDoc(playerRef(id), { ...data, in: IN, at: F.serverTimestamp() });
+        pid = id; try { localStorage.setItem(KEY, pid); } catch (e2) {}
+        watchMe();
+        toast(IN ? "报名 + 签到成功 ✨" : "报名成功！星光 +5 ✨");
+      }
+      S.edit = false; S.form = null; S.painted = "";
+    } catch (ex) { err.textContent = "没有成功，请检查网络再试一次"; $("go").disabled = false; }
+  };
+}
+
+function paintHome() {
+  const p = S.p, st = S.st || {};
+  if (document.activeElement && ["certFile", "ornMsg", "fMsg"].includes(document.activeElement.id)) return;
+  const tm = team(p.team);
+  $app.innerHTML = head() + `
+    ${starCard(p)}
+    ${tm ? `<div style="margin:-6px 0 14px"><span class="badge" style="background:${tm.c}">${teamIcon(tm.id, 30)}${tm.name}</span></div>` : ""}
+    ${live()}
+    ${taskPanel(p)}
+    ${shopPanel(p)}
+    <div class="foot"><button class="btn ghost sm" id="editMe">修改我的资料</button><button class="btn ghost sm" id="copyMe">复制我的专属链接</button></div>`;
+  document.getElementById("editMe").onclick = () => { S.edit = true; S.form = null; render(); };
+  document.getElementById("copyMe").onclick = async () => { const u = location.origin + "/iso-xmas/#p=" + pid; try { await navigator.clipboard.writeText(u); toast("已复制。换手机时打开这个链接就能找回你的星卡"); } catch (e) { prompt("复制这个链接保存好：", u); } };
+  bindLive(); bindPlay();
+}
+
+// ---------- live panels (event night) ----------
+function live() {
+  const st = S.st || {}, p = S.p;
+  if (st.scene === "sort") return sortPanel();
+  if (st.scene === "tree") return treePanel();
+  if (st.scene === "sleigh") return sleighPanel();
+  if (st.scene === "runway" && st.runway) return votePanel();
+  if (st.scene === "draw") {
+    const d = st.draw || {}, pool = poolAt(d, d.stage);
+    const alive = d.stage > 0 && pool.includes(p.name);
+    return `<div class="card live"><h3>🌟 北极星抽奖</h3><p style="margin:0">你今晚的星光：<b class="foil" style="font-size:24px">${starsOf(p)}</b></p>
+      <p class="hint" style="margin:8px 0 0">${alive ? "你的星星还亮着！抬头看大屏 ✨" : "星光越多，你的星星越亮，被选中的机会越大。抬头看大屏 ✨"}</p></div>`;
+  }
+  if (st.scene === "recap") return certPanel();
+  if (st.scene && !["title", "tasks", "shop", "gift", "grab", "photo"].includes(st.scene)) return `<div class="card live" style="text-align:center"><p style="margin:0;font-family:var(--cn-serif);font-size:20px">把手机收起来，抬头看大屏 ✨</p></div>`;
+  return "";
+}
+
+// 分组仪式：关灯后，每支手机在自己的时间点亮起队伍颜色和图标
+function sortPanel() {
+  const so = S.st.sort || {}, p = S.p, tm = team(p.team);
+  if (!so.at || !tm) return `<div class="lightsea dark"><div class="pulse"></div><span style="color:var(--gold-hi);font-size:18px">灯要关了……</span><span class="muted">手机拿在手上，你的颜色马上出现</span></div>`;
+  const at = so.at + revealDelay(pid), wait = at - Date.now();
+  if (wait > 0) { clearTimeout(S.sortT); S.sortT = setTimeout(render, wait + 50); return `<div class="lightsea dark"><div class="pulse"></div><span style="color:var(--gold-hi);font-size:18px">你的颜色就快出现……</span></div>`; }
+  if (S.vibed !== so.at) { S.vibed = so.at; try { navigator.vibrate && navigator.vibrate([90, 60, 160]); } catch (e) {} try { navigator.wakeLock && navigator.wakeLock.request("screen"); } catch (e) {} }
+  const photo = so.photo === tm.id;
+  return `<div class="lightsea sortlit" style="background:radial-gradient(75% 55% at 50% 40%, color-mix(in srgb, ${tm.c} 55%, #fff), ${tm.c} 58%, color-mix(in srgb, ${tm.c} 35%, #120204))">
+    <span style="font-size:18px">你是</span><div class="ic">${teamIcon(tm.id, 190)}</div><b style="font-family:var(--cn-serif);font-size:52px">${tm.name}</b>
+    <span style="font-size:20px;font-weight:700">${photo ? "轮到你们了！举着手机到前面拍合照 📸" : "把手机举高，去找跟你同色的队友！"}</span></div>`;
+}
+
+// 点亮圣诞树：挑一个装饰挂上大屏的树
+function treePanel() {
+  const p = S.p;
+  S.orn = S.orn || { t: p.orn?.t || "ball", c: p.orn?.c || ORN_COLORS[0] };
+  if (p.orn && !S.ornEdit) return `<div class="card live hung" style="text-align:center;display:grid;justify-items:center;gap:8px"><h3 style="margin:0">🎄 你的装饰挂上去了</h3>${ornSvg(p.orn.t, p.orn.c, 96)}
+    <p style="margin:0">抬头看大屏，找找你的装饰 ✨</p><button type="button" class="btn ghost sm" id="ornRe">换一个</button></div>`;
+  const msg = S.ornMsg ?? p.msg ?? "";
+  return `<div class="card live" style="display:grid;gap:14px"><h3 style="margin:0">🎄 挂上你的装饰，一起点亮圣诞树</h3>
+    <div class="opick">${ORN_TYPES.map(o => `<button type="button" data-ot="${o.id}" class="${S.orn.t === o.id ? "on" : ""}" aria-label="${o.name}">${ornSvg(o.id, S.orn.c, 44)}</button>`).join("")}</div>
+    <div class="opick cpick">${ORN_COLORS.map(c => `<button type="button" data-oc="${c}" class="${S.orn.c === c ? "on" : ""}" style="background:${c}" aria-label="颜色"></button>`).join("")}</div>
+    <label style="display:grid;gap:6px;font-size:14px;color:var(--gold-hi)">你的祝福（会跟着装饰出现在大屏）<textarea class="in" id="ornMsg" rows="2" maxlength="80">${esc(msg)}</textarea></label>
+    <button type="button" class="btn" id="ornGo">挂上去 ✨</button></div>`;
+}
+
+function sleighPanel() {
+  const st = S.st, p = S.p, sl = st.sleigh || {}, tm = team(p.team);
+  if (!tm) return `<div class="card live"><h3>🛷 雪橇大赛</h3><p style="margin:0">这一轮你是啦啦队 📣 帮台上的队伍大声尖叫！<br><span class="muted" style="font-size:13px">（还没分到队？找主持人帮你加进队伍）</span></p></div>`;
+  const inHeat = (sl.teams || []).includes(p.team);
+  const names = (sl.teams || []).map(id => team(id)?.name).filter(Boolean).join("、");
+  if (sl.status === "run" && inHeat) {
+    if (S.shake.heat !== sl.heat) S.shake = { ...S.shake, heat: sl.heat, n: 0, sent: 0 };
+    return `<div class="shakebox" style="background:radial-gradient(80% 60% at 50% 30%, ${tm.c}, #2a0b12 95%)">
+      <div style="display:flex;justify-content:center;align-items:center;gap:8px;font-size:16px">${teamIcon(tm.id, 44)}你是 <b>${tm.name}</b></div>
+      <div class="n" id="shN">${S.shake.n}</div>
+      ${S.shake.on ? `<div style="font-size:30px;font-weight:900">摇！摇！摇！</div>`
+        : `<button type="button" class="btn" id="motionOn" style="font-size:18px">点我开始摇 🛷</button><span style="font-size:13px;opacity:.85">iPhone 会问「动作」权限，请按允许</span>`}
+      <button type="button" class="tapzone" id="tapZ">摇不动？连点这里也算！</button></div>`;
+  }
+  const why = sl.status === "run" ? `这一轮是 ${names} 在比赛，大声帮他们尖叫！`
+    : sl.status === "ready" ? (inHeat ? "准备！大屏倒数后开始摇手机" : `下一轮是 ${names}`)
+    : sl.status === "done" ? "这一轮结束了，看大屏的成绩" : "雪橇大赛马上开始";
+  return `<div class="card live"><h3>🛷 雪橇大赛</h3><p style="margin:0">你是 <b style="color:${tm.c}">${tm.name}</b> · ${why}</p>
+</div>`;
+}
+
+function votePanel() {
+  const rw = S.st.runway || {}, cands = rw.cands || [];
+  if (!rw.open) return `<div class="card live"><h3>👗 T 台之夜</h3><p style="margin:0" class="muted">${S.myVote && S.myVote.round === rw.round ? "投票结束了，看大屏！" : "等候投票开始"}</p></div>`;
+  const mine = S.myVote && S.myVote.round === rw.round ? S.myVote.c : null;
+  if (mine != null && !S.voteShow && cands[mine]) {
+    const c = cands[mine];
+    return `<div class="lightsea" style="background:radial-gradient(70% 55% at 50% 42%, #fff8e6, ${c.color} 72%, #1b1405)">
+      <span style="font-size:18px;font-weight:700;color:#2a1d04">把手机举高！</span><span style="color:#3a2a08">你支持的是</span><b style="color:#1d1404">${esc(c.name)}</b>
+      <button type="button" class="btn ghost sm sw" id="swVote" style="color:#2a1d04;border-color:rgba(42,29,4,.5)">换人</button></div>`;
+  }
+  return `<div class="card live"><h3>👗 T 台之夜 · 灯海投票</h3><p class="hint" style="margin:0 0 12px">点你支持的人，屏幕会变成他的颜色，然后把手机举高。</p>
+    <div class="cands">${cands.map((c, i) => `<button type="button" data-vote="${i}" style="background:${c.color}">${esc(c.name)}</button>`).join("")}</div></div>`;
+}
+
+function certPanel() {
+  return `<div class="card live cert"><h3>🏅 你的星光证书</h3>
+    ${S.cert ? `<img src="${S.cert}" alt="星光证书"><p class="hint" style="margin:10px 0">长按图片保存，或按下载，然后发 IG ✨</p>
+      <div class="row"><a class="btn sm" href="${S.cert}" download="ISO-星光证书.jpg" style="display:inline-flex;align-items:center;text-decoration:none">下载</a><label class="btn ghost sm" style="display:inline-flex;align-items:center">换照片<input type="file" id="certFile" accept="image/*" hidden></label></div>`
+    : `<p class="hint" style="margin:0 0 12px">选一张今晚的合照放进证书（也可以不放）。</p>
+      <div class="row"><label class="btn sm" style="display:inline-flex;align-items:center">选照片<input type="file" id="certFile" accept="image/*" hidden></label><button type="button" class="btn ghost sm" id="certNo">不放照片，直接做</button></div>`}</div>`;
+}
+
+function bindLive() {
+  const p = S.p;
+  document.querySelectorAll("[data-ot]").forEach(b => b.onclick = () => { S.ornMsg = document.getElementById("ornMsg")?.value; S.orn.t = b.dataset.ot; render(); });
+  document.querySelectorAll("[data-oc]").forEach(b => b.onclick = () => { S.ornMsg = document.getElementById("ornMsg")?.value; S.orn.c = b.dataset.oc; render(); });
+  const om = document.getElementById("ornMsg"); if (om) om.oninput = () => { S.ornMsg = om.value; };
+  const og = document.getElementById("ornGo"); if (og) og.onclick = async () => {
+    og.disabled = true; const m = (document.getElementById("ornMsg")?.value || "").trim().slice(0, 80);
+    try { await F.updateDoc(playerRef(pid), { orn: { t: S.orn.t, c: S.orn.c, at: Date.now() }, msg: m }); S.ornEdit = false; S.ornMsg = null; try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} toast("挂上去了！抬头看大屏 ✨"); }
+    catch (e) { og.disabled = false; toast("没挂上，再试一次"); }
+  };
+  const orr = document.getElementById("ornRe"); if (orr) orr.onclick = () => { S.ornEdit = true; render(); };
+  document.querySelectorAll("[data-team]").forEach(b => b.onclick = () => F.updateDoc(playerRef(pid), { team: b.dataset.team }).catch(() => toast("没有成功，再试一次")));
+  const rt = document.getElementById("reTeam"); if (rt) rt.onclick = () => F.updateDoc(playerRef(pid), { team: F.deleteField() }).catch(() => {});
+  const mo = document.getElementById("motionOn"); if (mo) mo.onclick = enableMotion;
+  const tz = document.getElementById("tapZ"); if (tz) tz.onclick = bump;
+  document.querySelectorAll("[data-vote]").forEach(b => b.onclick = () => castVote(+b.dataset.vote));
+  const sw = document.getElementById("swVote"); if (sw) sw.onclick = () => { S.voteShow = true; render(); };
+  const cf = document.getElementById("certFile"); if (cf) cf.onchange = () => { const file = cf.files && cf.files[0]; if (file) makeCert(file); };
+  const cn = document.getElementById("certNo"); if (cn) cn.onclick = () => makeCert(null);
+}
+
+// ---------- sleigh: count shakes, send every 2 s ----------
+let lastMag = 0, lastPeak = 0;
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity || e.acceleration; if (!a) return;
+  const m = Math.abs(a.x || 0) + Math.abs(a.y || 0) + Math.abs(a.z || 0), now = performance.now();
+  if (Math.abs(m - lastMag) > 14 && now - lastPeak > 140) { lastPeak = now; bump(); }
+  lastMag = m;
+}
+async function enableMotion() {
+  try { if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") { const r = await DeviceMotionEvent.requestPermission(); if (r !== "granted") toast("没有动作权限，就连点下面的按钮吧"); } } catch (e) {}
+  addEventListener("devicemotion", onMotion);
+  S.shake.on = true; render();
+}
+function bump() {
+  const sl = S.st.sleigh || {};
+  if (sl.status !== "run" || !(sl.teams || []).includes(S.p.team)) return;
+  if (S.shake.heat !== sl.heat) S.shake = { ...S.shake, heat: sl.heat, n: 0, sent: 0 };
+  S.shake.n++;
+  const el = document.getElementById("shN"); if (el) el.textContent = S.shake.n;
+  if (navigator.vibrate && S.shake.n % 10 === 0) navigator.vibrate(12);
+}
+setInterval(() => {
+  const sh = S.shake;
+  if (!pid || !sh.heat || sh.n === sh.sent || !S.p || !S.p.team) return;
+  const n = sh.n; sh.sent = n;
+  F.setDoc(shakeRef(pid), { team: S.p.team, n: Math.min(n, 5000), heat: sh.heat, at: F.serverTimestamp() }).catch(() => { sh.sent = 0; });
+}, 2000); // 每 2 秒送一次（省资料库额度）
+
+// ---------- runway vote ----------
+async function castVote(i) {
+  const rw = S.st.runway || {};
+  S.myVote = { round: rw.round, c: i }; S.voteShow = false; render();
+  try { await F.setDoc(voteRef(pid), { round: rw.round, c: i, at: F.serverTimestamp() }); } catch (e) { toast("投票没送出，再点一次"); }
+  try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (e) {}
+}
+
+// ---------- certificate (drawn on the phone, nothing uploaded) ----------
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+async function makeCert(file) {
+  toast("正在制作证书…");
+  try {
+    await Promise.all(['900 80px "Noto Serif SC"', '600 60px "Noto Serif SC"', 'italic 500 40px "Playfair Display"', '400 120px "Pinyon Script"', '600 30px "Cinzel"', '400 28px "Noto Sans SC"'].map(f => document.fonts.load(f).catch(() => {})));
+    const c = document.createElement("canvas"); c.width = 1080; c.height = 1350; const x = c.getContext("2d");
+    const bg = x.createRadialGradient(540, 120, 60, 540, 420, 1100); bg.addColorStop(0, "#9A1B2B"); bg.addColorStop(.45, "#5E0C18"); bg.addColorStop(1, "#22040A"); x.fillStyle = bg; x.fillRect(0, 0, 1080, 1350);
+    const g = x.createRadialGradient(540, 0, 40, 540, 0, 900); g.addColorStop(0, "rgba(255,200,130,.22)"); g.addColorStop(1, "rgba(255,200,130,0)"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
+    for (let i = 0; i < 140; i++) { x.beginPath(); x.arc(Math.random() * 1080, Math.random() * 1350, Math.random() * 2.2 + .4, 0, 6.283); x.fillStyle = `rgba(255,228,180,${.12 + Math.random() * .4})`; x.fill(); }
+    x.strokeStyle = "rgba(233,201,135,.85)"; x.lineWidth = 3; x.strokeRect(36, 36, 1008, 1278);
+    x.strokeStyle = "rgba(233,201,135,.35)"; x.lineWidth = 1.5; x.strokeRect(52, 52, 976, 1246);
+    const logo = await loadImg("/iso-xmas/iso-logo.png");
+    x.globalCompositeOperation = "screen"; x.drawImage(logo, 540 - 120, 92, 240, 164); x.globalCompositeOperation = "source-over";
+    x.textAlign = "center";
+    x.fillStyle = "#F6E2B3"; x.font = '600 26px "Cinzel", serif'; x.fillText("ISO  CHRISTMAS  PRIVATE  PARTY", 540, 300);
+    const fg = x.createLinearGradient(0, 330, 0, 410); fg.addColorStop(0, "#FFF3CF"); fg.addColorStop(.45, "#E2BE73"); fg.addColorStop(.6, "#A07C3D"); fg.addColorStop(1, "#F4DDA6");
+    x.fillStyle = fg; x.font = '900 84px "Noto Serif SC", serif'; x.fillText("星光证书", 540, 404);
+    x.fillStyle = "#D9B8A3"; x.font = '400 28px "Noto Sans SC", sans-serif'; x.fillText("谨颁给", 540, 458);
+    x.fillStyle = "#F8ECD9"; x.font = '600 60px "Noto Serif SC", serif'; x.fillText(S.p.name, 540, 532);
+    const bx = 120, by = 570, bw = 840, bh = 500;
+    x.save(); x.beginPath(); x.roundRect ? x.roundRect(bx, by, bw, bh, 14) : x.rect(bx, by, bw, bh); x.clip();
+    if (file) {
+      const url = URL.createObjectURL(file); const im = await loadImg(url);
+      const s = Math.max(bw / im.width, bh / im.height), w = im.width * s, h = im.height * s;
+      x.drawImage(im, bx + (bw - w) / 2, by + (bh - h) / 2, w, h); URL.revokeObjectURL(url);
+    } else { x.fillStyle = "rgba(255,255,255,.04)"; x.fillRect(bx, by, bw, bh); x.fillStyle = "#E3BC74"; x.font = '400 110px "Pinyon Script", cursive'; x.fillText("Christmas", 540, by + bh / 2 + 14); }
+    x.restore();
+    x.strokeStyle = "rgba(233,201,135,.6)"; x.lineWidth = 2; x.beginPath(); x.roundRect ? x.roundRect(bx, by, bw, bh, 14) : x.rect(bx, by, bw, bh); x.stroke();
+    const tm = team(S.p.team);
+    const stats = [[String(starsOf(S.p)), "今晚星光"], [tm ? tm.name : "—", "雪橇大赛"], [S.p.tgt && S.p.tgt.no ? "第 " + S.p.tgt.no + " 棒" : "—", "礼物接力"]];
+    stats.forEach(([v, l], i) => { const cx = 220 + i * 320; x.fillStyle = fg; x.font = '900 54px "Noto Serif SC", serif'; x.fillText(v, cx, 1158); x.fillStyle = "#D9B8A3"; x.font = '400 26px "Noto Sans SC", sans-serif'; x.fillText(l, cx, 1200); });
+    x.fillStyle = "#E3BC74"; x.font = '500 28px "Noto Sans SC", sans-serif'; x.fillText("Certificate of Starlight · " + EVENT.date, 540, 1272);
+    S.cert = c.toDataURL("image/jpeg", .92); render();
+  } catch (e) { toast("证书没做成，换一张照片试试"); }
+}
+</script>
+</body>
+</html>
