@@ -19,6 +19,9 @@
             },
             "$other": {
               ".validate": false
+            },
+            "sh": {
+              ".validate": "newData.child('n').isNumber() && newData.child('r').isString() && newData.child('r').val().length <= 20"
             }
           }
         },
@@ -38,6 +41,10 @@
             ".write": "$room.matches(/^[A-Z0-9]{4,6}$/)",
             ".validate": "newData.isString() && newData.val().length < 600000"
           }
+        },
+        "race": {
+          ".read": "$room.matches(/^[A-Z0-9]{4,6}$/)",
+          ".write": "$room.matches(/^[A-Z0-9]{4,6}$/)"
         }
       }
     }
