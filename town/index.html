@@ -697,7 +697,7 @@ function render(now) {
   txt(netState || "扫码进入小镇", 159, 1024, "700 22px 'Noto Serif SC'", "#FBE7B5");
   let real = 0; for (const p of players.values()) if (!p.bot) real++;
   txt("房间 " + room + " · 在场 " + real + " 人", 159, 1044, "500 14px 'Noto Sans SC'", "rgba(251,231,181,.7)");
-  feed.forEach((f, i) => {
+  if (race.st === "idle" && raceY < -200) feed.forEach((f, i) => {
     const a = Math.max(0, 1 - (now - f.at) / 14000); if (!a) return;
     g.globalAlpha = a; g.font = "600 17px 'Noto Sans SC'"; const w = g.measureText(f.m).width + 28;
     g.fillStyle = "rgba(46,6,18,.85)"; g.beginPath(); g.roundRect(24, 20 + i * 40, w, 32, 16); g.fill();
