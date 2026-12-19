@@ -423,7 +423,7 @@ function drawPola(now) {
 }
 
 // ---------- 雪橇大赛：6 队赛程（小组赛 → 半决赛 3 队 → 决赛），全队一起摇，大屏上方的赛道条 ----------
-const GOAL = 35; // 每人要摇的次数（用全队平均算进度，人少的队不吃亏）
+const GOAL = 35, RACE_MAX = 30000; // 每人要摇的次数（用全队平均算进度，人少的队不吃亏）
 const race = { st: "idle", id: "", lanes: [], label: "", t0: 0, win: null, lose: null, at: 0 };
 const br = { queue: [], winners: [], phase: "", champ: null, runner: null, locked: false, heatN: 0 };
 const BADGE = {}, MASCOT = {};
@@ -491,8 +491,10 @@ function finishMatch(order) { // order: 进度由高到低
   pushRace();
 }
 function raceTick(now) {
-  if (race.st === "count" && now >= race.t0) { race.st = "go"; pushRace(); }
+  if (race.st === "count" && now >= race.t0) { race.st = "go"; race.goAt = now; pushRace(); }
   if (race.st === "go") {
+    // 每场最多 30 秒：有人没摇（手机锁了、走开了）也不会卡住，时间到就看谁领先
+    if (now - race.goAt > RACE_MAX) { finishMatch(race.lanes.map(t => [t, prog(t)]).sort((a, b) => b[1] - a[1]).map(x => x[0])); return; }
     for (const p of players.values()) if (p.bot && race.lanes.includes(p.tm)) p.shN += Math.random() < .06 ? 1 : 0;
     const pr = race.lanes.map(t => [t, prog(t)]).sort((a, b) => b[1] - a[1]);
     const done = pr.filter(x => x[1] >= 1).length;
@@ -507,7 +509,7 @@ function drawRace(now, t) {
   g.fillStyle = "rgba(20,6,16,.94)"; g.beginPath(); g.roundRect(160, 14, 1600, H0, 22); g.fill(); g.strokeStyle = "#D2A64C"; g.lineWidth = 3; g.stroke();
   txt("🛷 雪橇大赛 · " + race.label, 960, 52, "900 28px 'Noto Serif SC'", "#F6DE9E");
   const sub = race.st === "ready" ? "全队到大屏前面 · 手机会自动变成摇摇模式" : race.st === "count" ? "准备…" : race.st === "go" ? "全队一起摇！摇！摇！" : race.st === "done" && br.phase !== "over" ? `${team(race.win).name} 赢了！` : "";
-  txt(sub, 960, 80, "700 19px 'Noto Sans SC'", race.st === "go" ? "#FFD27A" : "#FBE7B5");
+  txt(sub + (race.st === "go" ? `  ·  剩 ${Math.max(0, Math.ceil((RACE_MAX - (now - race.goAt)) / 1000))} 秒` : ""), 960, 80, "700 19px 'Noto Sans SC'", race.st === "go" ? "#FFD27A" : "#FBE7B5");
   if (br.phase === "over" && br.champ) {
     const im = MASCOT[br.champ]; if (im.complete && im.naturalWidth) { const h = 110, w = h * im.naturalWidth / im.naturalHeight; g.drawImage(im, 960 - w / 2, 92 + Math.sin(t * 4) * 4, w, h); }
     txt(`🏆 ${team(br.champ).name}  ·  🥈 ${br.runner ? team(br.runner).name : ""}`, 960, 232, "900 26px 'Noto Serif SC'", "#FFE7A8");
