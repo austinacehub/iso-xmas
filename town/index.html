@@ -19,9 +19,9 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 <canvas id="cv"></canvas>
 <div id="tools"><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div>
 <script src="/iso-xmas/vendor/qrcode.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script type="module">
-import { drawAvatar, randomAv } from "./avatar.js?v=1";
+import { drawAvatar, randomAv } from "./avatar.js?v=2";
+import { db, ref, update as dbUpdate, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=2";
 
 const W = 1920, H = 1080;
 const cv = document.getElementById("cv"), g = cv.getContext("2d");
@@ -116,50 +116,43 @@ function setQR() {
   joinUrl = location.origin + "/iso-xmas/town/play.html?r=" + room;
   try { const q = qrcode(0, "M"); q.addData(joinUrl); q.make(); qrImg = new Image(); qrImg.src = q.createDataURL(6, 1); } catch (e) {}
 }
-let peer;
-function startPeer() {
-  setQR();
-  peer = new Peer("isotown-" + room);
-  peer.on("open", () => { netState = ""; sessionStorage.setItem("townRoom", room); });
-  peer.on("connection", c => {
-    c.on("data", d => onMsg(c, d));
-    c.on("close", () => { for (const p of players.values()) if (p.conn === c) { p.conn = null; p.vx = p.vy = 0; } });
-  });
-  peer.on("error", e => {
-    if (e.type === "unavailable-id") { room = mkRoom(); peer.destroy(); startPeer(); }
-    else netState = "连线出问题，重试中…";
-  });
-  peer.on("disconnected", () => { netState = "重新连线中…"; setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 1500); });
+sessionStorage.setItem("townRoom", room); setQR();
+onValue(ref(db, ".info/connected"), s => { netState = s.val() ? "" : "连线中…"; });
+const pRef = ref(db, `town/${room}/p`);
+onChildAdded(pRef, s => sync(s.key, s.val() || {}, true));
+onChildChanged(pRef, s => sync(s.key, s.val() || {}, false));
+onChildRemoved(pRef, s => players.delete(s.key));
+// 手机写进 p/{uid}：av（造型）、mv（摇杆）、act（动作）
+function sync(id, v, fresh) {
+  if (!v.av) return;
+  let p = players.get(id);
+  if (!p) {
+    const av = sanitizeAv(v.av);
+    p = { id, av, x: 960 + (Math.random() - .5) * 200, y: 1000, vx: 0, vy: 0, f: 1, stars: 0, zone: "plaza", ski: null, bubble: null, wishN: 0, skiN: 0, claimed: false, born: performance.now(), lastAct: v.act ? v.act.n : 0, net: true };
+    players.set(id, p); log(`✨ ${av.name} 走进了星光小镇`);
+    burst(p.x, p.y - 40, "#FFD27A", 26);
+    out(p, { stars: 0, zone: "plaza", skiing: false, claimed: false, hi: Date.now() });
+  } else p.av = sanitizeAv(v.av);
+  if (v.mv && !p.ski) { p.vx = clamp(+v.mv.x || 0, -1, 1); p.vy = clamp(+v.mv.y || 0, -1, 1); }
+  if (v.act && v.act.n !== p.lastAct) { p.lastAct = v.act.n; act(p, v.act); }
 }
-startPeer();
+let outN = 0;
+function out(p, patch) { if (p.bot) return; dbUpdate(ref(db, `town/${room}/o/${p.id}`), patch).catch(() => {}); }
 
 // ---------- 玩家 ----------
 const players = new Map(); // id -> p
 const wishes = [], feed = [], fx = [];
 const met = new Set();
 let bots = 0;
-const send = (p, m) => { if (p.conn && p.conn.open) try { p.conn.send(m); } catch (e) {} };
+const send = (p, m) => {
+  if (m.t === "stars") out(p, { stars: m.n });
+  else if (m.t === "toast") out(p, { toast: { m: m.m, n: ++outN } });
+  else if (m.t === "buzz") out(p, { buzz: ++outN });
+  else if (m.t === "zone") { const o = { zone: m.z, skiing: !!m.skiing }; if (m.claimed !== undefined) o.claimed = m.claimed; out(p, o); }
+};
 function addStars(p, n, why) { p.stars += n; send(p, { t: "stars", n: p.stars }); if (why) send(p, { t: "toast", m: why }); }
 function log(m) { feed.unshift({ m, at: performance.now() }); feed.length = Math.min(feed.length, 5); }
 
-function onMsg(c, d) {
-  if (!d || typeof d !== "object") return;
-  if (d.t === "hello") {
-    const id = String(d.id || "").slice(0, 40); if (!id) return;
-    const av = sanitizeAv(d.av);
-    let p = players.get(id);
-    if (!p) {
-      p = { id, av, x: 960 + (Math.random() - .5) * 200, y: 1000, vx: 0, vy: 0, f: 1, stars: 0, zone: "plaza", ski: null, bubble: null, wishN: 0, skiN: 0, claimed: false, born: performance.now() };
-      players.set(id, p); log(`✨ ${av.name} 走进了星光小镇`);
-      burst(p.x, p.y - 40, "#FFD27A", 26);
-    } else p.av = av;
-    p.conn = c; c.pid = id;
-    send(p, { t: "stars", n: p.stars }); send(p, { t: "zone", z: p.zone, skiing: !!p.ski, claimed: p.claimed });
-    return;
-  }
-  const p = players.get(c.pid); if (!p) return;
-  act(p, d);
-}
 function act(p, d) {
   if (d.t === "mv") { p.vx = clamp(+d.x || 0, -1, 1); p.vy = clamp(+d.y || 0, -1, 1); }
   else if (d.t === "wave") { p.bubble = { text: "👋", until: performance.now() + 1800, emoji: true }; }

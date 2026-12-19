@@ -1,0 +1,26 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "town": {
+      "$room": {
+        "p": {
+          ".read": "$room.matches(/^[A-Z0-9]{4,6}$/)",
+          "$uid": {
+            ".write": "$room.matches(/^[A-Z0-9]{4,6}$/) && $uid.matches(/^[a-z0-9]{8,40}$/)",
+            "av": { ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 10" },
+            "mv": { ".validate": "newData.child('x').isNumber() && newData.child('y').isNumber()" },
+            "act": { ".validate": "newData.child('t').isString() && newData.child('t').val().length <= 8 && newData.child('text').isString() && newData.child('text').val().length <= 40" },
+            "$other": { ".validate": false }
+          }
+        },
+        "o": {
+          "$uid": {
+            ".read": true,
+            ".write": "$room.matches(/^[A-Z0-9]{4,6}$/)"
+          }
+        }
+      }
+    }
+  }
+}

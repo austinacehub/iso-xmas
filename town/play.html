@@ -78,9 +78,9 @@ textarea{resize:none;height:84px}
 </section>
 <div id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script type="module">
-import { drawAvatar, randomAv, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=1";
+import { drawAvatar, randomAv, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=2";
+import { db, ref, set, onValue, onDisconnect } from "./rt.js?v=2";
 const $ = id => document.getElementById(id);
 const room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
 if (!room) { $("noRoom").hidden = false; throw 0; }
@@ -120,36 +120,36 @@ $("go").onclick = () => {
 $("edit").onclick = () => { showMake(); };
 function drawMini() { const c = $("mini").getContext("2d"); c.clearRect(0, 0, 108, 120); drawAvatar(c, 54, 112, 1.35, av, {}); }
 
-// ---------- 连线 ----------
-let peer = null, conn = null, ready = false, retry = null;
+// ---------- 连线（Realtime Database）----------
+const base = `town/${room}`;
+let started = false, online = false, heard = false, waitT = null, lastToast = null, lastBuzz = null;
 function net(s) { $("net1").textContent = s; $("net2").textContent = s; }
 function connect() {
-  if (conn && conn.open) { conn.send({ t: "hello", id: uid, av }); return; }
-  net("连接大屏中…");
-  if (!peer || peer.destroyed) {
-    peer = new Peer();
-    peer.on("open", dial);
-    peer.on("error", e => { net(e.type === "peer-unavailable" ? "找不到大屏，确认大屏有开着" : "连线出问题，重试中…"); later(); });
-    peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
-  } else if (peer.open) dial();
+  set(ref(db, `${base}/p/${uid}/av`), av).catch(e => net("连不上：" + (e.code || e.message)));
+  if (started) return; started = true;
+  set(ref(db, `${base}/p/${uid}/mv`), { x: 0, y: 0 }).catch(() => {});
+  onDisconnect(ref(db, `${base}/p/${uid}/mv`)).set({ x: 0, y: 0 });
+  onValue(ref(db, ".info/connected"), s => { online = !!s.val(); net(online ? (heard ? "" : "连上了，等大屏把你放进小镇…") : "连线中…"); });
+  waitT = setTimeout(() => { if (!heard) net("大屏没有回应：确认大屏开着，而且是同一个 QR"); }, 8000);
+  onValue(ref(db, `${base}/o/${uid}`), s => {
+    const o = s.val(); if (!o) return;
+    if (!heard) { heard = true; clearTimeout(waitT); net(""); navigator.vibrate?.(30); }
+    $("stars").textContent = o.stars || 0;
+    if (o.toast && lastToast !== null && o.toast.n !== lastToast) toast(o.toast.m);
+    lastToast = o.toast ? o.toast.n : 0;
+    if (o.buzz && lastBuzz !== null && o.buzz !== lastBuzz) navigator.vibrate?.(60);
+    lastBuzz = o.buzz || 0;
+    const z = o.zone || "plaza", sk = !!o.skiing, cl = !!o.claimed;
+    if (z !== zone || sk !== skiing || cl !== claimed) { if (z !== zone) navigator.vibrate?.(15); zone = z; skiing = sk; claimed = cl; renderZone(); }
+  });
 }
-function dial() {
-  conn = peer.connect("isotown-" + room, { reliable: true });
-  conn.on("open", () => { ready = true; net(""); conn.send({ t: "hello", id: uid, av }); });
-  conn.on("data", onMsg);
-  conn.on("close", () => { ready = false; net("断线了，重新连接…"); later(); });
-}
-function later() { clearTimeout(retry); retry = setTimeout(() => { if (!ready) { if (peer && peer.open) dial(); else connect(); } }, 2500); }
-const send = m => { if (ready && conn && conn.open) try { conn.send(m); } catch (e) {} };
+const send = m => {
+  if (m.t === "mv") set(ref(db, `${base}/p/${uid}/mv`), { x: m.x, y: m.y }).catch(() => {});
+  else set(ref(db, `${base}/p/${uid}/act`), { t: m.t, text: m.text || "", n: Date.now() }).catch(() => {});
+};
 
 // ---------- 区域面板 ----------
 let zone = "plaza", skiing = false, claimed = false;
-function onMsg(d) {
-  if (d.t === "stars") $("stars").textContent = d.n;
-  else if (d.t === "toast") toast(d.m);
-  else if (d.t === "buzz") navigator.vibrate?.(60);
-  else if (d.t === "zone") { zone = d.z; skiing = !!d.skiing; if (d.claimed !== undefined) claimed = d.claimed; renderZone(); navigator.vibrate?.(15); }
-}
 function renderZone() {
   const z = $("zone");
   if (zone === "ski") {
