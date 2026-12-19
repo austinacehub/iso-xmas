@@ -20,8 +20,8 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 <div id="tools"><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div>
 <script src="/iso-xmas/vendor/qrcode.js"></script>
 <script type="module">
-import { drawAvatar, randomAv } from "./avatar.js?v=2";
-import { db, ref, update as dbUpdate, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=2";
+import { drawAvatar, randomAv } from "./avatar.js?v=3";
+import { db, ref, update as dbUpdate, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=3";
 
 const W = 1920, H = 1080;
 const cv = document.getElementById("cv"), g = cv.getContext("2d");
@@ -218,7 +218,7 @@ function update(now) {
   for (const p of list) {
     if (p.bot) botThink(p, now);
     if (p.ski) {
-      const k = (now - p.ski.t0) / p.ski.dur;
+      const k = Math.max(0, (now - p.ski.t0) / p.ski.dur);
       if (k >= 1) {
         p.ski = null; const e = SKI_PATH[SKI_PATH.length - 1]; p.x = e[0]; p.y = e[1] + 20;
         burst(p.x, p.y - 10, "#FFFFFF", 24);

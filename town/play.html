@@ -79,8 +79,8 @@ textarea{resize:none;height:84px}
 <div id="toast"></div>
 
 <script type="module">
-import { drawAvatar, randomAv, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=2";
-import { db, ref, set, onValue, onDisconnect } from "./rt.js?v=2";
+import { drawAvatar, randomAv, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=3";
+import { db, ref, set, onValue, onDisconnect } from "./rt.js?v=3";
 const $ = id => document.getElementById(id);
 const room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
 if (!room) { $("noRoom").hidden = false; throw 0; }
