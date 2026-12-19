@@ -35,7 +35,9 @@ export function drawAvatar(g, x, y, s, a, o = {}) {
   const ph = t * 11;
   const bob = walk ? Math.abs(Math.sin(ph)) * 3 : Math.sin(t * 2.2) * 0.8;
   const skin = SKINS[a.skin] || SKINS[0], hair = HAIRS[a.hair] || HAIRS[0];
-  const coat = (OUTFITS[a.outfit] || OUTFITS[0]).c, light = coat === "#F2EDE6";
+  const okHex = v => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
+  const coat = okHex(a.oc) ? a.oc : (OUTFITS[a.outfit] || OUTFITS[0]).c, legs = okHex(a.pc) ? a.pc : "#2B1418";
+  const lumC = (h => { const n = parseInt(h.slice(1), 16); return .299 * (n >> 16) + .587 * ((n >> 8) & 255) + .114 * (n & 255); })(coat), light = lumC > 205;
   const hat = (HATS[a.hat] || HATS[4]).k, acc = (ACCS[a.acc] || ACCS[3]).k;
   g.save(); g.translate(x, y); g.scale(s, s);
   // 影子
@@ -47,7 +49,7 @@ export function drawAvatar(g, x, y, s, a, o = {}) {
   g.translate(0, -bob); g.scale(f, 1);
   // 腿
   const st = walk ? Math.sin(ph) * 4 : 0;
-  g.fillStyle = "#2B1418";
+  g.fillStyle = legs;
   if (o.sit) { g.translate(0, 7); rr(g, -9, -10, 10, 6, 3); g.fill(); rr(g, 1, -10, 10, 6, 3); g.fill(); }
   else { rr(g, -8 + st, -11, 6, 11, 3); g.fill(); rr(g, 2 - st, -11, 6, 11, 3); g.fill(); }
   // 手

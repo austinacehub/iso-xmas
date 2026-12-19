@@ -22,6 +22,9 @@
             },
             "sh": {
               ".validate": "newData.child('n').isNumber() && newData.child('r').isString() && newData.child('r').val().length <= 20"
+            },
+            "ph": {
+              ".validate": "newData.isString() && newData.val().length < 30000 && newData.val().beginsWith('data:image/')"
             }
           }
         },
@@ -43,6 +46,10 @@
           }
         },
         "race": {
+          ".read": "$room.matches(/^[A-Z0-9]{4,6}$/)",
+          ".write": "$room.matches(/^[A-Z0-9]{4,6}$/)"
+        },
+        "teams": {
           ".read": "$room.matches(/^[A-Z0-9]{4,6}$/)",
           ".write": "$room.matches(/^[A-Z0-9]{4,6}$/)"
         }

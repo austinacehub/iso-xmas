@@ -83,11 +83,19 @@ textarea{resize:none;height:72px}
 <section id="make" hidden>
   <h1>Starlight Town</h1><div class="sub">ISO 星光小镇 · 捏一个你</div>
   <canvas id="pv" class="pv" width="320" height="360"></canvas>
+  <button class="btn sm ghost" id="bOotd" style="margin-top:6px">📸 用今天的 OOTD 自动配色（选填）</button>
+  <input type="file" id="fOotd" accept="image/*" hidden>
+  <div id="ootdRes" hidden style="display:flex;gap:12px;align-items:center;margin-top:10px;text-align:left">
+    <img id="ootdImg" style="width:64px;height:86px;object-fit:cover;border-radius:10px;border:2px solid var(--gold);flex:none">
+    <div style="font-size:13px;line-height:1.5"><b id="ootdMsg" style="color:var(--gold-hi)"></b><br>颜色不对？下面「外套」「下装」自己点就好
+      <label style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="pub" style="width:auto"> 可以让我的 OOTD 在大屏出现</label></div>
+  </div>
   <label class="l">你的名字</label>
   <input id="nm" maxlength="10" placeholder="大家怎么叫你">
   <label class="l">肤色</label><div class="row" id="o-skin"></div>
   <label class="l">发色</label><div class="row" id="o-hair"></div>
-  <label class="l">圣诞外套</label><div class="row" id="o-outfit"></div>
+  <label class="l">外套 / 上衣</label><div class="row" id="o-outfit"></div>
+  <label class="l">下装</label><div class="row" id="o-pants"></div>
   <label class="l">帽子</label><div class="row" id="o-hat"></div>
   <label class="l">配件</label><div class="row" id="o-acc"></div>
   <button class="btn" id="go">走进星光小镇 →</button>
@@ -98,7 +106,7 @@ textarea{resize:none;height:72px}
   <div class="me"><canvas id="mini" width="92" height="104"></canvas><div><b id="myName"></b><div class="ed" id="edit">✏️ 换造型</div></div>
     <div class="code"><small>见面码</small><b id="myCode">····</b></div>
     <div class="st"><span id="stars">0</span><small>星光</small></div></div>
-  <div class="chips"><div class="chip" id="cMeet">🤝 相遇 <i class="z" id="nMeet">0</i></div><div class="chip" id="cCards">🃏 我的卡 <i class="z" id="nCards">0</i></div></div>
+  <div class="chips"><div class="chip" id="cMeet">🤝 相遇 <i class="z" id="nMeet">0</i></div><div class="chip" id="cCards">🃏 我的卡 <i class="z" id="nCards">0</i></div><div class="chip" id="cTeam">🛷 选队伍</div></div>
   <div class="race" id="raceBox" hidden></div>
   <div class="zone" id="zone"></div>
   <div class="net" id="net2"></div>
@@ -112,9 +120,11 @@ textarea{resize:none;height:72px}
 <div id="toast"></div>
 
 <script type="module">
-import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=5";
-import { CARDS, card } from "./cards.js?v=5";
-import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=5";
+import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=6";
+import { CARDS, card } from "./cards.js?v=6";
+import { TEAMS, team, mascot, badge } from "./teams.js?v=6";
+import { readOotd } from "./ootd.js?v=6";
+import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=6";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -138,10 +148,38 @@ function opts(id, list, key, sw) {
 }
 const pg = $("pv").getContext("2d");
 (function anim() { if (!$("make").hidden) { pg.clearRect(0, 0, 320, 360); drawAvatar(pg, 160, 325, 3.2, av, { t: performance.now() / 1000 }); } requestAnimationFrame(anim); })();
+const PANTS = ["#2B1418", "#1F2A44", "#3D5A80", "#C9B79C", "#F2EDE6", "#111111", "#7A1A2C"];
+function colorRows() {
+  // 上衣：OOTD 取到的颜色放第一格
+  const el = $("o-outfit"); el.innerHTML = "";
+  const add = (bg, on, fn, lab) => { const b = document.createElement("div"); b.className = "sw" + (on ? " on" : ""); b.style.background = bg; if (lab) { b.title = lab; b.style.outline = "2px dashed rgba(251,231,181,.6)"; } b.onclick = fn; el.appendChild(b); };
+  if (av.ootdTop) add(av.ootdTop, av.oc === av.ootdTop, () => { av.oc = av.ootdTop; colorRows(); }, "OOTD");
+  OUTFITS.forEach((o, i) => add(o.c, !av.oc && av.outfit === i, () => { av.oc = ""; av.outfit = i; colorRows(); }));
+  const pl = $("o-pants"); pl.innerHTML = "";
+  const list = av.ootdBot ? [av.ootdBot, ...PANTS] : PANTS;
+  list.forEach((c, i) => { const b = document.createElement("div"); b.className = "sw" + ((av.pc || PANTS[0]) === c ? " on" : ""); b.style.background = c; if (av.ootdBot && i === 0) b.style.outline = "2px dashed rgba(251,231,181,.6)"; b.onclick = () => { av.pc = c; colorRows(); }; pl.appendChild(b); });
+}
 function showMake() {
   $("make").hidden = false; $("ctl").hidden = true; $("nm").value = av.name || "";
-  opts("o-skin", SKINS, "skin", 1); opts("o-hair", HAIRS, "hair", 1); opts("o-outfit", OUTFITS, "outfit", 1); opts("o-hat", HATS, "hat"); opts("o-acc", ACCS, "acc");
+  opts("o-skin", SKINS, "skin", 1); opts("o-hair", HAIRS, "hair", 1); colorRows(); opts("o-hat", HATS, "hat"); opts("o-acc", ACCS, "acc");
+  const ph = localStorage.getItem("townPh"); if (ph) { $("ootdRes").hidden = false; $("ootdImg").src = ph; $("ootdMsg").textContent = "已用你的 OOTD 配色"; }
+  $("pub").checked = !!av.pub;
 }
+$("bOotd").onclick = () => $("fOotd").click();
+$("fOotd").onchange = async () => {
+  const f = $("fOotd").files[0]; if (!f) return;
+  $("bOotd").textContent = "处理中…"; $("bOotd").disabled = true;
+  try {
+    const r = await readOotd(f);
+    av.ootdTop = av.oc = r.top; av.ootdBot = av.pc = r.bottom;
+    localStorage.setItem("townPh", r.thumb);
+    $("ootdRes").hidden = false; $("ootdImg").src = r.thumb;
+    $("ootdMsg").textContent = r.ok ? "配好了！✨ 小人穿上你今天的颜色" : "配好了，但这张照片不太好认，看一下颜色对不对 👀";
+    colorRows();
+  } catch (e) { toast("这张照片读不到，换一张试试"); }
+  $("bOotd").textContent = "📸 换一张 OOTD"; $("bOotd").disabled = false; $("fOotd").value = "";
+};
+$("pub").onchange = () => { av.pub = $("pub").checked; };
 $("go").onclick = () => {
   av.name = $("nm").value.trim().slice(0, 10);
   if (!av.name) { $("nm").focus(); toast("先写你的名字 🙂"); return; }
@@ -154,7 +192,7 @@ function miniAv(a) { const c = document.createElement("canvas"); c.width = 72; c
 
 // ---------- 连线 ----------
 const base = `town/${room}`;
-let started = false, heard = false, waitT = null, seen = {};
+let started = false, heard = false, waitT = null, seen = {}, teamPrompted = false;
 const S = { zone: "plaza", skiing: false, roast: 0, mug: false, fireQ: "", gift: null, stars: 0, inv: {}, meets: {}, race: null, R: null };
 function net(s) { $("net1").textContent = s; $("net2").textContent = s; }
 function connect() {
@@ -173,7 +211,8 @@ function connect() {
     if (o.buzz && fresh("buzz", o.buzz)) navigator.vibrate?.(60);
     if (o.photo && fresh("photo", o.photo.n)) showPhoto(o.photo.id);
     if (o.gift && fresh("gift", o.gift.n)) showGift(o.gift);
-    S.inv = o.inv || {}; S.meets = o.meets || {}; S.race = o.race || null;
+    S.inv = o.inv || {}; S.meets = o.meets || {};
+    if (typeof o.tm === "string" && o.tm !== myTm()) { av.tm = o.tm; localStorage.setItem("townAv", JSON.stringify(av)); set(ref(db, `${base}/p/${uid}/av`), av).catch(() => {}); renderTeamChip(); }
     const z = o.zone || "plaza";
     if (z !== S.zone) navigator.vibrate?.(15);
     Object.assign(S, { zone: z, skiing: !!o.skiing, roast: o.roast || 0, mug: !!o.mug, fireQ: o.fireQ || "", gift: o.gift || null });
@@ -181,8 +220,11 @@ function connect() {
     const k = [S.zone, S.skiing, S.roast, S.fireQ, S.gift ? S.gift.n : 0, S.zone === "shop" ? S.stars : ""].join("|");
     if (k !== S._k) { S._k = k; renderZone(); }
     renderChips(); renderRace(); if (ovlKind === "shop") shopSheet(); if (ovlKind === "meets") meetSheet(true); if (ovlKind === "cards") cardSheet();
+    if (!myTm() && !TM?.locked && ovlKind === "" && !teamPrompted) { teamPrompted = true; teamSheet(true); }
   });
   onValue(ref(db, `${base}/race`), s => { S.R = s.val(); renderRace(); });
+  onValue(ref(db, `${base}/teams`), s => { TM = s.val(); if (ovlKind === "team") teamSheet(!myTm()); });
+  const ph = localStorage.getItem("townPh"); if (ph) set(ref(db, `${base}/p/${uid}/ph`), ph).catch(() => {});
 }
 const send = m => {
   if (m.t === "mv") set(ref(db, `${base}/p/${uid}/mv`), { x: m.x, y: m.y }).catch(() => {});
@@ -197,6 +239,7 @@ function renderChips() {
 }
 $("cMeet").onclick = () => meetSheet();
 $("cCards").onclick = () => cardSheet();
+$("cTeam").onclick = () => teamSheet();
 
 // ---------- 区域面板 ----------
 let roastTimer = null, roastKey = 0, roastStart = 0;
@@ -237,43 +280,56 @@ function renderZone() {
   if (giftLine) { z.insertAdjacentHTML("beforeend", giftLine); $("bThank").onclick = () => { send({ t: "thank" }); $("bThank").disabled = true; }; }
 }
 
-// ---------- 雪橇大赛 ----------
-let shN = 0, shSent = 0, shTimer = null, motionOn = false, lastMag = 0, lastPeak = 0;
+// ---------- 雪橇大赛（6 队，全队一起摇） ----------
+let shN = 0, shSent = 0, shTimer = null, motionOn = false, lastMag = 0, lastPeak = 0, raceId = "", doneShown = {};
+const myTm = () => av.tm || "";
 function renderRace() {
-  const R = S.R, box = $("raceBox"), me = S.race && R && S.race.id === R.id ? S.race.team : null;
-  if (!R || R.st === "idle" || !R.st) { box.hidden = true; $("shake").hidden = true; stopShake(); return; }
-  box.hidden = false;
-  if (R.st === "signup") {
-    box.innerHTML = me ? `<b>🛷 已报名 · ${me === "r" ? "🔴 红队" : "🟢 绿队"}</b><p>到前面来！比赛开始时手机会变成摇摇模式</p>`
-      : `<b>🛷 雪橇大赛报名中！</b><p>每队最多 3 人，到大屏前面摇手机</p><button class="btn sm" id="bJoin">🙋 我要上场</button>`;
-    if (!me) $("bJoin").onclick = async () => { await askMotion(); send({ t: "join" }); };
-    $("shake").hidden = true;
+  const R = S.R, box = $("raceBox"), el = $("shake");
+  if (!R || !R.st || R.st === "idle") { box.hidden = true; el.hidden = true; stopShake(); return; }
+  const lanes = R.lanes || [], mine = myTm() && lanes.includes(myTm()), names = lanes.map(t => team(t).name).join(" vs ");
+  box.hidden = false; box.style.background = mine ? `linear-gradient(90deg, ${team(myTm()).c}, #4A0A18)` : "";
+  if (R.st === "ready") {
+    box.innerHTML = mine ? `<b>🛷 你的队要上场！</b><p>${esc(R.label)} · ${esc(names)}<br>全队到大屏前面，手机拿好</p>` : `<b>🛷 ${esc(R.label)}</b><p>${esc(names)} · 看大屏帮忙加油 📣</p>`;
+    el.hidden = true; stopShake();
+    if (mine) askMotion();
   } else if (R.st === "count" || R.st === "go") {
-    box.innerHTML = `<b>🛷 雪橇大赛进行中</b><p>${me ? "摇！摇！摇！" : "看大屏！帮你的朋友加油 📣"}</p>`;
-    if (me) showShake(me, R);
+    box.innerHTML = `<b>🛷 ${esc(R.label)}</b><p>${esc(names)}</p>`;
+    if (mine) showShake(R); else el.hidden = true;
   } else if (R.st === "done") {
-    const w = R.win === "r" ? "🔴 红队" : "🟢 绿队";
-    box.innerHTML = `<b>🏆 ${w} 赢了雪橇大赛！</b>`;
-    if (me) { const el = $("shake"); el.hidden = false; el.style.background = me === R.win ? "linear-gradient(180deg,#D2A64C,#7A4A10)" : "linear-gradient(180deg,#4A0A18,#1C050B)"; el.innerHTML = `<h2>${me === R.win ? "🏆 你们赢了！" : "辛苦了！"}</h2><p style="font-size:18px">${me === R.win ? "+10 星光" : "参赛 +4 星光"}</p><button class="btn" id="bShkOk">好</button>`; $("bShkOk").onclick = () => { el.hidden = true; }; }
     stopShake();
+    if (R.champ) box.innerHTML = `<b>🏆 冠军：${esc(team(R.champ).name)}</b><p>亚军：${R.runner ? esc(team(R.runner).name) : ""}</p>`;
+    else box.innerHTML = `<b>🛷 ${R.win ? esc(team(R.win).name) + " 赢了！" : ""}</b><p>${esc(R.label)}${R.lose && lanes.length === 3 ? " · " + esc(team(R.lose).name) + " 淘汰" : ""}</p>`;
+    const key = R.id + "|" + (R.champ || "");
+    if ((mine || (R.champ && [R.champ, R.runner].includes(myTm()))) && !doneShown[key]) {
+      doneShown[key] = 1; const won = R.champ ? R.champ === myTm() : R.win === myTm() || (lanes.length === 3 && R.lose !== myTm());
+      el.hidden = false; el.style.background = won ? "linear-gradient(180deg,#D2A64C,#7A4A10)" : "linear-gradient(180deg,#4A0A18,#1C050B)";
+      el.innerHTML = `<h2>${R.champ ? (R.champ === myTm() ? "🏆 冠军！" : "🥈 亚军！") : won ? "🎉 赢了！" : "辛苦了！"}</h2><p style="font-size:18px;margin-top:10px">${R.champ ? (R.champ === myTm() ? "+15 星光" : "+8 星光") : won ? (lanes.length === 3 ? "晋级决赛！" : "+5 星光，晋级！") : "下次再来 💪"}</p><button class="btn" id="bShkOk">好</button>`;
+      $("bShkOk").onclick = () => { el.hidden = true; };
+    } else if (!mine) el.hidden = true;
   }
 }
-function showShake(team, R) {
-  const el = $("shake"), col = team === "r" ? "#C8102E" : "#1E7A44";
+function showShake(R) {
+  const el = $("shake"), col = team(myTm()).c;
   el.hidden = false; el.style.background = `radial-gradient(circle at 50% 40%, ${col}, #12040A 80%)`;
-  if (R.st === "count") { el.innerHTML = `<h2>${team === "r" ? "🔴 红队" : "🟢 绿队"}</h2><p style="font-size:20px;margin-top:10px">准备… 抓紧手机！</p>`; shN = 0; shSent = 0; return; }
+  if (R.st === "count") { el.innerHTML = `<img src="${mascot(myTm())}" style="height:110px"><h2>${esc(team(myTm()).name)}</h2><p style="font-size:20px;margin-top:10px">准备… 抓紧手机！</p>`; shN = 0; shSent = 0; raceId = R.id; return; }
+  if (raceId !== R.id) { shN = 0; shSent = 0; raceId = R.id; }
   if (!el.querySelector(".n")) {
-    el.innerHTML = `<h2>📳 摇！摇！摇！</h2><div class="n" id="shN">0</div><p style="opacity:.85">上下用力摇手机，雪橇就会往前冲</p><button class="btn ghost" id="bTap" style="margin-top:18px">摇不动？连点这里也算</button>`;
+    el.innerHTML = `<img src="${mascot(myTm())}" style="height:90px"><h2>📳 摇！摇！摇！</h2><div class="n" id="shN">${shN}</div><p style="opacity:.85">全队一起，上下用力摇手机</p><button class="btn ghost" id="bTap" style="margin-top:18px">摇不动？连点这里也算</button>`;
     $("bTap").onclick = bump;
   }
-  startShake(R.id);
+  startShake();
 }
+let motionAsked = false;
 async function askMotion() {
-  try { if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") { const r = await DeviceMotionEvent.requestPermission(); if (r !== "granted") toast("没有动作权限，比赛时就连点按钮吧"); } } catch (e) {}
+  if (motionAsked) return; motionAsked = true;
+  try { if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+    // iPhone 一定要用户按一下才可以问权限
+    ovl(`<h2>📳 准备摇手机</h2><p>你的队要上场了！按下面的按钮，允许手机读取「动作」，摇手机才会算数。</p><button class="btn" id="mpOk">好，允许</button>`);
+    $("mpOk").onclick = async () => { try { const r = await DeviceMotionEvent.requestPermission(); if (r !== "granted") toast("没有动作权限，比赛时就连点按钮吧"); } catch (e) {} closeOvl(); };
+  } } catch (e) {}
 }
-let raceId = "";
-function startShake(id) {
-  raceId = id; if (!motionOn) { addEventListener("devicemotion", onMotion); motionOn = true; }
+function startShake() {
+  if (!motionOn) { addEventListener("devicemotion", onMotion); motionOn = true; }
   if (!shTimer) shTimer = setInterval(() => { if (shN !== shSent) { shSent = shN; set(ref(db, `${base}/p/${uid}/sh`), { n: shN, r: raceId }).catch(() => {}); } }, 250);
 }
 function stopShake() { if (motionOn) { removeEventListener("devicemotion", onMotion); motionOn = false; } clearInterval(shTimer); shTimer = null; }
@@ -284,6 +340,25 @@ function onMotion(e) {
   lastMag = m;
 }
 function bump() { if (!S.R || S.R.st !== "go") return; shN++; const el = $("shN"); if (el) el.textContent = shN; navigator.vibrate?.(8); }
+
+// ---------- 选队 ----------
+let TM = null; // town/{room}/teams：各队人数、上限、是否锁定
+function teamSheet(force) {
+  const d = TM || {}, cap = d.cap || 6;
+  ovl(`<h2>🛷 选你的队伍</h2><p>雪橇大赛全队一起摇！每队最多 ${cap} 人${d.locked ? " · 比赛开始后不能换队" : ""}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">${TEAMS.map(t => {
+      const n = d[t.id] || 0, full = n >= cap && myTm() !== t.id, on = myTm() === t.id;
+      return `<button data-tm="${t.id}" ${full || (d.locked && myTm() && !on) ? "disabled" : ""} style="border-radius:16px;padding:10px 6px;border:2px solid ${on ? "#FBE7B5" : t.c + "88"};background:${t.c}33;color:#FFF3DE;font:700 15px 'Noto Sans SC';opacity:${full ? .45 : 1}">
+        <img src="${mascot(t.id)}" style="height:64px;display:block;margin:0 auto 4px">${t.name}<div style="font-size:12px;font-weight:500;opacity:.85">${full ? "满了" : n + " / " + cap + " 人"}${on ? " · 你在这队" : ""}</div></button>`;
+    }).join("")}</div>${force && !myTm() ? "" : `<button class="btn sm ghost" id="xc">关闭</button>`}`, "team");
+  $("ovlBox").querySelectorAll("[data-tm]").forEach(b => b.onclick = () => {
+    av.tm = b.dataset.tm; localStorage.setItem("townAv", JSON.stringify(av)); set(ref(db, `${base}/p/${uid}/av`), av).catch(() => {}); renderTeamChip(); closeOvl();
+  });
+  if ($("xc")) $("xc").onclick = closeOvl;
+}
+function renderTeamChip() {
+  const t = team(myTm()); $("cTeam").innerHTML = t ? `<img src="${badge(t.id)}" style="height:20px"> ${esc(t.name)}` : `🛷 选队伍 <i>!</i>`;
+}
 
 // ---------- 弹出面板 ----------
 let ovlKind = "";
@@ -306,14 +381,16 @@ function cardSheet() {
   $("xc").onclick = closeOvl;
 }
 function meetSheet(refresh) {
-  const list = Object.values(S.meets || {}).sort((a, b) => b.at - a.at);
+  const list = Object.entries(S.meets || {}).map(([id, m]) => ({ ...m, id })).sort((a, b) => b.at - a.at);
   const keep = refresh && $("mc") ? $("mc").value : "";
   ovl(`<h2>🤝 相遇</h2><p>小人在小镇碰到的人。去现实中找 TA 聊一句，输入 TA 手机上的「见面码」，各 +3 星光</p>
     <div class="cin"><input id="mc" maxlength="4" placeholder="····" autocomplete="off"><button class="btn sm" id="bMc">确认</button></div>
     <div class="list" id="mts">${list.length ? "" : `<p style="margin:12px 0;text-align:center;opacity:.8">还没遇到人，去小镇里走走 🙂</p>`}</div>
     <button class="btn sm ghost" id="xc">关闭</button>`, "meets");
   for (const m of list.slice(0, 8)) {
-    const d = document.createElement("div"); d.className = "it"; d.appendChild(miniAv(m.av || {}));
+    const d = document.createElement("div"); d.className = "it"; const mc = miniAv(m.av || {}); d.appendChild(mc);
+    // 有 OOTD 照片就换成照片：比较容易在现场认出 TA
+    if (m.id) get(ref(db, `${base}/p/${m.id}/ph`)).then(s => { const v = s.val(); if (typeof v === "string" && v.startsWith("data:image/")) { const im = document.createElement("img"); im.src = v; im.style.cssText = "width:42px;height:56px;object-fit:cover;border-radius:8px;flex:none;border:1px solid var(--gold)"; mc.replaceWith(im); } }).catch(() => {});
     d.insertAdjacentHTML("beforeend", `<div class="x"><b>${esc(m.n)}</b><p>${esc(m.q)}</p></div>${m.ok ? `<span class="ok">✓ 见面了</span>` : `<span class="ok" style="color:#FFD27A">去找 TA</span>`}`);
     $("mts").appendChild(d);
   }
@@ -380,7 +457,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) { jx 
 
 let tt; function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); }
 
-renderZone(); renderChips();
+renderZone(); renderChips(); renderTeamChip();
 if (localStorage.getItem("townAv") && av.name) { $("ctl").hidden = false; $("myName").textContent = av.name; drawMini(); connect(); }
 else showMake();
 </script>

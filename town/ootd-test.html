@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OOTD 取色测试</title>
+<style>
+body{margin:0;padding:16px;background:#2E0612;color:#FFF3DE;font-family:-apple-system,"Noto Sans SC",sans-serif}
+h1{font-size:20px;margin:0 0 6px} p{margin:0 0 12px;font-size:14px;opacity:.85}
+button{padding:12px 18px;border:0;border-radius:12px;background:linear-gradient(180deg,#FBE7B5,#D2A64C);color:#4A0A18;font-weight:800;font-size:16px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.c{background:rgba(255,255,255,.06);border:1px solid rgba(233,195,106,.35);border-radius:14px;padding:8px;text-align:center;font-size:12px}
+.c .r{display:flex;gap:6px;justify-content:center;align-items:flex-end}
+.c img{width:66px;height:88px;object-fit:cover;border-radius:8px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:middle;border:1px solid #fff5}
+.bad{color:#FFB3B3}.good{color:#9BE7A8}
+</style>
+</head>
+<body>
+<h1>📸 OOTD 取色测试</h1>
+<p>一次选 10–20 张 OOTD 照片（模糊的、暗的、镜子自拍的都可以），每张会显示取到的颜色和小人。看哪张取错，截图给 Claude。照片只在这台手机里处理，不会上传。</p>
+<button id="b">选照片</button> <input type="file" id="f" accept="image/*" multiple hidden>
+<div id="grid"></div>
+<script type="module">
+import { readOotd } from "./ootd.js?v=6";
+import { drawAvatar } from "./avatar.js?v=6";
+const $ = id => document.getElementById(id);
+$("b").onclick = () => $("f").click();
+$("f").onchange = async () => {
+  for (const f of $("f").files) {
+    const d = document.createElement("div"); d.className = "c"; d.textContent = "处理中…"; $("grid").prepend(d);
+    try {
+      const t0 = performance.now(), r = await readOotd(f), ms = Math.round(performance.now() - t0);
+      const cv = document.createElement("canvas"); cv.width = 70; cv.height = 96;
+      drawAvatar(cv.getContext("2d"), 35, 90, 1.05, { skin: 1, hair: 1, outfit: 0, hat: 4, acc: 3, oc: r.top, pc: r.bottom }, {});
+      d.innerHTML = `<div class="r"><img src="${r.thumb}"></div><div style="margin-top:6px">上衣 <span class="sw" style="background:${r.top}"></span> 下装 <span class="sw" style="background:${r.bottom}"></span></div>
+        <div class="${r.ok ? "good" : "bad"}">${r.ok ? "有把握" : "没把握（会请来宾自己确认）"}</div><div style="opacity:.6">${ms} ms</div>`;
+      d.querySelector(".r").appendChild(cv);
+    } catch (e) { d.innerHTML = `<span class="bad">这张读不到：${e?.message || e}</span>`; }
+  }
+  $("f").value = "";
+};
+</script>
+</body>
+</html>
