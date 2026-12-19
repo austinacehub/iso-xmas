@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#3A0812">
+<title>星光小镇 · Starlight Town</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600&family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+:root{--gold:#E9C36A;--gold-hi:#FBE7B5;--wine:#3A0812;--card:rgba(255,240,220,.07)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:radial-gradient(120% 70% at 50% 0,#8A1A30 0,#4A0A18 45%,#1C050B 100%) fixed;color:#FFF3DE;font-family:"Noto Sans SC",sans-serif}
+body{padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
+h1{font:italic 600 34px "Playfair Display";color:var(--gold-hi);margin:4px 0 0;text-align:center}
+.sub{text-align:center;color:rgba(251,231,181,.75);font-size:14px;margin:2px 0 14px}
+[hidden]{display:none!important}
+.pv{display:block;margin:0 auto;width:180px;height:200px;border-radius:24px;background:radial-gradient(circle at 50% 35%,rgba(255,220,150,.25),transparent 65%)}
+label.l{display:block;font:700 15px "Noto Serif SC";color:var(--gold-hi);margin:16px 0 8px}
+input,textarea{width:100%;font:500 17px "Noto Sans SC";padding:13px 14px;border-radius:14px;border:1px solid rgba(233,195,106,.45);background:rgba(0,0,0,.25);color:#FFF3DE;outline:none}
+textarea{resize:none;height:84px}
+.row{display:flex;gap:9px;flex-wrap:wrap}
+.sw{width:42px;height:42px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.sw.on{border-color:var(--gold-hi);transform:scale(1.08)}
+.ch{padding:9px 13px;border-radius:999px;border:1px solid rgba(233,195,106,.4);background:var(--card);color:#FFF3DE;font:500 14px "Noto Sans SC";cursor:pointer}
+.ch.on{background:linear-gradient(180deg,#F7DE9A,#D2A64C);color:#4A0A18;border-color:transparent;font-weight:700}
+.btn{display:block;width:100%;margin-top:22px;padding:16px;border:0;border-radius:18px;background:linear-gradient(180deg,#FBE7B5,#D2A64C);color:#4A0A18;font:900 19px "Noto Serif SC";box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 0 #fff;cursor:pointer}
+.btn:disabled{opacity:.45}
+.btn.sm{margin-top:12px;padding:13px;font-size:17px}
+/* 遥控 */
+#ctl{display:flex;flex-direction:column;min-height:calc(100dvh - 40px)}
+.me{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid rgba(233,195,106,.3);border-radius:18px;padding:8px 14px}
+.me canvas{width:54px;height:60px}
+.me b{font:900 19px "Noto Serif SC";color:var(--gold-hi)} .me .st{margin-left:auto;text-align:right;font:900 26px "Noto Serif SC";color:var(--gold)}
+.me .st small{display:block;font:500 11px "Noto Sans SC";color:rgba(251,231,181,.7)}
+.zone{margin-top:12px;background:var(--card);border:1px solid rgba(233,195,106,.3);border-radius:18px;padding:14px 16px;min-height:150px}
+.zone h3{margin:0 0 6px;font:900 20px "Noto Serif SC";color:var(--gold-hi)} .zone p{margin:0;font-size:14px;line-height:1.6;color:rgba(255,243,222,.85)}
+.pad{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding-top:14px}
+#joy{position:relative;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,220,.12),rgba(255,240,220,.04));border:2px solid rgba(233,195,106,.5);touch-action:none}
+#joy::before{content:"";position:absolute;inset:-1px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 40deg,rgba(233,195,106,.12) 45deg,transparent 50deg 130deg,rgba(233,195,106,.12) 135deg,transparent 140deg 220deg,rgba(233,195,106,.12) 225deg,transparent 230deg 310deg,rgba(233,195,106,.12) 315deg,transparent 320deg)}
+#knob{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3D0,#D2A64C 70%,#9A6E22);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.arr{position:absolute;color:rgba(251,231,181,.55);font-size:16px}
+#wave{width:96px;height:96px;border-radius:50%;border:2px solid rgba(233,195,106,.5);background:var(--card);font-size:40px;cursor:pointer}
+#wave:active{transform:scale(.92)}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:linear-gradient(180deg,#FBE7B5,#D2A64C);color:#4A0A18;font:700 15px "Noto Sans SC";padding:11px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transition:opacity .25s,top .25s;pointer-events:none;white-space:nowrap;z-index:9}
+#toast.on{opacity:1;top:22px}
+.net{text-align:center;font-size:13px;color:#FFB3B3;margin-top:8px;min-height:18px}
+</style>
+</head>
+<body>
+<h1>Starlight Town</h1>
+<div class="sub">ISO 星光小镇 · 26/12 圣诞夜</div>
+
+<div id="noRoom" hidden><div class="zone"><h3>先扫大屏的 QR</h3><p>这个页面要从大屏上的 QR 打开，才知道要进哪个小镇。</p></div></div>
+
+<section id="make" hidden>
+  <canvas id="pv" class="pv" width="360" height="400"></canvas>
+  <label class="l">你的名字</label>
+  <input id="nm" maxlength="10" placeholder="大家怎么叫你">
+  <label class="l">肤色</label><div class="row" id="o-skin"></div>
+  <label class="l">发色</label><div class="row" id="o-hair"></div>
+  <label class="l">圣诞外套</label><div class="row" id="o-outfit"></div>
+  <label class="l">帽子</label><div class="row" id="o-hat"></div>
+  <label class="l">配件</label><div class="row" id="o-acc"></div>
+  <button class="btn" id="go">走进星光小镇 →</button>
+  <div class="net" id="net1"></div>
+</section>
+
+<section id="ctl" hidden>
+  <div class="me"><canvas id="mini" width="108" height="120"></canvas><div><b id="myName"></b><div style="font-size:12px;opacity:.7" id="edit">✏️ 换造型</div></div><div class="st"><span id="stars">0</span><small>星光</small></div></div>
+  <div class="zone" id="zone"></div>
+  <div class="net" id="net2"></div>
+  <div class="pad">
+    <div id="joy"><span class="arr" style="left:50%;top:6px;transform:translateX(-50%)">▲</span><span class="arr" style="left:50%;bottom:6px;transform:translateX(-50%)">▼</span><span class="arr" style="left:8px;top:50%;transform:translateY(-50%)">◀</span><span class="arr" style="right:8px;top:50%;transform:translateY(-50%)">▶</span><div id="knob"></div></div>
+    <button id="wave">👋</button>
+  </div>
+</section>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script type="module">
+import { drawAvatar, randomAv, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=1";
+const $ = id => document.getElementById(id);
+const room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+if (!room) { $("noRoom").hidden = false; throw 0; }
+
+let uid = localStorage.getItem("townUid"); if (!uid) { uid = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("townUid", uid); }
+let av; try { av = JSON.parse(localStorage.getItem("townAv")); } catch (e) {}
+if (!av) av = randomAv("");
+
+// ---------- 捏人 ----------
+function opts(id, list, key, sw) {
+  const el = $(id); el.innerHTML = "";
+  list.forEach((o, i) => {
+    const b = document.createElement("div");
+    if (sw) { b.className = "sw"; b.style.background = typeof o === "string" ? o : o.c; }
+    else { b.className = "ch"; b.textContent = o.n; }
+    if (av[key] === i) b.classList.add("on");
+    b.onclick = () => { av[key] = i; opts(id, list, key, sw); drawPv(); };
+    el.appendChild(b);
+  });
+}
+const pv = $("pv"), pg = pv.getContext("2d");
+function drawPv(t = performance.now() / 1000) { pg.clearRect(0, 0, 360, 400); drawAvatar(pg, 180, 360, 3.6, av, { t }); }
+(function anim() { if (!$("make").hidden) drawPv(); requestAnimationFrame(anim); })();
+function showMake() {
+  $("make").hidden = false; $("ctl").hidden = true; $("nm").value = av.name || "";
+  opts("o-skin", SKINS, "skin", 1); opts("o-hair", HAIRS, "hair", 1); opts("o-outfit", OUTFITS, "outfit", 1);
+  opts("o-hat", HATS, "hat"); opts("o-acc", ACCS, "acc");
+}
+$("nm").oninput = () => { av.name = $("nm").value.trim().slice(0, 10); };
+$("go").onclick = () => {
+  av.name = $("nm").value.trim().slice(0, 10);
+  if (!av.name) { $("nm").focus(); toast("先写你的名字 🙂"); return; }
+  localStorage.setItem("townAv", JSON.stringify(av));
+  $("make").hidden = true; $("ctl").hidden = false;
+  $("myName").textContent = av.name; drawMini(); connect();
+};
+$("edit").onclick = () => { showMake(); };
+function drawMini() { const c = $("mini").getContext("2d"); c.clearRect(0, 0, 108, 120); drawAvatar(c, 54, 112, 1.35, av, {}); }
+
+// ---------- 连线 ----------
+let peer = null, conn = null, ready = false, retry = null;
+function net(s) { $("net1").textContent = s; $("net2").textContent = s; }
+function connect() {
+  if (conn && conn.open) { conn.send({ t: "hello", id: uid, av }); return; }
+  net("连接大屏中…");
+  if (!peer || peer.destroyed) {
+    peer = new Peer();
+    peer.on("open", dial);
+    peer.on("error", e => { net(e.type === "peer-unavailable" ? "找不到大屏，确认大屏有开着" : "连线出问题，重试中…"); later(); });
+    peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+  } else if (peer.open) dial();
+}
+function dial() {
+  conn = peer.connect("isotown-" + room, { reliable: true });
+  conn.on("open", () => { ready = true; net(""); conn.send({ t: "hello", id: uid, av }); });
+  conn.on("data", onMsg);
+  conn.on("close", () => { ready = false; net("断线了，重新连接…"); later(); });
+}
+function later() { clearTimeout(retry); retry = setTimeout(() => { if (!ready) { if (peer && peer.open) dial(); else connect(); } }, 2500); }
+const send = m => { if (ready && conn && conn.open) try { conn.send(m); } catch (e) {} };
+
+// ---------- 区域面板 ----------
+let zone = "plaza", skiing = false, claimed = false;
+function onMsg(d) {
+  if (d.t === "stars") $("stars").textContent = d.n;
+  else if (d.t === "toast") toast(d.m);
+  else if (d.t === "buzz") navigator.vibrate?.(60);
+  else if (d.t === "zone") { zone = d.z; skiing = !!d.skiing; if (d.claimed !== undefined) claimed = d.claimed; renderZone(); navigator.vibrate?.(15); }
+}
+function renderZone() {
+  const z = $("zone");
+  if (zone === "ski") {
+    z.innerHTML = `<h3>🎿 滑雪场</h3><p>${skiing ? "滑下去中… 看大屏！" : "准备好了吗？从山顶一路滑下来，每趟 +3 星光。"}</p>
+      <button class="btn sm" id="bSki" ${skiing ? "disabled" : ""}>🎿 滑下去！</button>`;
+    $("bSki").onclick = () => { send({ t: "ski" }); $("bSki").disabled = true; };
+  } else if (zone === "wish") {
+    z.innerHTML = `<h3>💌 圣诞祝福墙</h3><p>写一句祝福，会挂上大屏的祝福墙，也会从你的小人头上冒出来。</p>
+      <textarea id="wt" maxlength="40" placeholder="例如：2027 一起冲！"></textarea><button class="btn sm" id="bWish">挂上祝福墙 ✨</button>`;
+    $("bWish").onclick = () => { const v = $("wt").value.trim(); if (!v) return; send({ t: "wish", text: v }); $("wt").value = ""; $("wt").blur(); };
+  } else if (zone === "star") {
+    z.innerHTML = `<h3>⭐ Starlight Centre</h3><p>星光榜就在大屏的门牌上。跟别人的小人碰一下 = 相遇，双方各 +1 星光。</p>
+      <button class="btn sm" id="bClaim" ${claimed ? "disabled" : ""}>${claimed ? "到访星光已领 ✓" : "领取到访星光 +5"}</button>`;
+    $("bClaim").onclick = () => { send({ t: "claim" }); $("bClaim").disabled = true; };
+  } else {
+    z.innerHTML = `<h3>✨ 小镇广场</h3><p>用下面的摇杆走走看：<br>左边 🎿 滑雪场　中间 ⭐ Starlight Centre　右边 💌 祝福墙<br>碰到别人的小人会「相遇」，各 +1 星光。</p>`;
+  }
+}
+renderZone();
+
+// ---------- 摇杆 ----------
+const joy = $("joy"), knob = $("knob");
+let jx = 0, jy = 0, sentX = 0, sentY = 0, lastSend = 0, active = null;
+function setJoy(cx, cy) {
+  const r = joy.getBoundingClientRect(), R = r.width / 2 - 20;
+  let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2); const m = Math.hypot(dx, dy);
+  if (m > R) { dx *= R / m; dy *= R / m; }
+  knob.style.transform = `translate(${dx}px,${dy}px)`;
+  const dead = m < 12; jx = dead ? 0 : Math.round(dx / R * 10) / 10; jy = dead ? 0 : Math.round(dy / R * 10) / 10;
+  push();
+}
+function push(force) {
+  const now = performance.now();
+  if (!force && jx === sentX && jy === sentY) return;
+  if (!force && now - lastSend < 70 && !(jx === 0 && jy === 0)) { setTimeout(() => push(), 75); return; }
+  lastSend = now; sentX = jx; sentY = jy; send({ t: "mv", x: jx, y: jy });
+}
+joy.addEventListener("pointerdown", e => { active = e.pointerId; joy.setPointerCapture(e.pointerId); setJoy(e.clientX, e.clientY); });
+joy.addEventListener("pointermove", e => { if (e.pointerId === active) setJoy(e.clientX, e.clientY); });
+const end = e => { if (e.pointerId !== active) return; active = null; knob.style.transform = ""; jx = jy = 0; push(true); };
+joy.addEventListener("pointerup", end); joy.addEventListener("pointercancel", end);
+// 电脑测试：方向键
+const keys = {};
+addEventListener("keydown", e => { if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return; if (e.key.startsWith("Arrow")) { keys[e.key] = 1; kb(); e.preventDefault(); } });
+addEventListener("keyup", e => { if (e.key.startsWith("Arrow")) { keys[e.key] = 0; kb(); } });
+function kb() { jx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0); jy = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); push(true); }
+$("wave").onclick = () => send({ t: "wave" });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { jx = jy = 0; push(true); } });
+
+let tt; function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2200); }
+
+if (localStorage.getItem("townAv") && av.name) { $("ctl").hidden = false; $("myName").textContent = av.name; drawMini(); connect(); }
+else showMake();
+</script>
+</body>
+</html>
