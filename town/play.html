@@ -9,43 +9,62 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600&family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
 <style>
-:root{--gold:#E9C36A;--gold-hi:#FBE7B5;--wine:#3A0812;--card:rgba(255,240,220,.07)}
+:root{--gold:#E9C36A;--gold-hi:#FBE7B5;--card:rgba(255,240,220,.07);--line:rgba(233,195,106,.32)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;background:radial-gradient(120% 70% at 50% 0,#8A1A30 0,#4A0A18 45%,#1C050B 100%) fixed;color:#FFF3DE;font-family:"Noto Sans SC",sans-serif}
-body{padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
-h1{font:italic 600 34px "Playfair Display";color:var(--gold-hi);margin:4px 0 0;text-align:center}
-.sub{text-align:center;color:rgba(251,231,181,.75);font-size:14px;margin:2px 0 14px}
+body{padding:max(12px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
+input,textarea{user-select:text;-webkit-user-select:text}
+h1{font:italic 600 30px "Playfair Display";color:var(--gold-hi);margin:2px 0 0;text-align:center}
+.sub{text-align:center;color:rgba(251,231,181,.75);font-size:13px;margin:0 0 12px}
 [hidden]{display:none!important}
-.pv{display:block;margin:0 auto;width:180px;height:200px;border-radius:24px;background:radial-gradient(circle at 50% 35%,rgba(255,220,150,.25),transparent 65%)}
-label.l{display:block;font:700 15px "Noto Serif SC";color:var(--gold-hi);margin:16px 0 8px}
-input,textarea{width:100%;font:500 17px "Noto Sans SC";padding:13px 14px;border-radius:14px;border:1px solid rgba(233,195,106,.45);background:rgba(0,0,0,.25);color:#FFF3DE;outline:none}
-textarea{resize:none;height:84px}
+.pv{display:block;margin:0 auto;width:170px;height:190px;border-radius:24px;background:radial-gradient(circle at 50% 35%,rgba(255,220,150,.25),transparent 65%)}
+label.l{display:block;font:700 15px "Noto Serif SC";color:var(--gold-hi);margin:14px 0 8px}
+input,textarea{width:100%;font:500 17px "Noto Sans SC";padding:12px 14px;border-radius:14px;border:1px solid rgba(233,195,106,.45);background:rgba(0,0,0,.25);color:#FFF3DE;outline:none}
+textarea{resize:none;height:76px}
 .row{display:flex;gap:9px;flex-wrap:wrap}
 .sw{width:42px;height:42px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .sw.on{border-color:var(--gold-hi);transform:scale(1.08)}
 .ch{padding:9px 13px;border-radius:999px;border:1px solid rgba(233,195,106,.4);background:var(--card);color:#FFF3DE;font:500 14px "Noto Sans SC";cursor:pointer}
 .ch.on{background:linear-gradient(180deg,#F7DE9A,#D2A64C);color:#4A0A18;border-color:transparent;font-weight:700}
-.btn{display:block;width:100%;margin-top:22px;padding:16px;border:0;border-radius:18px;background:linear-gradient(180deg,#FBE7B5,#D2A64C);color:#4A0A18;font:900 19px "Noto Serif SC";box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 0 #fff;cursor:pointer}
+.btn{display:block;width:100%;margin-top:18px;padding:15px;border:0;border-radius:18px;background:linear-gradient(180deg,#FBE7B5,#D2A64C);color:#4A0A18;font:900 18px "Noto Serif SC";box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 0 #fff;cursor:pointer}
 .btn:disabled{opacity:.45}
-.btn.sm{margin-top:12px;padding:13px;font-size:17px}
-/* 遥控 */
-#ctl{display:flex;flex-direction:column;min-height:calc(100dvh - 40px)}
-.me{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid rgba(233,195,106,.3);border-radius:18px;padding:8px 14px}
-.me canvas{width:54px;height:60px}
-.me b{font:900 19px "Noto Serif SC";color:var(--gold-hi)} .me .st{margin-left:auto;text-align:right;font:900 26px "Noto Serif SC";color:var(--gold)}
-.me .st small{display:block;font:500 11px "Noto Sans SC";color:rgba(251,231,181,.7)}
-.zone{margin-top:12px;background:var(--card);border:1px solid rgba(233,195,106,.3);border-radius:18px;padding:14px 16px;min-height:150px}
-.zone h3{margin:0 0 6px;font:900 20px "Noto Serif SC";color:var(--gold-hi)} .zone p{margin:0;font-size:14px;line-height:1.6;color:rgba(255,243,222,.85)}
-.pad{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding-top:14px}
-#joy{position:relative;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,220,.12),rgba(255,240,220,.04));border:2px solid rgba(233,195,106,.5);touch-action:none}
-#joy::before{content:"";position:absolute;inset:-1px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 40deg,rgba(233,195,106,.12) 45deg,transparent 50deg 130deg,rgba(233,195,106,.12) 135deg,transparent 140deg 220deg,rgba(233,195,106,.12) 225deg,transparent 230deg 310deg,rgba(233,195,106,.12) 315deg,transparent 320deg)}
-#knob{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3D0,#D2A64C 70%,#9A6E22);box-shadow:0 6px 18px rgba(0,0,0,.45)}
-.arr{position:absolute;color:rgba(251,231,181,.55);font-size:16px}
-#wave{width:96px;height:96px;border-radius:50%;border:2px solid rgba(233,195,106,.5);background:var(--card);font-size:40px;cursor:pointer}
+.btn.sm{margin-top:10px;padding:12px;font-size:16px}
+.btn.ghost{background:var(--card);color:var(--gold-hi);border:1px solid var(--line);box-shadow:none}
+.two{display:flex;gap:8px}.two .btn{flex:1}
+#ctl{display:flex;flex-direction:column;min-height:calc(100dvh - 30px)}
+.me{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 12px}
+.me canvas{width:50px;height:56px}
+.me b{font:900 18px "Noto Serif SC";color:var(--gold-hi)} .me .ed{font-size:12px;opacity:.7}
+.code{margin-left:auto;text-align:center;padding:4px 10px;border-radius:12px;background:rgba(0,0,0,.25);border:1px dashed var(--line)}
+.code b{display:block;font:900 22px "Noto Serif SC";letter-spacing:3px;color:#fff} .code small{font-size:10px;color:rgba(251,231,181,.7)}
+.st{text-align:right;font:900 24px "Noto Serif SC";color:var(--gold);min-width:44px}.st small{display:block;font:500 10px "Noto Sans SC";color:rgba(251,231,181,.7)}
+.zone{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.zone h3{margin:0 0 4px;font:900 19px "Noto Serif SC";color:var(--gold-hi)} .zone p{margin:0;font-size:14px;line-height:1.6;color:rgba(255,243,222,.88)}
+.q{margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(255,179,71,.14);border:1px solid rgba(255,179,71,.4);font:700 15px "Noto Sans SC";color:#FFE7B5}
+.bar{height:16px;border-radius:9px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:10px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#FFF8EE,#E8B060 55%,#3A2418 85%)}
+.bar b{position:absolute;top:0;bottom:0;left:45%;width:33%;border:2px solid #FFE27A;border-radius:9px}
+.meets{margin-top:10px}
+.mt{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-top:6px}
+.mt canvas{width:36px;height:40px;flex:none}.mt .x{flex:1;min-width:0}.mt b{font:700 15px "Noto Sans SC";color:var(--gold-hi)}.mt p{margin:1px 0 0;font-size:12.5px;color:rgba(255,243,222,.8)}
+.mt .ok{color:#9BE7A8;font:700 13px "Noto Sans SC";white-space:nowrap}
+.cin{display:flex;gap:8px;margin-top:8px}.cin input{flex:1;text-transform:uppercase;letter-spacing:4px;text-align:center;font:900 20px "Noto Serif SC";padding:10px}
+.cin button{flex:none;width:auto;margin:0;padding:10px 16px}
+.pad{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding-top:12px}
+#joy{position:relative;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,220,.12),rgba(255,240,220,.04));border:2px solid rgba(233,195,106,.5);touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3D0,#D2A64C 70%,#9A6E22);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.arr{position:absolute;color:rgba(251,231,181,.55);font-size:15px}
+#wave{width:90px;height:90px;border-radius:50%;border:2px solid rgba(233,195,106,.5);background:var(--card);font-size:38px;cursor:pointer}
 #wave:active{transform:scale(.92)}
-#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:linear-gradient(180deg,#FBE7B5,#D2A64C);color:#4A0A18;font:700 15px "Noto Sans SC";padding:11px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transition:opacity .25s,top .25s;pointer-events:none;white-space:nowrap;z-index:9}
-#toast.on{opacity:1;top:22px}
-.net{text-align:center;font-size:13px;color:#FFB3B3;margin-top:8px;min-height:18px}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);max-width:92vw;background:linear-gradient(180deg,#FBE7B5,#D2A64C);color:#4A0A18;font:700 15px "Noto Sans SC";padding:11px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transition:opacity .25s,top .25s;pointer-events:none;text-align:center;z-index:9}
+#toast.on{opacity:1;top:20px}
+.net{text-align:center;font-size:13px;color:#FFB3B3;margin-top:6px;min-height:16px}
+.ovl{position:fixed;inset:0;background:rgba(20,4,10,.86);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:8}
+.ovl .box{width:100%;max-width:420px;background:linear-gradient(180deg,#5A0F22,#2E0611);border:1px solid var(--gold);border-radius:22px;padding:18px;text-align:center}
+.ovl h2{margin:4px 0 6px;font:900 22px "Noto Serif SC";color:var(--gold-hi)} .ovl p{margin:0;font-size:15px;line-height:1.6}
+.ovl img{width:100%;border-radius:12px;margin-top:10px;-webkit-touch-callout:default;user-select:auto}
+.list{max-height:50vh;overflow:auto;margin-top:10px;text-align:left}
+.list div{padding:12px 14px;border-bottom:1px solid var(--line);font:600 16px "Noto Sans SC"}
 </style>
 </head>
 <body>
@@ -55,7 +74,7 @@ textarea{resize:none;height:84px}
 <div id="noRoom" hidden><div class="zone"><h3>先扫大屏的 QR</h3><p>这个页面要从大屏上的 QR 打开，才知道要进哪个小镇。</p></div></div>
 
 <section id="make" hidden>
-  <canvas id="pv" class="pv" width="360" height="400"></canvas>
+  <canvas id="pv" class="pv" width="340" height="380"></canvas>
   <label class="l">你的名字</label>
   <input id="nm" maxlength="10" placeholder="大家怎么叫你">
   <label class="l">肤色</label><div class="row" id="o-skin"></div>
@@ -68,79 +87,87 @@ textarea{resize:none;height:84px}
 </section>
 
 <section id="ctl" hidden>
-  <div class="me"><canvas id="mini" width="108" height="120"></canvas><div><b id="myName"></b><div style="font-size:12px;opacity:.7" id="edit">✏️ 换造型</div></div><div class="st"><span id="stars">0</span><small>星光</small></div></div>
+  <div class="me"><canvas id="mini" width="100" height="112"></canvas><div><b id="myName"></b><div class="ed" id="edit">✏️ 换造型</div></div>
+    <div class="code"><small>我的见面码</small><b id="myCode">····</b></div>
+    <div class="st"><span id="stars">0</span><small>星光</small></div></div>
   <div class="zone" id="zone"></div>
+  <div class="meets" id="meets"></div>
   <div class="net" id="net2"></div>
   <div class="pad">
     <div id="joy"><span class="arr" style="left:50%;top:6px;transform:translateX(-50%)">▲</span><span class="arr" style="left:50%;bottom:6px;transform:translateX(-50%)">▼</span><span class="arr" style="left:8px;top:50%;transform:translateY(-50%)">◀</span><span class="arr" style="right:8px;top:50%;transform:translateY(-50%)">▶</span><div id="knob"></div></div>
     <button id="wave">👋</button>
   </div>
 </section>
+<div id="ovl" class="ovl" hidden><div class="box" id="ovlBox"></div></div>
 <div id="toast"></div>
 
 <script type="module">
-import { drawAvatar, randomAv, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=3";
-import { db, ref, set, onValue, onDisconnect } from "./rt.js?v=3";
+import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=4";
+import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=4";
 const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
 if (!room) { $("noRoom").hidden = false; throw 0; }
 
 let uid = localStorage.getItem("townUid"); if (!uid) { uid = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("townUid", uid); }
 let av; try { av = JSON.parse(localStorage.getItem("townAv")); } catch (e) {}
 if (!av) av = randomAv("");
+$("myCode").textContent = code4(uid);
 
 // ---------- 捏人 ----------
 function opts(id, list, key, sw) {
   const el = $(id); el.innerHTML = "";
   list.forEach((o, i) => {
     const b = document.createElement("div");
-    if (sw) { b.className = "sw"; b.style.background = typeof o === "string" ? o : o.c; }
-    else { b.className = "ch"; b.textContent = o.n; }
+    if (sw) { b.className = "sw"; b.style.background = typeof o === "string" ? o : o.c; } else { b.className = "ch"; b.textContent = o.n; }
     if (av[key] === i) b.classList.add("on");
-    b.onclick = () => { av[key] = i; opts(id, list, key, sw); drawPv(); };
+    b.onclick = () => { av[key] = i; opts(id, list, key, sw); };
     el.appendChild(b);
   });
 }
-const pv = $("pv"), pg = pv.getContext("2d");
-function drawPv(t = performance.now() / 1000) { pg.clearRect(0, 0, 360, 400); drawAvatar(pg, 180, 360, 3.6, av, { t }); }
-(function anim() { if (!$("make").hidden) drawPv(); requestAnimationFrame(anim); })();
+const pg = $("pv").getContext("2d");
+(function anim() { if (!$("make").hidden) { pg.clearRect(0, 0, 340, 380); drawAvatar(pg, 170, 345, 3.4, av, { t: performance.now() / 1000 }); } requestAnimationFrame(anim); })();
 function showMake() {
   $("make").hidden = false; $("ctl").hidden = true; $("nm").value = av.name || "";
-  opts("o-skin", SKINS, "skin", 1); opts("o-hair", HAIRS, "hair", 1); opts("o-outfit", OUTFITS, "outfit", 1);
-  opts("o-hat", HATS, "hat"); opts("o-acc", ACCS, "acc");
+  opts("o-skin", SKINS, "skin", 1); opts("o-hair", HAIRS, "hair", 1); opts("o-outfit", OUTFITS, "outfit", 1); opts("o-hat", HATS, "hat"); opts("o-acc", ACCS, "acc");
 }
-$("nm").oninput = () => { av.name = $("nm").value.trim().slice(0, 10); };
 $("go").onclick = () => {
   av.name = $("nm").value.trim().slice(0, 10);
   if (!av.name) { $("nm").focus(); toast("先写你的名字 🙂"); return; }
   localStorage.setItem("townAv", JSON.stringify(av));
-  $("make").hidden = true; $("ctl").hidden = false;
-  $("myName").textContent = av.name; drawMini(); connect();
+  $("make").hidden = true; $("ctl").hidden = false; $("myName").textContent = av.name; drawMini(); connect();
 };
-$("edit").onclick = () => { showMake(); };
-function drawMini() { const c = $("mini").getContext("2d"); c.clearRect(0, 0, 108, 120); drawAvatar(c, 54, 112, 1.35, av, {}); }
+$("edit").onclick = showMake;
+function drawMini() { const c = $("mini").getContext("2d"); c.clearRect(0, 0, 100, 112); drawAvatar(c, 50, 104, 1.25, av, {}); }
+function miniAv(a) { const c = document.createElement("canvas"); c.width = 72; c.height = 80; drawAvatar(c.getContext("2d"), 36, 75, .9, a, {}); return c; }
 
-// ---------- 连线（Realtime Database）----------
+// ---------- 连线 ----------
 const base = `town/${room}`;
-let started = false, online = false, heard = false, waitT = null, lastToast = null, lastBuzz = null;
+let started = false, heard = false, waitT = null, seen = {};
+const S = { zone: "plaza", skiing: false, claimed: false, roast: 0, mug: false, fireQ: "", meets: {}, gift: null };
 function net(s) { $("net1").textContent = s; $("net2").textContent = s; }
 function connect() {
   set(ref(db, `${base}/p/${uid}/av`), av).catch(e => net("连不上：" + (e.code || e.message)));
   if (started) return; started = true;
   set(ref(db, `${base}/p/${uid}/mv`), { x: 0, y: 0 }).catch(() => {});
   onDisconnect(ref(db, `${base}/p/${uid}/mv`)).set({ x: 0, y: 0 });
-  onValue(ref(db, ".info/connected"), s => { online = !!s.val(); net(online ? (heard ? "" : "连上了，等大屏把你放进小镇…") : "连线中…"); });
-  waitT = setTimeout(() => { if (!heard) net("大屏没有回应：确认大屏开着，而且是同一个 QR"); }, 8000);
+  onValue(ref(db, ".info/connected"), s => net(s.val() ? (heard ? "" : "连上了，等大屏把你放进小镇…") : "连线中…"));
+  waitT = setTimeout(() => { if (!heard) net("大屏没有回应：确认大屏开着，而且扫的是现在的 QR"); }, 8000);
   onValue(ref(db, `${base}/o/${uid}`), s => {
     const o = s.val(); if (!o) return;
-    if (!heard) { heard = true; clearTimeout(waitT); net(""); navigator.vibrate?.(30); }
+    if (!heard) { heard = true; clearTimeout(waitT); net(""); }
     $("stars").textContent = o.stars || 0;
-    if (o.toast && lastToast !== null && o.toast.n !== lastToast) toast(o.toast.m);
-    lastToast = o.toast ? o.toast.n : 0;
-    if (o.buzz && lastBuzz !== null && o.buzz !== lastBuzz) navigator.vibrate?.(60);
-    lastBuzz = o.buzz || 0;
-    const z = o.zone || "plaza", sk = !!o.skiing, cl = !!o.claimed;
-    if (z !== zone || sk !== skiing || cl !== claimed) { if (z !== zone) navigator.vibrate?.(15); zone = z; skiing = sk; claimed = cl; renderZone(); }
+    const first = (k, v) => { const was = seen[k]; seen[k] = v; return was !== undefined && was !== v; };
+    if (o.toast && first("toast", o.toast.n)) toast(o.toast.m); else if (o.toast) seen.toast = o.toast.n;
+    if (o.buzz && first("buzz", o.buzz)) navigator.vibrate?.(60);
+    if (o.photo && first("photo", o.photo.n)) showPhoto(o.photo.id); else if (o.photo) seen.photo = o.photo.n;
+    if (o.gift && first("gift", o.gift.n)) showGift(o.gift); else if (o.gift) seen.gift = o.gift.n;
+    const next = { zone: o.zone || "plaza", skiing: !!o.skiing, claimed: !!o.claimed, roast: o.roast || 0, mug: !!o.mug, fireQ: o.fireQ || "", gift: o.gift || null };
+    const changed = Object.keys(next).some(k => JSON.stringify(next[k]) !== JSON.stringify(S[k]));
+    if (next.zone !== S.zone) navigator.vibrate?.(15);
+    Object.assign(S, next);
+    if (changed) renderZone();
+    const m = JSON.stringify(o.meets || {}); if (m !== JSON.stringify(S.meets)) { S.meets = o.meets || {}; renderMeets(); }
   });
 }
 const send = m => {
@@ -149,58 +176,127 @@ const send = m => {
 };
 
 // ---------- 区域面板 ----------
-let zone = "plaza", skiing = false, claimed = false;
+let roastTimer = null, roastKey = 0, roastStart = 0;
 function renderZone() {
-  const z = $("zone");
-  if (zone === "ski") {
-    z.innerHTML = `<h3>🎿 滑雪场</h3><p>${skiing ? "滑下去中… 看大屏！" : "准备好了吗？从山顶一路滑下来，每趟 +3 星光。"}</p>
-      <button class="btn sm" id="bSki" ${skiing ? "disabled" : ""}>🎿 滑下去！</button>`;
+  const z = $("zone"); clearInterval(roastTimer);
+  const giftLine = S.gift ? `<div class="q">☕ ${esc(S.gift.name)} 请你喝了热可可！去现实中找 TA 说声谢谢<button class="btn sm" id="bThank">我找到 TA，说了谢谢 🙏</button></div>` : "";
+  if (S.zone === "ski") {
+    z.innerHTML = `<h3>🎿 滑雪场</h3><p>${S.skiing ? "滑下去中… 看大屏！" : "从山顶一路滑下来，每趟 +3 星光。"}</p><button class="btn sm" id="bSki" ${S.skiing ? "disabled" : ""}>🎿 滑下去！</button>`;
     $("bSki").onclick = () => { send({ t: "ski" }); $("bSki").disabled = true; };
-  } else if (zone === "wish") {
-    z.innerHTML = `<h3>💌 圣诞祝福墙</h3><p>写一句祝福，会挂上大屏的祝福墙，也会从你的小人头上冒出来。</p>
-      <textarea id="wt" maxlength="40" placeholder="例如：2027 一起冲！"></textarea><button class="btn sm" id="bWish">挂上祝福墙 ✨</button>`;
+  } else if (S.zone === "wish") {
+    z.innerHTML = `<h3>💌 圣诞祝福墙</h3><p>写一句祝福，会挂上大屏，也会从你的小人头上冒出来。</p><textarea id="wt" maxlength="40" placeholder="例如：2027 一起冲！"></textarea><button class="btn sm" id="bWish">挂上祝福墙 ✨</button>`;
     $("bWish").onclick = () => { const v = $("wt").value.trim(); if (!v) return; send({ t: "wish", text: v }); $("wt").value = ""; $("wt").blur(); };
-  } else if (zone === "star") {
-    z.innerHTML = `<h3>⭐ Starlight Centre</h3><p>星光榜就在大屏的门牌上。跟别人的小人碰一下 = 相遇，双方各 +1 星光。</p>
-      <button class="btn sm" id="bClaim" ${claimed ? "disabled" : ""}>${claimed ? "到访星光已领 ✓" : "领取到访星光 +5"}</button>`;
+  } else if (S.zone === "star") {
+    z.innerHTML = `<h3>⭐ Starlight Centre</h3><p>星光榜在大屏的门牌上。商店和卡牌很快会开在这里。</p><button class="btn sm" id="bClaim" ${S.claimed ? "disabled" : ""}>${S.claimed ? "到访星光已领 ✓" : "领取到访星光 +5"}</button>`;
     $("bClaim").onclick = () => { send({ t: "claim" }); $("bClaim").disabled = true; };
+  } else if (S.zone === "fire") {
+    z.innerHTML = `<h3>🔥 营火</h3><div class="q">营火话题：${esc(S.fireQ)}<br><span style="font-weight:500;font-size:13px;opacity:.85">转头问坐你旁边的人 👀 也可以把你的答案冒在小人头上</span></div>
+      ${S.roast ? `<div class="bar"><b></b><i id="rb"></i></div><p style="margin-top:6px;font-size:13px">在金黄色框里拿起来 = 完美 ✨</p><button class="btn sm" id="bPull">🍡 拿起来！</button>`
+        : `<div class="two"><button class="btn sm" id="bRoast">🍡 烤棉花糖</button><button class="btn sm ghost" id="bAns">💬 说我的答案</button></div>`}`;
+    if (S.roast) {
+      // 用手机自己的时间从收到「开烤」那一刻开始算（手机和大屏的时钟可能不一样）
+      if (roastKey !== S.roast) { roastKey = S.roast; roastStart = performance.now() - 250; }
+      roastTimer = setInterval(() => { const k = (performance.now() - roastStart) / 9000; const el = $("rb"); if (el) el.style.width = Math.min(100, k * 100) + "%"; }, 50);
+      $("bPull").onclick = () => { send({ t: "pull" }); $("bPull").disabled = true; };
+    } else {
+      $("bRoast").onclick = () => send({ t: "roast" });
+      $("bAns").onclick = () => askText("💬 你的答案", S.fireQ, "会冒在你的小人头上", v => send({ t: "ans", text: v }));
+    }
+  } else if (S.zone === "cocoa") {
+    z.innerHTML = `<h3>☕ 热可可吧</h3><p>${S.mug ? "手上有一杯热可可 ☕" : "来一杯，或者请别人喝一杯。被请的人要在现实中来跟你说谢谢，你们各 +2 星光。"}</p>
+      <div class="two"><button class="btn sm" id="bCocoa">☕ 我喝一杯</button><button class="btn sm ghost" id="bTreat">🎁 请人喝</button></div>`;
+    $("bCocoa").onclick = () => send({ t: "cocoa" });
+    $("bTreat").onclick = treatPicker;
+  } else if (S.zone === "photo") {
+    z.innerHTML = `<h3>📸 合照站</h3><p>叫 2 个人以上站进拱门，按下去，大屏倒数 3 秒拍一张「小镇合照」，传到每个人的手机，可以直接发 IG。</p><button class="btn sm" id="bPhoto">📸 拍合照！</button>`;
+    $("bPhoto").onclick = () => send({ t: "photo" });
   } else {
-    z.innerHTML = `<h3>✨ 小镇广场</h3><p>用下面的摇杆走走看：<br>左边 🎿 滑雪场　中间 ⭐ Starlight Centre　右边 💌 祝福墙<br>碰到别人的小人会「相遇」，各 +1 星光。</p>`;
+    z.innerHTML = `<h3>✨ 小镇广场</h3><p>用摇杆走走看：🔥 营火、☕ 热可可、📸 合照、🎿 滑雪、💌 祝福墙、⭐ Starlight Centre。<br>碰到别人的小人 = 相遇，去现实中找 TA，输入 TA 的见面码，各 +3 星光。</p>`;
   }
+  if (giftLine) { z.insertAdjacentHTML("beforeend", giftLine); $("bThank").onclick = () => { send({ t: "thank" }); $("bThank").disabled = true; }; }
 }
-renderZone();
+function renderMeets() {
+  const el = $("meets"), list = Object.values(S.meets || {}).sort((a, b) => b.at - a.at);
+  if (!list.length) { el.innerHTML = ""; return; }
+  const pend = list.filter(m => !m.ok).length;
+  el.innerHTML = `<div class="zone"><h3>🤝 相遇 ${pend ? `· 还有 ${pend} 位要去找` : ""}</h3>
+    <p>在现实中找到 TA，聊一句，再输入 TA 手机上的见面码。</p>
+    <div class="cin"><input id="mc" maxlength="4" placeholder="····" autocomplete="off"><button class="btn sm" id="bMc">确认</button></div>
+    <div id="mts"></div></div>`;
+  const box = $("mts");
+  for (const m of list.slice(0, 6)) {
+    const d = document.createElement("div"); d.className = "mt";
+    d.appendChild(miniAv(m.av || {}));
+    d.insertAdjacentHTML("beforeend", `<div class="x"><b>${esc(m.n)}</b><p>${esc(m.q)}</p></div>${m.ok ? `<span class="ok">✓ 见面了</span>` : `<span class="ok" style="color:#FFD27A">去找 TA</span>`}`);
+    box.appendChild(d);
+  }
+  $("bMc").onclick = () => { const v = $("mc").value.trim().toUpperCase(); if (v.length !== 4) { toast("见面码是 4 位"); return; } send({ t: "meet", text: v }); $("mc").value = ""; $("mc").blur(); };
+}
+
+// ---------- 弹窗 ----------
+function ovl(html) { $("ovlBox").innerHTML = html; $("ovl").hidden = false; }
+function closeOvl() { $("ovl").hidden = true; }
+$("ovl").onclick = e => { if (e.target.id === "ovl") closeOvl(); };
+function askText(title, sub, hint, cb) {
+  ovl(`<h2>${esc(title)}</h2><p style="font-size:14px;opacity:.85">${esc(sub)}</p><textarea id="at" maxlength="40" style="margin-top:10px"></textarea><p style="font-size:12px;opacity:.7;margin-top:4px">${esc(hint)}</p><div class="two"><button class="btn sm ghost" id="ac">取消</button><button class="btn sm" id="ao">送出</button></div>`);
+  $("at").focus(); $("ac").onclick = closeOvl; $("ao").onclick = () => { const v = $("at").value.trim(); if (v) cb(v); closeOvl(); };
+}
+async function treatPicker() {
+  ovl(`<h2>🎁 请谁喝热可可？</h2><p style="font-size:14px">TA 的手机会收到通知，要来现实中跟你说谢谢</p><div class="list" id="tl">载入中…</div><button class="btn sm ghost" id="tc">取消</button>`);
+  $("tc").onclick = closeOvl;
+  try {
+    const d = (await get(ref(db, `${base}/dir`))).val() || {};
+    const rows = Object.entries(d).filter(([k]) => k !== uid).sort((a, b) => a[1].n.localeCompare(b[1].n));
+    $("tl").innerHTML = rows.length ? rows.map(([k, v]) => `<div data-k="${esc(k)}">☕ ${esc(v.n)}</div>`).join("") : "<div>小镇里还没有别人</div>";
+    $("tl").onclick = e => { const k = e.target.dataset?.k; if (!k) return; send({ t: "treat", text: k }); closeOvl(); };
+  } catch (e) { $("tl").textContent = "载入失败，再试一次"; }
+}
+function showGift(gf) {
+  navigator.vibrate?.([60, 40, 60]);
+  ovl(`<h2>☕ 有人请你喝热可可！</h2><div id="ga" style="display:flex;justify-content:center;margin-top:6px"></div><p><b style="color:var(--gold-hi);font-size:18px">${esc(gf.name)}</b> 请你喝了一杯<br>去现实中找 TA，当面说声谢谢 🙏</p><button class="btn sm" id="gk">好，我去找 TA</button>`);
+  const c = miniAv(gf.av || {}); c.style.width = "72px"; c.style.height = "80px"; $("ga").appendChild(c);
+  $("gk").onclick = closeOvl;
+}
+async function showPhoto(id) {
+  ovl(`<h2>📸 小镇合照</h2><p style="font-size:14px">载入中…</p>`);
+  try {
+    const img = (await get(ref(db, `${base}/ph/${id}`))).val(); if (!img) throw 0;
+    ovl(`<h2>📸 小镇合照</h2><img src="${img}" alt="小镇合照"><p style="font-size:13px;margin-top:8px">长按图片存起来，发 IG 记得 tag ISO ✨</p><button class="btn sm" id="pk">好</button>`);
+    $("pk").onclick = closeOvl;
+  } catch (e) { ovl(`<h2>📸</h2><p>照片载入失败</p><button class="btn sm" id="pk">好</button>`); $("pk").onclick = closeOvl; }
+}
 
 // ---------- 摇杆 ----------
 const joy = $("joy"), knob = $("knob");
-let jx = 0, jy = 0, sentX = 0, sentY = 0, lastSend = 0, active = null;
+let jx = 0, jy = 0, sentX = 0, sentY = 0, lastSend = 0, active = null, pendT = null;
 function setJoy(cx, cy) {
   const r = joy.getBoundingClientRect(), R = r.width / 2 - 20;
   let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2); const m = Math.hypot(dx, dy);
   if (m > R) { dx *= R / m; dy *= R / m; }
   knob.style.transform = `translate(${dx}px,${dy}px)`;
-  const dead = m < 12; jx = dead ? 0 : Math.round(dx / R * 10) / 10; jy = dead ? 0 : Math.round(dy / R * 10) / 10;
+  const dead = m < 12; jx = dead ? 0 : Math.round(dx / R * 5) / 5; jy = dead ? 0 : Math.round(dy / R * 5) / 5;
   push();
 }
 function push(force) {
-  const now = performance.now();
   if (!force && jx === sentX && jy === sentY) return;
-  if (!force && now - lastSend < 70 && !(jx === 0 && jy === 0)) { setTimeout(() => push(), 75); return; }
-  lastSend = now; sentX = jx; sentY = jy; send({ t: "mv", x: jx, y: jy });
+  const now = performance.now();
+  if (!force && now - lastSend < 90) { clearTimeout(pendT); pendT = setTimeout(() => push(), 95); return; }
+  clearTimeout(pendT); lastSend = now; sentX = jx; sentY = jy; send({ t: "mv", x: jx, y: jy });
 }
 joy.addEventListener("pointerdown", e => { active = e.pointerId; joy.setPointerCapture(e.pointerId); setJoy(e.clientX, e.clientY); });
 joy.addEventListener("pointermove", e => { if (e.pointerId === active) setJoy(e.clientX, e.clientY); });
 const end = e => { if (e.pointerId !== active) return; active = null; knob.style.transform = ""; jx = jy = 0; push(true); };
 joy.addEventListener("pointerup", end); joy.addEventListener("pointercancel", end);
-// 电脑测试：方向键
 const keys = {};
-addEventListener("keydown", e => { if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return; if (e.key.startsWith("Arrow")) { keys[e.key] = 1; kb(); e.preventDefault(); } });
+addEventListener("keydown", e => { if (/TEXTAREA|INPUT/.test(e.target.tagName)) return; if (e.key.startsWith("Arrow")) { keys[e.key] = 1; kb(); e.preventDefault(); } });
 addEventListener("keyup", e => { if (e.key.startsWith("Arrow")) { keys[e.key] = 0; kb(); } });
 function kb() { jx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0); jy = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); push(true); }
 $("wave").onclick = () => send({ t: "wave" });
 document.addEventListener("visibilitychange", () => { if (document.hidden) { jx = jy = 0; push(true); } });
 
-let tt; function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2200); }
+let tt; function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); }
 
+renderZone();
 if (localStorage.getItem("townAv") && av.name) { $("ctl").hidden = false; $("myName").textContent = av.name; drawMini(); connect(); }
 else showMake();
 </script>

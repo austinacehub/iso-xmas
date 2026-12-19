@@ -9,7 +9,14 @@ export const HATS = [
   { k: "crown", n: "皇冠" }, { k: "none", n: "不戴" }];
 export const ACCS = [{ k: "scarf", n: "围巾" }, { k: "glasses", n: "眼镜" }, { k: "bell", n: "铃铛" }, { k: "none", n: "无" }];
 
-export const randomAv = (name = "") => ({
+// 每个人的 4 位见面码（由 uid 算出来，大屏和手机算法一样）
+export function code4(uid) {
+  const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let h = 2166136261;
+  for (const ch of String(uid)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  let s = ""; for (let i = 0; i < 4; i++) { s += A[h % A.length]; h = Math.floor(h / A.length) ^ (i * 7919); }
+  return s;
+}
+export const randomAv =(name = "") => ({
   name, skin: rnd(SKINS.length), hair: rnd(HAIRS.length), outfit: rnd(OUTFITS.length),
   hat: rnd(HATS.length), acc: rnd(ACCS.length) });
 const rnd = n => Math.floor(Math.random() * n);
@@ -41,7 +48,8 @@ export function drawAvatar(g, x, y, s, a, o = {}) {
   // 腿
   const st = walk ? Math.sin(ph) * 4 : 0;
   g.fillStyle = "#2B1418";
-  rr(g, -8 + st, -11, 6, 11, 3); g.fill(); rr(g, 2 - st, -11, 6, 11, 3); g.fill();
+  if (o.sit) { g.translate(0, 7); rr(g, -9, -10, 10, 6, 3); g.fill(); rr(g, 1, -10, 10, 6, 3); g.fill(); }
+  else { rr(g, -8 + st, -11, 6, 11, 3); g.fill(); rr(g, 2 - st, -11, 6, 11, 3); g.fill(); }
   // 手
   const sw = walk ? Math.sin(ph) * 3 : 0;
   g.fillStyle = shade(coat, -0.18);
