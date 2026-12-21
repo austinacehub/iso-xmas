@@ -220,7 +220,7 @@ function connect() {
     const o = s.val(); if (!o) return;
     if (!heard) { heard = true; clearTimeout(waitT); net(""); }
     S.stars = o.stars || 0; $("stars").textContent = S.stars;
-    const fresh = (k, v) => { const was = seen[k]; seen[k] = v; return was !== undefined && was !== v; };
+    const fresh = (k, v) => { const was = seen[k]; seen[k] = v; return S._init && was !== v; }; // 第一次载入的旧资料不弹出，之后的每一次变化都会弹
     if (o.toast && fresh("toast", o.toast.n)) toast(o.toast.m);
     if (o.buzz && fresh("buzz", o.buzz)) navigator.vibrate?.(60);
     if (o.photo && fresh("photo", o.photo.n)) showPhoto(o.photo.id);
@@ -238,6 +238,7 @@ function connect() {
     if (k !== S._k) { S._k = k; renderZone(); }
     renderChips(); renderRace(); if (ovlKind === "shop") shopSheet(); if (ovlKind === "meets") meetSheet(true); if (ovlKind === "cards") cardSheet(); if (ovlKind === "souvenir") souvenirSheet();
     if (!myTm() && !TM?.locked && ovlKind === "" && !teamPrompted) { teamPrompted = true; teamSheet(true); }
+    S._init = true;
   });
   onValue(ref(db, `${base}/race`), s => { S.R = s.val(); renderRace(); });
   onValue(ref(db, `${base}/meteor`), s => { const m = s.val(); if (m && m.id && !seen["mt" + m.id]) { seen["mt" + m.id] = 1; showMeteor(m.id); } });
