@@ -39,7 +39,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const mk = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w * RS)); c.height = Math.max(1, Math.ceil(h * RS)); const x = c.getContext("2d"); x.setTransform(RS, 0, 0, RS, 0, 0); c.w = w; c.h = h; return [c, x]; };
 
 // ---------- 地图：欧洲圣诞市集（后排木屋档口，前排营火 / 合照 / 热可可） ----------
-const FIRE = { x: 480, y: 880 }, PHOTO = { x: 1240, y: 950 }, TREE = { x: 470, y: 612 }, SKIB = { x: 385, y: 655 };
+const FIRE = { x: 480, y: 880 }, PHOTO = { x: 1240, y: 950 }, TREE = { x: 565, y: 612 }, SKIB = { x: 385, y: 655 };
 let SKI_PATH = [[300, 268], [240, 340], [350, 410], [265, 480], [370, 600]];
 const SKI_BG = [[110, 252], [250, 286], [190, 312], [390, 346], [320, 374], [540, 410], [690, 452]]; // GPT 背景里那座山的雪道
 // 档口：cx 中心、base 底部 y、w 宽；img 是 GPT 图（还没有就用程序画的木屋）
@@ -912,12 +912,12 @@ function drawTree(now) {
   g.save(); g.translate(TREE.x, TREE.y + 8); g.rotate(a); g.drawImage(tree, -w / 2, -h, w, h); g.restore();
 }
 function drawDeer(now, t) {
-  const s = STALLS.pen, x = s.cx + 10, y = s.base - 14, k = (now - deerHop) / 900, hop = k < 1 ? Math.abs(Math.sin(k * Math.PI * 3)) * 18 * (1 - k * .5) : 0;
+  const s = STALLS.pen, x = s.cx + 18, y = s.base - 34, k = (now - deerHop) / 900, hop = k < 1 ? Math.abs(Math.sin(k * Math.PI * 3)) * 18 * (1 - k * .5) : 0;
   const im = ART.reindeer;
-  if (ok(im)) { const h = 92, w = h * im.naturalWidth / im.naturalHeight; g.drawImage(im, x - w / 2, y - h - hop, w, h); }
+  if (ok(im)) { const h = 84, w = h * im.naturalWidth / im.naturalHeight; g.drawImage(im, x - w / 2, y - h - hop, w, h); }
   else { g.save(); g.translate(x, y - hop); g.scale(2.4, 2.4); drawPet(g, 0, 0, "petdeer", t, 1, false); g.restore(); }
   const glow = k < 1.5 ? 1 : .35 + Math.sin(t * 3) * .15;
-  const dw = ok(im) ? 92 * im.naturalWidth / im.naturalHeight : 0, nx = ok(im) ? x - dw / 2 + dw * .9 : x + 36, ny = ok(im) ? y - 92 + 92 * .2 - hop : y - 41 - hop;
+  const dw = ok(im) ? 84 * im.naturalWidth / im.naturalHeight : 0, nx = ok(im) ? x - dw / 2 + dw * .9 : x + 36, ny = ok(im) ? y - 84 + 84 * .2 - hop : y - 41 - hop;
   g.save(); g.globalCompositeOperation = "lighter"; g.fillStyle = `rgba(255,60,60,${glow * .7})`; g.beginPath(); g.arc(nx, ny, glow > .9 ? 9 : 5, 0, 7); g.fill(); g.restore();
 }
 function drawSanta(now, t) {
@@ -971,7 +971,7 @@ function render(now) {
   // 排序画：档口、树、营火、驯鹿、圣诞老人、礼物盒、小人
   const ents = []; for (const p of players.values()) ents.push({ y: p.y, p });
   for (const k in STALLS) ents.push({ y: STALLS[k].base, k: "stall", s: k });
-  ents.push({ y: TREE.y, k: "tree" }, { y: FIRE.y, k: "fire" }, { y: STALLS.pen.base - 12, k: "deer" }, { y: santa.y, k: "santa" });
+  ents.push({ y: TREE.y, k: "tree" }, { y: FIRE.y, k: "fire" }, { y: STALLS.pen.base + 1, k: "deer" }, { y: santa.y, k: "santa" });
   for (let i = 0; i < BOXES.length; i++) ents.push({ y: BOXES[i][1], k: "box", i });
   ents.sort((a, b) => a.y - b.y);
   for (const e of ents) {
