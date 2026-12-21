@@ -19,7 +19,7 @@ h1{font:italic 600 30px "Playfair Display";color:var(--gold-hi);margin:2px 0 0;t
 [hidden]{display:none!important}
 .pv{display:block;margin:0 auto;width:160px;height:180px;border-radius:24px;background:radial-gradient(circle at 50% 35%,rgba(255,220,150,.25),transparent 65%)}
 label.l{display:block;font:700 15px "Noto Serif SC";color:var(--gold-hi);margin:12px 0 7px}
-input,textarea{width:100%;font:500 17px "Noto Sans SC";padding:12px 14px;border-radius:14px;border:1px solid rgba(233,195,106,.45);background:rgba(0,0,0,.25);color:#FFF3DE;outline:none}
+input,textarea,select{width:100%;font:500 17px "Noto Sans SC";padding:12px 14px;border-radius:14px;border:1px solid rgba(233,195,106,.45);background:rgba(0,0,0,.25);color:#FFF3DE;outline:none}
 textarea{resize:none;height:72px}
 .row{display:flex;gap:9px;flex-wrap:wrap}
 .sw{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)}
@@ -70,7 +70,7 @@ textarea{resize:none;height:72px}
 .list .it button{flex:none;width:auto;margin:0;padding:9px 14px;font-size:14px}
 .list .it canvas{width:36px;height:40px;flex:none}
 .ok{color:#9BE7A8;font:700 13px "Noto Sans SC";white-space:nowrap}
-.cin{display:flex;gap:8px;margin-top:8px}.cin input{flex:1;text-transform:uppercase;letter-spacing:4px;text-align:center;font:900 20px "Noto Serif SC";padding:10px}
+.cin{display:flex;gap:8px;margin-top:8px}.cin input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:3px;text-align:center;font:900 20px "Noto Serif SC";padding:10px}
 .cin button{flex:none;width:auto;margin:0;padding:10px 16px}
 #shake{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
 #shake h2{font:900 44px "Noto Serif SC";margin:0} #shake .n{font:900 96px "Noto Serif SC";line-height:1;margin:16px 0}
@@ -92,6 +92,8 @@ textarea{resize:none;height:72px}
   </div>
   <label class="l">你的名字</label>
   <input id="nm" maxlength="10" placeholder="大家怎么叫你">
+  <label class="l">生日 + 英文名第一个字母 <span style="font:500 12px 'Noto Sans SC';opacity:.75">（变成你的见面码，例如 7 月 1 日 + A = 0701A）</span></label>
+  <div style="display:flex;gap:8px"><select id="bm" style="flex:1"></select><select id="bdd" style="flex:1"></select><input id="ini" maxlength="1" placeholder="A" style="flex:none;width:64px;text-align:center;text-transform:uppercase"></div>
   <label class="l">肤色</label><div class="row" id="o-skin"></div>
   <label class="l">发色</label><div class="row" id="o-hair"></div>
   <label class="l">外套 / 上衣</label><div class="row" id="o-outfit"></div>
@@ -106,8 +108,9 @@ textarea{resize:none;height:72px}
   <div class="me"><canvas id="mini" width="92" height="104"></canvas><div><b id="myName"></b><div class="ed" id="edit">✏️ 换造型</div></div>
     <div class="code"><small>见面码</small><b id="myCode">····</b></div>
     <div class="st"><span id="stars">0</span><small>星光</small></div></div>
-  <div class="chips"><div class="chip" id="cMeet">🤝 相遇 <i class="z" id="nMeet">0</i></div><div class="chip" id="cCards">🃏 我的卡 <i class="z" id="nCards">0</i></div><div class="chip" id="cTeam">🛷 选队伍</div></div>
+  <div class="chips"><div class="chip" id="cMeet">🤝 相遇 <i class="z" id="nMeet">0</i></div><div class="chip" id="cCards">🎒 背包 <i class="z" id="nCards">0</i></div><div class="chip" id="cTeam">🛷 选队伍</div></div>
   <div class="race" id="raceBox" hidden></div>
+  <div class="zone" id="taskBox" hidden style="border-color:#E9C36A;background:linear-gradient(135deg,rgba(201,146,46,.25),rgba(122,26,44,.35))"></div>
   <div class="zone" id="zone"></div>
   <div class="net" id="net2"></div>
   <div class="pad">
@@ -120,11 +123,12 @@ textarea{resize:none;height:72px}
 <div id="toast"></div>
 
 <script type="module">
-import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=6";
-import { CARDS, card } from "./cards.js?v=6";
-import { TEAMS, team, mascot, badge } from "./teams.js?v=6";
-import { readOotd } from "./ootd.js?v=6";
-import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=6";
+import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=7";
+import { CARDS, card } from "./cards.js?v=7";
+import { TEAMS, team, mascot, badge } from "./teams.js?v=7";
+import { readOotd } from "./ootd.js?v=7";
+import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=7";
+import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=7";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -133,7 +137,7 @@ if (!room) { $("noRoom").hidden = false; throw 0; }
 let uid = localStorage.getItem("townUid"); if (!uid) { uid = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("townUid", uid); }
 let av; try { av = JSON.parse(localStorage.getItem("townAv")); } catch (e) {}
 if (!av) av = randomAv("");
-$("myCode").textContent = code4(uid);
+$("myCode").textContent = (av.bd && av.ini) ? av.bd + av.ini : code4(uid);
 
 // ---------- 捏人 ----------
 function opts(id, list, key, sw) {
@@ -164,6 +168,7 @@ function showMake() {
   opts("o-skin", SKINS, "skin", 1); opts("o-hair", HAIRS, "hair", 1); colorRows(); opts("o-hat", HATS, "hat"); opts("o-acc", ACCS, "acc");
   const ph = localStorage.getItem("townPh"); if (ph) { $("ootdRes").hidden = false; $("ootdImg").src = ph; $("ootdMsg").textContent = "已用你的 OOTD 配色"; }
   $("pub").checked = !!av.pub;
+  if (av.bd) { $("bm").value = av.bd.slice(0, 2); $("bdd").value = av.bd.slice(2); } if (av.ini) { $("ini").value = av.ini; $("ini").dataset.touched = 1; }
 }
 $("bOotd").onclick = () => $("fOotd").click();
 $("fOotd").onchange = async () => {
@@ -180,9 +185,18 @@ $("fOotd").onchange = async () => {
   $("bOotd").textContent = "📸 换一张 OOTD"; $("bOotd").disabled = false; $("fOotd").value = "";
 };
 $("pub").onchange = () => { av.pub = $("pub").checked; };
+// 生日下拉
+$("bm").innerHTML = `<option value="">月</option>` + Array.from({ length: 12 }, (_, i) => `<option value="${String(i + 1).padStart(2, "0")}">${i + 1} 月</option>`).join("");
+$("bdd").innerHTML = `<option value="">日</option>` + Array.from({ length: 31 }, (_, i) => `<option value="${String(i + 1).padStart(2, "0")}">${i + 1} 日</option>`).join("");
+$("nm").addEventListener("input", () => { const c = ($("nm").value.trim()[0] || "").toUpperCase(); if (/[A-Z]/.test(c) && !$("ini").dataset.touched) $("ini").value = c; });
+$("ini").addEventListener("input", () => { $("ini").dataset.touched = 1; $("ini").value = $("ini").value.replace(/[^A-Za-z]/g, "").toUpperCase(); });
+const myCode = () => (av.bd && av.ini) ? av.bd + av.ini : code4(uid);
 $("go").onclick = () => {
   av.name = $("nm").value.trim().slice(0, 10);
   if (!av.name) { $("nm").focus(); toast("先写你的名字 🙂"); return; }
+  const bm = $("bm").value, bd = $("bdd").value, ini = ($("ini").value || "").toUpperCase();
+  if (!bm || !bd || !/^[A-Z]$/.test(ini)) { toast("填一下生日和英文字母，这是你的见面码 🙂"); return; }
+  av.bd = bm + bd; av.ini = ini; $("myCode").textContent = myCode();
   localStorage.setItem("townAv", JSON.stringify(av));
   $("make").hidden = true; $("ctl").hidden = false; $("myName").textContent = av.name; drawMini(); connect();
 };
@@ -193,7 +207,7 @@ function miniAv(a) { const c = document.createElement("canvas"); c.width = 72; c
 // ---------- 连线 ----------
 const base = `town/${room}`;
 let started = false, heard = false, waitT = null, seen = {}, teamPrompted = false;
-const S = { zone: "plaza", skiing: false, roast: 0, mug: false, fireQ: "", gift: null, stars: 0, inv: {}, meets: {}, race: null, R: null };
+const S = { zone: "plaza", skiing: false, roast: 0, mug: false, fireQ: "", gift: null, stars: 0, inv: {}, meets: {}, race: null, R: null, vch: 0, task: null, owned: [], wear: {}, boxes: 0 };
 function net(s) { $("net1").textContent = s; $("net2").textContent = s; }
 function connect() {
   set(ref(db, `${base}/p/${uid}/av`), av).catch(e => net("连不上：" + (e.code || e.message)));
@@ -211,18 +225,21 @@ function connect() {
     if (o.buzz && fresh("buzz", o.buzz)) navigator.vibrate?.(60);
     if (o.photo && fresh("photo", o.photo.n)) showPhoto(o.photo.id);
     if (o.gift && fresh("gift", o.gift.n)) showGift(o.gift);
-    S.inv = o.inv || {}; S.meets = o.meets || {};
+    S.inv = o.inv || {}; S.meets = o.meets || {}; S.vch = o.vch || 0; S.owned = o.owned || []; S.wear = o.wear || {}; S.boxes = o.boxes || 0;
+    if (o.code) $("myCode").textContent = o.code;
+    const tk = JSON.stringify(o.task || null); if (tk !== S._tk) { S._tk = tk; S.task = o.task || null; renderTask(); }
     if (typeof o.tm === "string" && o.tm !== myTm()) { av.tm = o.tm; localStorage.setItem("townAv", JSON.stringify(av)); set(ref(db, `${base}/p/${uid}/av`), av).catch(() => {}); renderTeamChip(); }
     const z = o.zone || "plaza";
     if (z !== S.zone) navigator.vibrate?.(15);
     Object.assign(S, { zone: z, skiing: !!o.skiing, roast: o.roast || 0, mug: !!o.mug, fireQ: o.fireQ || "", gift: o.gift || null });
     // 只有区域面板的内容变了才重画（不然正在打的字会被清掉）
-    const k = [S.zone, S.skiing, S.roast, S.fireQ, S.gift ? S.gift.n : 0, S.zone === "shop" ? S.stars : ""].join("|");
+    const k = [S.zone, S.skiing, S.roast, S.fireQ, S.gift ? S.gift.n : 0, S.zone === "cards" ? S.stars : "", S.zone === "souvenir" ? S.vch : ""].join("|");
     if (k !== S._k) { S._k = k; renderZone(); }
-    renderChips(); renderRace(); if (ovlKind === "shop") shopSheet(); if (ovlKind === "meets") meetSheet(true); if (ovlKind === "cards") cardSheet();
+    renderChips(); renderRace(); if (ovlKind === "shop") shopSheet(); if (ovlKind === "meets") meetSheet(true); if (ovlKind === "cards") cardSheet(); if (ovlKind === "souvenir") souvenirSheet();
     if (!myTm() && !TM?.locked && ovlKind === "" && !teamPrompted) { teamPrompted = true; teamSheet(true); }
   });
   onValue(ref(db, `${base}/race`), s => { S.R = s.val(); renderRace(); });
+  onValue(ref(db, `${base}/meteor`), s => { const m = s.val(); if (m && m.id && !seen["mt" + m.id]) { seen["mt" + m.id] = 1; showMeteor(m.id); } });
   onValue(ref(db, `${base}/teams`), s => { TM = s.val(); if (ovlKind === "team") teamSheet(!myTm()); });
   const ph = localStorage.getItem("townPh"); if (ph) set(ref(db, `${base}/p/${uid}/ph`), ph).catch(() => {});
 }
@@ -235,7 +252,7 @@ const send = m => {
 function renderChips() {
   const ms = Object.values(S.meets || {}), pend = ms.filter(m => !m.ok).length;
   $("nMeet").textContent = pend || ms.length; $("nMeet").className = pend ? "" : "z";
-  const nc = Object.values(S.inv || {}).reduce((a, b) => a + b, 0); $("nCards").textContent = nc; $("nCards").className = "z";
+  const nc = Object.values(S.inv || {}).reduce((a, b) => a + b, 0) + (S.vch || 0); $("nCards").textContent = S.vch ? `🎟${S.vch}` : nc; $("nCards").className = S.vch ? "" : "z";
 }
 $("cMeet").onclick = () => meetSheet();
 $("cCards").onclick = () => cardSheet();
@@ -252,7 +269,7 @@ function renderZone() {
   } else if (S.zone === "wish") {
     z.innerHTML = `<h3>💌 圣诞祝福墙</h3><textarea id="wt" maxlength="40" placeholder="写一句祝福，会挂上大屏"></textarea><button class="btn sm" id="bWish">挂上祝福墙 ✨</button>`;
     $("bWish").onclick = () => { const v = $("wt").value.trim(); if (!v) return; send({ t: "wish", text: v }); $("wt").value = ""; $("wt").blur(); };
-  } else if (S.zone === "shop") {
+  } else if (S.zone === "cards") {
     z.innerHTML = `<h3>🃏 卡牌商店</h3><p>用星光买卡，你有 ⭐ ${S.stars}</p><button class="btn sm" id="bShop">打开商店</button>`;
     $("bShop").onclick = shopSheet;
   } else if (S.zone === "fire") {
@@ -274,8 +291,20 @@ function renderZone() {
   } else if (S.zone === "photo") {
     z.innerHTML = `<h3>📸 合照站</h3><p>2 个人以上站进拱门，大屏倒数拍照，照片传到手机</p><button class="btn sm" id="bPhoto">📸 拍合照！</button>`;
     $("bPhoto").onclick = () => send({ t: "photo" });
+  } else if (S.zone === "tree") {
+    z.innerHTML = `<h3>🎄 圣诞树</h3><p>摇一摇，看看树上会掉下什么任务卡 👀</p><button class="btn sm" id="bShakeT">🎄 摇圣诞树！</button>`;
+    $("bShakeT").onclick = () => { send({ t: "shake" }); navigator.vibrate?.([30, 40, 30, 40, 30]); };
+  } else if (S.zone === "pen") {
+    z.innerHTML = `<h3>🦌 驯鹿栏</h3><p>驯鹿肚子饿了！</p><button class="btn sm" id="bFeed">🥕 喂驯鹿</button>`;
+    $("bFeed").onclick = () => send({ t: "feed" });
+  } else if (S.zone === "souvenir") {
+    z.innerHTML = `<h3>🎁 纪念品档口</h3><p>用 voucher 换配件，穿在你的数码小人身上 · 你有 🎟 ${S.vch}</p><button class="btn sm" id="bSouv">打开纪念品店</button>`;
+    $("bSouv").onclick = souvenirSheet;
+  } else if (S.zone === "ginger") {
+    z.innerHTML = `<h3>🍪 姜饼人档口</h3><p>帮姜饼人画糖霜，做好会摆上大屏的柜台</p><button class="btn sm" id="bGb">🍪 开始做姜饼人</button>`;
+    $("bGb").onclick = gingerSheet;
   } else {
-    z.innerHTML = `<h3>✨ 小镇广场</h3><p>小镇里处处藏着惊喜，到处 Explore 帮你加分数！走到可以互动的地方，这里就会出现按钮。</p>`;
+    z.innerHTML = `<h3>✨ 圣诞村广场</h3><p>村里处处藏着惊喜，到处 Explore！走到可以互动的地方，这里就会出现按钮。听说村里还藏了 5 个礼物盒 🎁</p>`;
   }
   if (giftLine) { z.insertAdjacentHTML("beforeend", giftLine); $("bThank").onclick = () => { send({ t: "thank" }); $("bThank").disabled = true; }; }
 }
@@ -366,8 +395,8 @@ function ovl(html, kind = "") { $("ovlBox").innerHTML = html; $("ovl").hidden = 
 function closeOvl() { $("ovl").hidden = true; ovlKind = ""; }
 $("ovl").onclick = e => { if (e.target.id === "ovl") closeOvl(); };
 function shopSheet() {
-  const here = S.zone === "shop";
-  ovl(`<h2>🃏 卡牌商店</h2><p>你有 <b style="color:var(--gold-hi)">⭐ ${S.stars}</b>${here ? "" : " · 要走进 Starlight Centre 才能买"}</p>
+  const here = S.zone === "cards";
+  ovl(`<h2>🃏 卡牌商店</h2><p>你有 <b style="color:var(--gold-hi)">⭐ ${S.stars}</b>${here ? "" : " · 要走到「卡牌档口」才能买"}</p>
     <div class="list">${CARDS.map(c => `<div class="it"><div class="ic">${c.icon}</div><div class="x"><b>${esc(c.name)} · ⭐${c.price}</b><p>${esc(c.desc)}</p></div>
       <button class="btn sm" data-buy="${c.id}" ${!here || S.stars < c.price ? "disabled" : ""}>买</button></div>`).join("")}</div>
     <button class="btn sm ghost" id="xc">关闭</button>`, "shop");
@@ -376,15 +405,17 @@ function shopSheet() {
 }
 function cardSheet() {
   const own = CARDS.filter(c => (S.inv || {})[c.id]);
-  ovl(`<h2>🃏 我的卡</h2>${own.length ? `<div class="list">${own.map(c => `<div class="it"><div class="ic">${c.icon}</div><div class="x"><b>${esc(c.name)} × ${S.inv[c.id]}</b><p>${esc(c.desc)}</p></div></div>`).join("")}</div><p style="margin-top:8px;font-size:12.5px;opacity:.75">出卡会在之后的对战环节开放</p>`
-    : `<p style="margin:14px 0">还没有卡。走去 ⭐ Starlight Centre 用星光买！</p>`}<button class="btn sm ghost" id="xc">关闭</button>`, "cards");
+  ovl(`<h2>🎒 背包</h2><p>🎟 voucher <b style="color:var(--gold-hi)">${S.vch}</b> 张 · 🎁 礼物盒 ${S.boxes}/5 · 配件 ${(S.owned || []).length} 件</p>
+    ${(S.owned || []).length ? `<p style="margin-top:6px">${(S.owned || []).map(id => { const w = wearItem(id); return w ? w.icon + " " + esc(w.name) : ""; }).join("、")}<br><span style="font-size:12px;opacity:.75">在纪念品档口可以换穿</span></p>` : ""}
+    <div style="text-align:left;font:700 14px 'Noto Serif SC';color:var(--gold-hi);margin:12px 0 0">🃏 卡牌</div>${own.length ? `<div class="list">${own.map(c => `<div class="it"><div class="ic">${c.icon}</div><div class="x"><b>${esc(c.name)} × ${S.inv[c.id]}</b><p>${esc(c.desc)}</p></div></div>`).join("")}</div><p style="margin-top:8px;font-size:12.5px;opacity:.75">出卡会在之后的对战环节开放</p>`
+    : `<p style="margin:14px 0">还没有卡。走去「卡牌档口」用星光买！</p>`}<button class="btn sm ghost" id="xc">关闭</button>`, "cards");
   $("xc").onclick = closeOvl;
 }
 function meetSheet(refresh) {
   const list = Object.entries(S.meets || {}).map(([id, m]) => ({ ...m, id })).sort((a, b) => b.at - a.at);
   const keep = refresh && $("mc") ? $("mc").value : "";
   ovl(`<h2>🤝 相遇</h2><p>小人在小镇碰到的人。去现实中找 TA 聊一句，输入 TA 手机上的「见面码」，各 +3 星光</p>
-    <div class="cin"><input id="mc" maxlength="4" placeholder="····" autocomplete="off"><button class="btn sm" id="bMc">确认</button></div>
+    <div class="cin"><input id="mc" maxlength="5" placeholder="0701A" autocomplete="off"><button class="btn sm" id="bMc">确认</button></div>
     <div class="list" id="mts">${list.length ? "" : `<p style="margin:12px 0;text-align:center;opacity:.8">还没遇到人，去小镇里走走 🙂</p>`}</div>
     <button class="btn sm ghost" id="xc">关闭</button>`, "meets");
   for (const m of list.slice(0, 8)) {
@@ -396,7 +427,7 @@ function meetSheet(refresh) {
   }
   if (keep) $("mc").value = keep;
   $("xc").onclick = closeOvl;
-  $("bMc").onclick = () => { const v = $("mc").value.trim().toUpperCase(); if (v.length !== 4) { toast("见面码是 4 位"); return; } send({ t: "meet", text: v }); $("mc").value = ""; $("mc").blur(); };
+  $("bMc").onclick = () => { const v = $("mc").value.trim().toUpperCase(); if (v.length < 4) { toast("见面码是生日 4 位数字 + 1 个字母，例如 0701A"); return; } send({ t: "meet", text: v }); $("mc").value = ""; $("mc").blur(); };
 }
 function askText(title, sub, cb) {
   ovl(`<h2>${esc(title)}</h2><p style="opacity:.85">${esc(sub)}</p><textarea id="at" maxlength="40" style="margin-top:10px"></textarea><div class="two"><button class="btn sm ghost" id="ac">取消</button><button class="btn sm" id="ao">送出</button></div>`);
@@ -426,6 +457,66 @@ async function showPhoto(id) {
     $("pk").onclick = closeOvl;
   } catch (e) { ovl(`<h2>📸</h2><p>照片载入失败</p><button class="btn sm" id="pk">好</button>`); $("pk").onclick = closeOvl; }
 }
+
+// ---------- 圣诞小任务（摇树 / 圣诞老人给的） ----------
+function renderTask() {
+  const b = $("taskBox"), t = S.task;
+  if (!t) { b.hidden = true; return; }
+  b.hidden = false;
+  b.innerHTML = `<h3>${t.src === "santa" ? "🎅 圣诞老人的请求" : "🎄 圣诞树任务卡"}</h3>
+    <div style="display:flex;gap:10px;align-items:center"><div id="tkAv" style="flex:none"></div><p style="font-size:15px"><b style="color:#FFE7A8">${esc(t.text)}</b><br><span style="font-size:12.5px;opacity:.85">完成后输入 ${esc(t.n)} 的见面码，拿 🎟 voucher</span></p></div>
+    <div class="cin"><input id="tkc" maxlength="5" placeholder="0701A" autocomplete="off"><button class="btn sm" id="bTk">完成</button></div>`;
+  const c = miniAv(t.av || {}); c.style.width = "40px"; c.style.height = "45px"; $("tkAv").appendChild(c);
+  if (t.id) get(ref(db, `${base}/p/${t.id}/ph`)).then(s => { const v = s.val(); if (typeof v === "string" && v.startsWith("data:image/")) { const im = document.createElement("img"); im.src = v; im.style.cssText = "width:42px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--gold)"; c.replaceWith(im); } }).catch(() => {});
+  $("bTk").onclick = () => { const v = $("tkc").value.trim().toUpperCase(); if (v.length < 4) { toast("输入 TA 的见面码，例如 0701A"); return; } send({ t: "done", text: v }); $("tkc").value = ""; $("tkc").blur(); };
+}
+// ---------- 纪念品档口：voucher 换配件 ----------
+function souvenirSheet() {
+  const here = S.zone === "souvenir", own = new Set(S.owned || []);
+  ovl(`<h2>🎁 纪念品档口</h2><p>你有 <b style="color:var(--gold-hi)">🎟 ${S.vch}</b> 张 voucher${here ? "" : " · 要走到纪念品档口才能换"}<br><span style="font-size:12.5px;opacity:.8">voucher 从哪来：摇圣诞树、圣诞老人的请求、找齐 5 个礼物盒、流星许愿</span></p>
+    ${Object.entries(CATS).map(([cat, label]) => `<div style="text-align:left;font:700 14px 'Noto Serif SC';color:var(--gold-hi);margin:12px 0 4px">${label}</div>
+      <div class="list" style="margin-top:0">${WEAR.filter(w => w.cat === cat).map(w => { const on = S.wear && S.wear[cat] === w.id;
+        return `<div class="it"><div class="ic">${w.icon}</div><div class="x"><b>${esc(w.name)}</b></div>${own.has(w.id) ? `<button class="btn sm ${on ? "" : "ghost"}" data-wear="${w.id}">${on ? "穿着 ✓" : "穿上"}</button>` : `<button class="btn sm" data-get="${w.id}" ${!here || S.vch < 1 ? "disabled" : ""}>🎟 换</button>`}</div>`; }).join("")}</div>`).join("")}
+    <button class="btn sm ghost" id="xc">关闭</button>`, "souvenir");
+  $("xc").onclick = closeOvl;
+  $("ovlBox").querySelectorAll("[data-get]").forEach(b => b.onclick = () => { send({ t: "redeem", text: b.dataset.get }); b.disabled = true; });
+  $("ovlBox").querySelectorAll("[data-wear]").forEach(b => b.onclick = () => send({ t: "wear", text: b.dataset.wear }));
+}
+// ---------- 流星许愿 ----------
+function showMeteor(id) {
+  navigator.vibrate?.([80, 50, 80]);
+  ovl(`<div style="font-size:64px">🌠</div><h2>流星！快许愿！</h2><p>最快的 3 个人拿到 🎟 voucher</p><button class="btn" id="bWishM" style="font-size:22px">✨ 许愿</button>`, "meteor");
+  $("bWishM").onclick = () => { send({ t: "wish2", text: id }); closeOvl(); };
+  setTimeout(() => { if (ovlKind === "meteor") closeOvl(); }, 15000);
+}
+// ---------- 姜饼人：手指画糖霜 ----------
+function gingerSheet() {
+  ovl(`<h2>🍪 帮姜饼人画糖霜</h2><p style="font-size:13px">手指在饼干上画，点下面的糖果再点饼干就会放上去</p>
+    <canvas id="gbc" width="480" height="600" style="width:240px;height:300px;touch-action:none;display:block;margin:8px auto;border-radius:16px;background:rgba(0,0,0,.2)"></canvas>
+    <div class="row" style="justify-content:center" id="gbt"></div>
+    <div class="two"><button class="btn sm ghost" id="gbClr">重来</button><button class="btn sm" id="gbOk">做好了 ✨</button></div><button class="btn sm ghost" id="xc">关闭</button>`, "ginger");
+  const c = $("gbc"), x = c.getContext("2d"); x.scale(2, 2);
+  const shape = (g2) => { g2.beginPath(); g2.arc(120, 62, 40, 0, 7); g2.moveTo(64, 112); g2.roundRect(64, 100, 112, 110, 30); g2.roundRect(24, 108, 192, 40, 20); g2.roundRect(72, 190, 40, 90, 20); g2.roundRect(128, 190, 40, 90, 20); };
+  const base = () => { x.clearRect(0, 0, 240, 300); x.fillStyle = "#B86B2E"; shape(x); x.fill(); x.fillStyle = "rgba(255,255,255,.08)"; x.beginPath(); x.arc(110, 52, 18, 0, 7); x.fill(); };
+  base();
+  let tool = "icing", drawing = false, lx = 0, ly = 0;
+  const TOOLS = [["icing", "⚪ 糖霜"], ["#E0353F", "🔴"], ["#2FA25A", "🟢"], ["#F3C64B", "🟡"], ["#4A8BE0", "🔵"]];
+  $("gbt").innerHTML = TOOLS.map(([k, l]) => `<div class="ch ${k === tool ? "on" : ""}" data-t="${k}">${l}</div>`).join("");
+  $("gbt").onclick = e => { const k = e.target.dataset?.t; if (!k) return; tool = k; $("gbt").querySelectorAll(".ch").forEach(d => d.classList.toggle("on", d.dataset.t === k)); };
+  const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * 240 / r.width, (e.clientY - r.top) * 300 / r.height]; };
+  c.onpointerdown = e => { c.setPointerCapture(e.pointerId); const [px, py] = pos(e);
+    if (tool !== "icing") { x.fillStyle = tool; x.beginPath(); x.arc(px, py, 7, 0, 7); x.fill(); x.fillStyle = "rgba(255,255,255,.5)"; x.beginPath(); x.arc(px - 2, py - 2, 2.2, 0, 7); x.fill(); return; }
+    drawing = true; lx = px; ly = py; };
+  c.onpointermove = e => { if (!drawing) return; const [px, py] = pos(e); x.strokeStyle = "#FFFDF6"; x.lineWidth = 5; x.lineCap = "round"; x.lineJoin = "round"; x.beginPath(); x.moveTo(lx, ly); x.lineTo(px, py); x.stroke(); lx = px; ly = py; };
+  c.onpointerup = c.onpointercancel = () => { drawing = false; };
+  $("gbClr").onclick = base; $("xc").onclick = closeOvl;
+  $("gbOk").onclick = async () => {
+    const o = document.createElement("canvas"); o.width = 96; o.height = 120; const ox = o.getContext("2d"); ox.drawImage(c, 0, 0, 96, 120);
+    let url = o.toDataURL("image/webp", .85); if (!url.startsWith("data:image/webp")) url = o.toDataURL("image/png");
+    try { await set(ref(db, `${base0}/gb/${uid}`), url); toast("姜饼人摆上大屏的柜台了 🍪"); closeOvl(); } catch (e) { toast("没送出去，再试一次"); }
+  };
+}
+const base0 = `town/${room}`;
 
 // ---------- 摇杆 ----------
 const joy = $("joy"), knob = $("knob");
@@ -458,7 +549,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) { jx 
 let tt; function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); }
 
 renderZone(); renderChips(); renderTeamChip();
-if (localStorage.getItem("townAv") && av.name) { $("ctl").hidden = false; $("myName").textContent = av.name; drawMini(); connect(); }
+if (localStorage.getItem("townAv") && av.name && av.bd && av.ini) { $("ctl").hidden = false; $("myName").textContent = av.name; drawMini(); connect(); }
 else showMake();
 </script>
 </body>

@@ -1,0 +1,104 @@
+// 纪念品档口的虚拟配件：用 voucher 换，穿在数码小人身上
+export const WEAR = [
+  { id: "bighat", cat: "hat", name: "大圣诞帽", icon: "🎅" },
+  { id: "antler", cat: "hat", name: "驯鹿发箍", icon: "🦌" },
+  { id: "treehat", cat: "hat", name: "圣诞树帽", icon: "🎄" },
+  { id: "gcrown", cat: "hat", name: "金皇冠", icon: "👑" },
+  { id: "halo", cat: "glow", name: "天使光环", icon: "😇" },
+  { id: "wings", cat: "glow", name: "小翅膀", icon: "🪽" },
+  { id: "orbit", cat: "glow", name: "环绕星星", icon: "✨" },
+  { id: "petdeer", cat: "pet", name: "小驯鹿跟班", icon: "🦌" },
+  { id: "petsnow", cat: "pet", name: "小雪人跟班", icon: "☃️" },
+  { id: "cane", cat: "hand", name: "拐杖糖", icon: "🍭" },
+  { id: "giftbox", cat: "hand", name: "礼物盒", icon: "🎁" },
+  { id: "lantern", cat: "hand", name: "小灯笼", icon: "🏮" }
+];
+export const wearItem = id => WEAR.find(w => w.id === id);
+export const CATS = { hat: "帽子", glow: "会发光的", pet: "宠物跟班", hand: "拿在手上" };
+
+const head = (y, s, sit) => y - (47 - (sit ? 7 : 0)) * s;
+
+// 画在小人「后面」的：翅膀、星星的后半圈
+export function drawWearBack(g, x, y, s, w, t, f, sit) {
+  if (w.glow === "wings") {
+    const by = y - (28 - (sit ? 7 : 0)) * s, flap = Math.sin(t * 6) * .18;
+    for (const d of [-1, 1]) {
+      g.save(); g.translate(x + d * 8 * s, by); g.rotate(d * (.5 + flap)); g.scale(d, 1);
+      const gr = g.createLinearGradient(0, 0, 26 * s, -10 * s); gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(1, "#FBE7B5");
+      g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(14 * s, -26 * s, 30 * s, -16 * s); g.quadraticCurveTo(22 * s, -6 * s, 26 * s, 2 * s); g.quadraticCurveTo(14 * s, 4 * s, 0, 4 * s); g.fill();
+      g.strokeStyle = "rgba(210,166,76,.8)"; g.lineWidth = 1.2; g.stroke(); g.restore();
+    }
+  }
+  if (w.glow === "orbit") orbit(g, x, y, s, t, sit, true);
+}
+// 画在小人「前面」的：帽子、光环、手上的东西
+export function drawWearFront(g, x, y, s, w, t, f, sit, handBusy) {
+  const hy = head(y, s, sit);
+  if (w.glow === "halo") {
+    const yy = hy - 24 * s + Math.sin(t * 2.5) * 1.5 * s;
+    g.save(); g.shadowColor = "rgba(255,220,120,.95)"; g.shadowBlur = 12 * s; g.strokeStyle = "#FFE27A"; g.lineWidth = 3 * s;
+    g.beginPath(); g.ellipse(x, yy, 13 * s, 4 * s, 0, 0, 7); g.stroke(); g.restore();
+  }
+  if (w.glow === "orbit") orbit(g, x, y, s, t, sit, false);
+  if (w.hat === "bighat") {
+    g.fillStyle = "#C8102E"; g.beginPath(); g.moveTo(x - 17 * s, hy - 8 * s); g.quadraticCurveTo(x - 6 * s, hy - 48 * s, x + 26 * s * f, hy - 40 * s); g.quadraticCurveTo(x + 10 * s * f, hy - 26 * s, x + 17 * s, hy - 8 * s); g.closePath(); g.fill();
+    g.fillStyle = "#FFF8EE"; g.beginPath(); g.roundRect(x - 19 * s, hy - 13 * s, 38 * s, 9 * s, 4.5 * s); g.fill(); g.beginPath(); g.arc(x + 27 * s * f, hy - 40 * s, 6 * s, 0, 7); g.fill();
+  } else if (w.hat === "antler") {
+    g.strokeStyle = "#7A4B26"; g.lineWidth = 3 * s; g.lineCap = "round"; g.beginPath();
+    for (const d of [-1, 1]) { g.moveTo(x + 8 * d * s, hy - 12 * s); g.lineTo(x + 15 * d * s, hy - 30 * s); g.moveTo(x + 12 * d * s, hy - 21 * s); g.lineTo(x + 21 * d * s, hy - 24 * s); g.moveTo(x + 14 * d * s, hy - 27 * s); g.lineTo(x + 9 * d * s, hy - 35 * s); }
+    g.stroke(); g.fillStyle = "#E9C36A"; for (const d of [-1, 1]) { g.beginPath(); g.arc(x + 21 * d * s, hy - 22 * s, 2.6 * s, 0, 7); g.fill(); }
+  } else if (w.hat === "treehat") {
+    for (let i = 0; i < 3; i++) { g.fillStyle = ["#1E5A34", "#236B3D", "#2C7A47"][i]; g.beginPath(); g.moveTo(x, hy - (44 - i * 9) * s); g.lineTo(x + (16 - i * 3) * s, hy - (10 + i * 9) * s); g.lineTo(x - (16 - i * 3) * s, hy - (10 + i * 9) * s); g.fill(); }
+    g.fillStyle = "#FFE27A"; star(g, x, hy - 46 * s, 5 * s);
+    for (const [dx, dy, c] of [[-6, -16, "#FF6B6B"], [5, -24, "#FFD27A"], [-2, -32, "#9BE7A8"]]) { g.fillStyle = c; g.beginPath(); g.arc(x + dx * s, hy + dy * s, 1.8 * s, 0, 7); g.fill(); }
+  } else if (w.hat === "gcrown") {
+    const gr = g.createLinearGradient(0, hy - 30 * s, 0, hy - 10 * s); gr.addColorStop(0, "#FFF0B0"); gr.addColorStop(1, "#C9922E");
+    g.fillStyle = gr; g.beginPath(); g.moveTo(x - 13 * s, hy - 10 * s); g.lineTo(x - 15 * s, hy - 28 * s); g.lineTo(x - 7 * s, hy - 19 * s); g.lineTo(x, hy - 31 * s); g.lineTo(x + 7 * s, hy - 19 * s); g.lineTo(x + 15 * s, hy - 28 * s); g.lineTo(x + 13 * s, hy - 10 * s); g.closePath(); g.fill();
+    g.fillStyle = "#C8102E"; g.beginPath(); g.arc(x, hy - 16 * s, 2.4 * s, 0, 7); g.fill(); g.fillStyle = "#2E7AD9"; g.beginPath(); g.arc(x - 8 * s, hy - 15 * s, 1.8 * s, 0, 7); g.arc(x + 8 * s, hy - 15 * s, 1.8 * s, 0, 7); g.fill();
+    if ((t * 1.3) % 3 < .25) { g.fillStyle = "rgba(255,255,255,.9)"; star(g, x + 10 * s, hy - 27 * s, 3 * s); }
+  }
+  if (handBusy) return;
+  const hx = x + 16 * s * f, hy2 = y - (16 - (sit ? 7 : 0)) * s;
+  if (w.hand === "cane") {
+    g.lineCap = "round"; g.lineWidth = 3.5 * s;
+    for (const [c, off] of [["#FFFFFF", 0], ["#D8394F", 1]]) { g.strokeStyle = c; g.setLineDash(off ? [3 * s, 3 * s] : []); g.beginPath(); g.moveTo(hx, hy2 + 4 * s); g.lineTo(hx, hy2 - 20 * s); g.arc(hx + 5 * s * f, hy2 - 20 * s, 5 * s, Math.PI, 0, f < 0); g.stroke(); }
+    g.setLineDash([]);
+  } else if (w.hand === "giftbox") {
+    g.fillStyle = "#C8102E"; g.fillRect(hx - 8 * s, hy2 - 14 * s, 16 * s, 14 * s); g.fillStyle = "#E9C36A"; g.fillRect(hx - 1.5 * s, hy2 - 14 * s, 3 * s, 14 * s); g.fillRect(hx - 8 * s, hy2 - 8 * s, 16 * s, 3 * s);
+    g.beginPath(); g.ellipse(hx - 3 * s, hy2 - 16 * s, 3.5 * s, 2.2 * s, -.5, 0, 7); g.ellipse(hx + 3 * s, hy2 - 16 * s, 3.5 * s, 2.2 * s, .5, 0, 7); g.fill();
+  } else if (w.hand === "lantern") {
+    const fl = .75 + Math.sin(t * 9) * .12 + Math.sin(t * 23) * .06;
+    g.save(); g.shadowColor = `rgba(255,190,90,${fl})`; g.shadowBlur = 16 * s;
+    g.fillStyle = "#3A2418"; g.fillRect(hx - .8 * s, hy2 - 26 * s, 1.6 * s, 8 * s);
+    g.fillStyle = `rgba(255,210,120,${fl})`; g.beginPath(); g.roundRect(hx - 6 * s, hy2 - 19 * s, 12 * s, 14 * s, 3 * s); g.fill(); g.restore();
+    g.strokeStyle = "#7A4A18"; g.lineWidth = 1.4 * s; g.strokeRect(hx - 6 * s, hy2 - 19 * s, 12 * s, 14 * s);
+  }
+}
+function orbit(g, x, y, s, t, sit, back) {
+  const cy = y - (34 - (sit ? 7 : 0)) * s;
+  for (let i = 0; i < 3; i++) {
+    const a = t * 2.2 + i * 2.094, front = Math.sin(a) > 0; if (front === back) continue;
+    g.fillStyle = ["#FFE27A", "#FFFFFF", "#FFC2D1"][i]; star(g, x + Math.cos(a) * 26 * s, cy + Math.sin(a) * 8 * s, 3.2 * s);
+  }
+}
+function star(g, x, y, r) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); }
+
+// 宠物跟班（小驯鹿 / 小雪人），(x, y) = 脚底
+export function drawPet(g, x, y, kind, t, f, moving) {
+  const hop = moving ? Math.abs(Math.sin(t * 12)) * 3 : 0; y -= hop;
+  g.fillStyle = "rgba(40,0,10,.25)"; g.beginPath(); g.ellipse(x, y + hop + 1, 10, 3, 0, 0, 7); g.fill();
+  if (kind === "petdeer") {
+    g.fillStyle = "#8A5A34"; g.beginPath(); g.ellipse(x, y - 10, 11, 7, 0, 0, 7); g.fill();
+    g.fillRect(x - 8, y - 6, 3, 6); g.fillRect(x + 5, y - 6, 3, 6);
+    g.beginPath(); g.arc(x + 9 * f, y - 18, 6, 0, 7); g.fill();
+    g.strokeStyle = "#5A3A1A"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x + 7 * f, y - 23); g.lineTo(x + 5 * f, y - 30); g.lineTo(x + 2 * f, y - 32); g.moveTo(x + 11 * f, y - 23); g.lineTo(x + 13 * f, y - 30); g.lineTo(x + 16 * f, y - 32); g.stroke();
+    g.fillStyle = "#E0353F"; g.beginPath(); g.arc(x + 15 * f, y - 17, 2.2, 0, 7); g.fill();
+    g.fillStyle = "#2B1418"; g.beginPath(); g.arc(x + 10 * f, y - 19, 1, 0, 7); g.fill();
+  } else {
+    g.fillStyle = "#FFFFFF"; g.beginPath(); g.arc(x, y - 7, 8, 0, 7); g.fill(); g.beginPath(); g.arc(x, y - 19, 6, 0, 7); g.fill();
+    g.strokeStyle = "rgba(0,0,0,.08)"; g.lineWidth = 1; g.stroke();
+    g.fillStyle = "#F08A24"; g.beginPath(); g.moveTo(x + 2 * f, y - 19); g.lineTo(x + 8 * f, y - 18); g.lineTo(x + 2 * f, y - 17); g.fill();
+    g.fillStyle = "#2B1418"; g.fillRect(x - 5, y - 28, 10, 3); g.fillRect(x - 3, y - 34, 6, 6);
+    g.fillStyle = "#C8102E"; g.fillRect(x - 6, y - 14, 12, 2.5);
+  }
+}

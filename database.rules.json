@@ -52,6 +52,18 @@
         "teams": {
           ".read": "$room.matches(/^[A-Z0-9]{4,6}$/)",
           ".write": "$room.matches(/^[A-Z0-9]{4,6}$/)"
+        },
+        "gb": {
+          "$uid": {
+            ".read": "$room.matches(/^[A-Z0-9]{4,6}$/)",
+            ".write": "$room.matches(/^[A-Z0-9]{4,6}$/) && $uid.matches(/^[a-z0-9]{8,40}$/)",
+            ".validate": "newData.isString() && newData.val().length < 80000 && newData.val().beginsWith('data:image/')"
+          },
+          ".read": "$room.matches(/^[A-Z0-9]{4,6}$/)"
+        },
+        "meteor": {
+          ".read": "$room.matches(/^[A-Z0-9]{4,6}$/)",
+          ".write": "$room.matches(/^[A-Z0-9]{4,6}$/)"
         }
       }
     }
