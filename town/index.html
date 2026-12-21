@@ -291,6 +291,8 @@ const inZone = z => [...players.values()].filter(p => p.zone === z && !p.ski);
 
 // ---------- 动作 ----------
 const ROAST_MS = 9000;
+// 每一站最多能拿几次星光（真人一晚在小镇最多约 80 分；雪橇大赛另外算）
+const CAP = { roast: 4, ski: 3, wish: 3, ans: 3, thank: 3, photo: 2, meet: 10 };
 function act(p, d) {
   const t = d.t, now = now0();
   if (t === "wave") say(p, "👋", 1800, true);
@@ -299,7 +301,7 @@ function act(p, d) {
     const text = String(d.text || "").trim().slice(0, 40); if (!text) return;
     say(p, text, 7000); wishes.unshift({ name: p.av.name, text }); wishes.length = Math.min(wishes.length, 6); wallDirty = true;
     log(`💌 ${p.av.name}：${text.slice(0, 16)}`); burst(1560, 380, "#FFD27A", 20);
-    if (p.wishN++ < 3) addStars(p, 2, "祝福挂上墙了 ✨ +2 星光"); else toast(p, "祝福挂上墙了 ✨");
+    if (p.wishN++ < CAP.wish) addStars(p, 2, "祝福挂上墙了 ✨ +2 星光"); else toast(p, "祝福挂上墙了 ✨（这一站的星光已满，去别处玩 ✨）");
   }
   else if (t === "buy" && p.zone === "shop") {
     const c = card(String(d.text || "")); if (!c) return;
@@ -316,7 +318,7 @@ function act(p, d) {
   else if (t === "ans" && p.zone === "fire") {
     const text = String(d.text || "").trim().slice(0, 40); if (!text) return;
     say(p, text, 9000); log(`🔥 ${p.av.name}：${text.slice(0, 16)}`);
-    if (p.ansQ !== fireQi) { p.ansQ = fireQi; addStars(p, 2, "营火话题 +2 星光 🔥"); }
+    if (p.ansQ !== fireQi) { p.ansQ = fireQi; if ((p.ansN = (p.ansN || 0) + 1) <= CAP.ans) addStars(p, 2, "营火话题 +2 星光 🔥"); else toast(p, "答案冒出来了 🔥（这一站的星光已满，去别处玩 ✨）"); }
   }
   else if (t === "cocoa" && p.zone === "cocoa") {
     p.mug = now + 25000; say(p, "☕ 好暖～", 2500); sendZone(p);
@@ -334,7 +336,9 @@ function act(p, d) {
   else if (t === "thank" && p.gift) {
     const q = players.get(p.gift.from); p.gift = null; out(p, { gift: null });
     if (!q) return;
-    addStars(p, 2, `谢谢 ${q.av.name} ☕ +2 星光`); addStars(q, 2, `${p.av.name} 来谢谢你了 ☕ +2 星光`); buzz(q);
+    p.thkN = (p.thkN || 0) + 1; q.thkN = (q.thkN || 0) + 1;
+    if (p.thkN <= CAP.thank) addStars(p, 2, `谢谢 ${q.av.name} ☕ +2 星光`); else toast(p, `谢谢 ${q.av.name} ☕`);
+    if (q.thkN <= CAP.thank) addStars(q, 2, `${p.av.name} 来谢谢你了 ☕ +2 星光`); else toast(q, `${p.av.name} 来谢谢你了 ☕`); buzz(q);
     heart(p, q); log(`🤝 ${p.av.name} 谢谢 ${q.av.name} 的热可可`);
   }
   else if (t === "photo" && p.zone === "photo") {
@@ -357,7 +361,7 @@ function endRoast(p, k) {
   else if (k < .78) { c = "#E3A04A"; m = "完美金黄 ✨"; n = 3; burst(p.x + 30 * p.f, p.y - 60, "#FFD27A", 18); }
   else { c = "#2A1A14"; m = "烤焦了 😂"; n = 1; for (let i = 0; i < 10; i++) fx.push({ x: p.x + 35 * p.f, y: p.y - 60, vx: (Math.random() - .5) * 30, vy: -40 - Math.random() * 40, life: 1.2, c: "#777", s: 4, g: -20 }); }
   p.mm = { c, until: now0() + 5000 }; say(p, n === 3 ? "😋 完美！" : m, 2500);
-  if (p.roastN++ < 4) addStars(p, n, `${m} +${n} 星光`); else toast(p, m);
+  if (p.roastN++ < CAP.roast) addStars(p, n, `${m} +${n} 星光`); else toast(p, m + "（这一站的星光已满，去别处玩 ✨）");
   if (n === 3) log(`🔥 ${p.av.name} 烤出完美棉花糖`);
   sendZone(p);
 }
@@ -380,7 +384,8 @@ function confirmMeet(a, b) {
   m.ok = true;
   for (const [x, y] of [[a, b], [b, a]]) {
     x.meets[y.id] = { n: y.av.name, av: y.av, q: m.q, ok: true, at: Date.now() }; trimMeets(x);
-    out(x, { meets: x.meets }); addStars(x, 3, `🤝 和 ${y.av.name} 真的见面了 +3 星光`); buzz(x); x.hop = now0();
+    out(x, { meets: x.meets }); x.meetN = (x.meetN || 0) + 1;
+    if (x.meetN <= CAP.meet) addStars(x, 3, `🤝 和 ${y.av.name} 真的见面了 +3 星光`); else toast(x, `🤝 和 ${y.av.name} 见面了 ✓（相遇星光已满 ${CAP.meet} 人）`); buzz(x); x.hop = now0();
   }
   heart(a, b); log(`🤝 ${a.av.name} 和 ${b.av.name} 真的见面了！`);
 }
@@ -399,7 +404,7 @@ function takePhoto() {
   x.fillStyle = "#FBE7B5"; x.font = "500 22px 'Noto Sans SC'"; x.fillText("ISO 星光圣诞夜 · 26.12.2026 · " + ppl.map(p => p.av.name).slice(0, 6).join("、"), 480, 760);
   const img = c.toDataURL("image/jpeg", .82), id = "ph" + (++photoN) + "_" + Date.now().toString(36);
   dbSet(ref(db, `town/${room}/ph/${id}`), img).then(() => {
-    for (const p of ppl) { out(p, { photo: { id, n: ++outN } }); if (p.photoN++ < 2) addStars(p, 2, "📸 合照拍好了，去手机存图发 IG +2 星光"); }
+    for (const p of ppl) { out(p, { photo: { id, n: ++outN } }); if (p.photoN++ < CAP.photo) addStars(p, 2, "📸 合照拍好了，去手机存图发 IG +2 星光"); }
   }).catch(() => {});
   log(`📸 ${ppl.map(p => p.av.name).slice(0, 4).join("、")} 拍了合照`);
 }
@@ -563,12 +568,12 @@ function botThink(p, now) {
   if (!p.tm && !br.locked && Math.random() < .01) setTeam(p, pick(TEAMS).id);
   if (now < p.next || p.ski) return;
   p.next = now + 1200 + Math.random() * 2600;
-  for (const k in p.meets) if (!p.meets[k].ok && Math.random() < .15) { const q = players.get(k); if (q) { confirmMeet(p, q); return; } }
+  for (const k in p.meets) if (!p.meets[k].ok && Math.random() < .15) { const q = players.get(k); if (q && q.bot) { confirmMeet(p, q); return; } }
   const r = Math.random();
   if (p.zone === "fire" && !p.roast && r < .35) { act(p, { t: "roast" }); p.vx = p.vy = 0; return; }
   if (p.zone === "fire" && r < .45) { act(p, { t: "ans", text: pick(BOT_ANS) }); return; }
   if (p.zone === "cocoa" && r < .3) { act(p, { t: "cocoa" }); return; }
-  if (p.zone === "cocoa" && r < .4) { act(p, { t: "treat", text: pick([...players.values()]).id }); return; }
+  if (p.zone === "cocoa" && r < .4) { const bs = [...players.values()].filter(x => x.bot && x !== p); if (bs.length) act(p, { t: "treat", text: pick(bs).id }); return; }
   if (p.zone === "photo" && r < .2) { act(p, { t: "photo" }); return; }
   if (p.zone === "ski" && r < .3) { act(p, { t: "ski" }); return; }
   if (p.zone === "wish" && r < .2) { act(p, { t: "wish", text: pick(BOT_WISH) }); return; }
@@ -613,7 +618,7 @@ function update(now) {
       const k = Math.max(0, (now - p.ski.t0) / p.ski.dur);
       if (k >= 1) {
         p.ski = null; const e = SKI_PATH[SKI_PATH.length - 1]; p.x = e[0]; p.y = e[1] + 20; burst(p.x, p.y - 10, "#FFFFFF", 24);
-        if (p.skiN++ < 5) addStars(p, 3, "滑完一趟 🎿 +3 星光"); else toast(p, "滑完一趟 🎿");
+        if (p.skiN++ < CAP.ski) addStars(p, 3, "滑完一趟 🎿 +3 星光"); else toast(p, "滑完一趟 🎿（这一站的星光已满，去别处玩 ✨）");
         log(`🎿 ${p.av.name} 滑完一趟`); p.zone = zoneAt(p.x, p.y); sendZone(p);
       } else {
         const seg = SKI_PATH.length - 1, u = k * seg, i = Math.min(seg - 1, Math.floor(u)), r = u - i;
