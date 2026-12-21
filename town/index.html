@@ -512,7 +512,7 @@ function drawPola(now) {
   if (!q.at) q.at = now;
   const k = (now - q.at) / 6500; if (k >= 1) { pola.shift(); return; }
   const slide = k < .1 ? 1 - k / .1 : k > .9 ? (k - .9) / .1 : 0;
-  g.save(); g.translate(1560 + slide * 420, 40); g.rotate(.05);
+  g.save(); g.translate(1700 + slide * 300, 44); g.rotate(.05);
   g.fillStyle = "#FFFDF6"; g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 18; g.fillRect(0, 0, 170, 236); g.shadowBlur = 0;
   if (q.im.complete && q.im.naturalWidth) { const r = Math.min(146 / q.im.naturalWidth, 194 / q.im.naturalHeight), w = q.im.naturalWidth * r, h = q.im.naturalHeight * r; g.drawImage(q.im, 12 + (146 - w) / 2, 12 + (194 - h) / 2, w, h); }
   txt(q.cap, 85, 226, "700 15px 'Noto Sans SC'", "#7A1A2C");
@@ -1003,8 +1003,8 @@ function render(now) {
   let fireN = 0; for (const p of players.values()) if (p.zone === "fire") fireN++;
   if (fireN) {
     g.font = "700 19px 'Noto Sans SC'"; const q = "🔥 营火话题：" + FIRE_Q[fireQi], w = g.measureText(q).width + 34;
-    g.fillStyle = "rgba(46,6,18,.92)"; g.beginPath(); g.roundRect(FIRE.x - w / 2, FIRE.y - 192, w, 38, 19); g.fill(); g.strokeStyle = "#FFB347"; g.lineWidth = 2; g.stroke();
-    txt(q, FIRE.x, FIRE.y - 166, "700 19px 'Noto Sans SC'", "#FFE7B5");
+    g.fillStyle = "rgba(46,6,18,.92)"; g.beginPath(); g.roundRect(FIRE.x - w / 2, FIRE.y + 82, w, 36, 18); g.fill(); g.strokeStyle = "#FFB347"; g.lineWidth = 2; g.stroke();
+    txt(q, FIRE.x, FIRE.y + 107, "700 19px 'Noto Sans SC'", "#FFE7B5");
   }
   for (const f of fx) { g.globalAlpha = Math.max(0, Math.min(1, f.life)); g.fillStyle = f.c; g.fillRect(f.x - f.s, f.y - f.s, f.s * 2, f.s * 2); }
   g.globalAlpha = 1; g.fillStyle = "rgba(255,255,255,.85)";
