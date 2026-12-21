@@ -123,12 +123,12 @@ textarea{resize:none;height:72px}
 <div id="toast"></div>
 
 <script type="module">
-import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=7";
-import { CARDS, card } from "./cards.js?v=7";
-import { TEAMS, team, mascot, badge } from "./teams.js?v=7";
-import { readOotd } from "./ootd.js?v=7";
-import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=7";
-import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=7";
+import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=8";
+import { CARDS, card } from "./cards.js?v=8";
+import { TEAMS, team, mascot, badge } from "./teams.js?v=8";
+import { readOotd } from "./ootd.js?v=8";
+import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=8";
+import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=8";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -225,6 +225,7 @@ function connect() {
     if (o.buzz && fresh("buzz", o.buzz)) navigator.vibrate?.(60);
     if (o.photo && fresh("photo", o.photo.n)) showPhoto(o.photo.id);
     if (o.gift && fresh("gift", o.gift.n)) showGift(o.gift);
+    if (o.gacha && fresh("gacha", o.gacha.n)) showGacha(o.gacha.id);
     S.inv = o.inv || {}; S.meets = o.meets || {}; S.vch = o.vch || 0; S.owned = o.owned || []; S.wear = o.wear || {}; S.boxes = o.boxes || 0;
     if (o.code) $("myCode").textContent = o.code;
     const tk = JSON.stringify(o.task || null); if (tk !== S._tk) { S._tk = tk; S.task = o.task || null; renderTask(); }
@@ -298,7 +299,7 @@ function renderZone() {
     z.innerHTML = `<h3>🦌 驯鹿栏</h3><p>驯鹿肚子饿了！</p><button class="btn sm" id="bFeed">🥕 喂驯鹿</button>`;
     $("bFeed").onclick = () => send({ t: "feed" });
   } else if (S.zone === "souvenir") {
-    z.innerHTML = `<h3>🎁 纪念品档口</h3><p>用 voucher 换配件，穿在你的数码小人身上 · 你有 🎟 ${S.vch}</p><button class="btn sm" id="bSouv">打开纪念品店</button>`;
+    z.innerHTML = `<h3>🎁 纪念品档口</h3><p>用 voucher 换配件或开神秘盲盒 · 你有 🎟 ${S.vch}</p><button class="btn sm" id="bSouv">打开纪念品店</button>`;
     $("bSouv").onclick = souvenirSheet;
   } else if (S.zone === "ginger") {
     z.innerHTML = `<h3>🍪 姜饼人档口</h3><p>帮姜饼人画糖霜，做好会摆上大屏的柜台</p><button class="btn sm" id="bGb">🍪 开始做姜饼人</button>`;
@@ -474,13 +475,30 @@ function renderTask() {
 function souvenirSheet() {
   const here = S.zone === "souvenir", own = new Set(S.owned || []);
   ovl(`<h2>🎁 纪念品档口</h2><p>你有 <b style="color:var(--gold-hi)">🎟 ${S.vch}</b> 张 voucher${here ? "" : " · 要走到纪念品档口才能换"}<br><span style="font-size:12.5px;opacity:.8">voucher 从哪来：摇圣诞树、圣诞老人的请求、找齐 5 个礼物盒、流星许愿</span></p>
+    <div style="margin-top:12px;padding:12px;border-radius:16px;background:linear-gradient(135deg,rgba(233,195,106,.25),rgba(122,26,44,.4));border:1px solid var(--gold)">
+      <div style="font:900 18px 'Noto Serif SC';color:var(--gold-hi)">🎲 神秘盲盒</div>
+      <p style="font-size:13px">1 张 voucher 抽 1 件，有机会抽到<b style="color:#FFE27A">只有盲盒才有的隐藏款</b> ✨</p>
+      <button class="btn sm" id="bGacha" ${!here || S.vch < 1 ? "disabled" : ""}>🎲 抽一个！</button></div>
+    <div style="text-align:left;font:700 14px 'Noto Serif SC';color:#FFE27A;margin:14px 0 4px">✨ 隐藏款（只能从盲盒抽）</div>
+    <div class="list" style="margin-top:0">${WEAR.filter(w => w.hidden).map(w => { const has = own.has(w.id), on = S.wear && S.wear[w.cat] === w.id;
+      return `<div class="it"><div class="ic">${has ? w.icon : "❓"}</div><div class="x"><b>${has ? esc(w.name) : "？？？"}</b><p>${has ? "隐藏款 ✨" : "抽到才知道是什么"}</p></div>${has ? `<button class="btn sm ${on ? "" : "ghost"}" data-wear="${w.id}">${on ? "穿着 ✓" : "穿上"}</button>` : ""}</div>`; }).join("")}</div>
     ${Object.entries(CATS).map(([cat, label]) => `<div style="text-align:left;font:700 14px 'Noto Serif SC';color:var(--gold-hi);margin:12px 0 4px">${label}</div>
-      <div class="list" style="margin-top:0">${WEAR.filter(w => w.cat === cat).map(w => { const on = S.wear && S.wear[cat] === w.id;
+      <div class="list" style="margin-top:0">${WEAR.filter(w => w.cat === cat && !w.hidden).map(w => { const on = S.wear && S.wear[cat] === w.id;
         return `<div class="it"><div class="ic">${w.icon}</div><div class="x"><b>${esc(w.name)}</b></div>${own.has(w.id) ? `<button class="btn sm ${on ? "" : "ghost"}" data-wear="${w.id}">${on ? "穿着 ✓" : "穿上"}</button>` : `<button class="btn sm" data-get="${w.id}" ${!here || S.vch < 1 ? "disabled" : ""}>🎟 换</button>`}</div>`; }).join("")}</div>`).join("")}
     <button class="btn sm ghost" id="xc">关闭</button>`, "souvenir");
   $("xc").onclick = closeOvl;
   $("ovlBox").querySelectorAll("[data-get]").forEach(b => b.onclick = () => { send({ t: "redeem", text: b.dataset.get }); b.disabled = true; });
   $("ovlBox").querySelectorAll("[data-wear]").forEach(b => b.onclick = () => send({ t: "wear", text: b.dataset.wear }));
+  if ($("bGacha")) $("bGacha").onclick = () => { send({ t: "gacha" }); $("bGacha").disabled = true; $("bGacha").textContent = "抽奖中…"; };
+}
+// 盲盒开出来的动画
+function showGacha(id) {
+  const w = wearItem(id); if (!w) return;
+  navigator.vibrate?.(w.hidden ? [80, 60, 80, 60, 200] : [60]);
+  ovl(`<div style="font-size:30px;margin-top:4px">🎁</div><h2 id="gT">打开中…</h2><div id="gI" style="font-size:84px;line-height:1.2;transform:scale(.2);transition:transform .6s cubic-bezier(.2,1.6,.4,1)">${w.icon}</div>
+    <p id="gN" style="font-size:18px;opacity:0;transition:opacity .4s"><b style="color:${w.hidden ? "#FFE27A" : "var(--gold-hi)"}">${w.hidden ? "✨ 隐藏款！" : ""}${esc(w.name)}</b><br><span style="font-size:13px">已经穿在你的小人身上，看大屏 👀</span></p><button class="btn sm" id="gOk">太好了！</button>`, "gacha");
+  setTimeout(() => { if ($("gI")) { $("gI").style.transform = "scale(1)"; $("gT").textContent = w.hidden ? "🌟 中了隐藏款 🌟" : "抽到了！"; $("gN").style.opacity = 1; } }, 700);
+  $("gOk").onclick = closeOvl;
 }
 // ---------- 流星许愿 ----------
 function showMeteor(id) {

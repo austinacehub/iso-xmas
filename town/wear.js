@@ -11,7 +11,12 @@ export const WEAR = [
   { id: "petsnow", cat: "pet", name: "小雪人跟班", icon: "☃️" },
   { id: "cane", cat: "hand", name: "拐杖糖", icon: "🍭" },
   { id: "giftbox", cat: "hand", name: "礼物盒", icon: "🎁" },
-  { id: "lantern", cat: "hand", name: "小灯笼", icon: "🏮" }
+  { id: "lantern", cat: "hand", name: "小灯笼", icon: "🏮" },
+  // 隐藏款：只能从神秘盲盒抽到
+  { id: "snowcrown", cat: "hat", name: "冰晶雪花皇冠", icon: "❄️", hidden: true },
+  { id: "rainbowhalo", cat: "glow", name: "彩虹光环", icon: "🌈", hidden: true },
+  { id: "glowdeer", cat: "pet", name: "发光小驯鹿", icon: "🌟", hidden: true },
+  { id: "starwand", cat: "hand", name: "星星魔法棒", icon: "🪄", hidden: true }
 ];
 export const wearItem = id => WEAR.find(w => w.id === id);
 export const CATS = { hat: "帽子", glow: "会发光的", pet: "宠物跟班", hand: "拿在手上" };
@@ -34,6 +39,12 @@ export function drawWearBack(g, x, y, s, w, t, f, sit) {
 // 画在小人「前面」的：帽子、光环、手上的东西
 export function drawWearFront(g, x, y, s, w, t, f, sit, handBusy) {
   const hy = head(y, s, sit);
+  if (w.glow === "rainbowhalo") {
+    const yy = hy - 24 * s + Math.sin(t * 2.5) * 1.5 * s;
+    g.save(); g.shadowColor = `hsla(${(t * 120) % 360},100%,70%,.95)`; g.shadowBlur = 14 * s; g.lineWidth = 3.4 * s;
+    for (let i = 0; i < 6; i++) { g.strokeStyle = `hsl(${(t * 120 + i * 60) % 360},95%,65%)`; g.beginPath(); g.ellipse(x, yy, 13 * s, 4 * s, 0, i * Math.PI / 3, (i + 1) * Math.PI / 3 + .05); g.stroke(); }
+    g.restore();
+  }
   if (w.glow === "halo") {
     const yy = hy - 24 * s + Math.sin(t * 2.5) * 1.5 * s;
     g.save(); g.shadowColor = "rgba(255,220,120,.95)"; g.shadowBlur = 12 * s; g.strokeStyle = "#FFE27A"; g.lineWidth = 3 * s;
@@ -51,6 +62,16 @@ export function drawWearFront(g, x, y, s, w, t, f, sit, handBusy) {
     for (let i = 0; i < 3; i++) { g.fillStyle = ["#1E5A34", "#236B3D", "#2C7A47"][i]; g.beginPath(); g.moveTo(x, hy - (44 - i * 9) * s); g.lineTo(x + (16 - i * 3) * s, hy - (10 + i * 9) * s); g.lineTo(x - (16 - i * 3) * s, hy - (10 + i * 9) * s); g.fill(); }
     g.fillStyle = "#FFE27A"; star(g, x, hy - 46 * s, 5 * s);
     for (const [dx, dy, c] of [[-6, -16, "#FF6B6B"], [5, -24, "#FFD27A"], [-2, -32, "#9BE7A8"]]) { g.fillStyle = c; g.beginPath(); g.arc(x + dx * s, hy + dy * s, 1.8 * s, 0, 7); g.fill(); }
+  } else if (w.hat === "snowcrown") {
+    g.save(); g.shadowColor = "rgba(160,220,255,.95)"; g.shadowBlur = 12 * s;
+    const gr = g.createLinearGradient(0, hy - 34 * s, 0, hy - 10 * s); gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(1, "#8CCBFF");
+    g.fillStyle = gr; g.beginPath(); g.moveTo(x - 14 * s, hy - 10 * s);
+    for (let i = 0; i <= 6; i++) { const xx = x - 14 * s + i * 28 / 6 * s, top = i % 2 ? hy - 22 * s : hy - (i === 3 ? 38 : 31) * s; g.lineTo(xx, top); }
+    g.lineTo(x + 14 * s, hy - 10 * s); g.closePath(); g.fill(); g.restore();
+    g.strokeStyle = "#FFFFFF"; g.lineWidth = 1.2 * s; g.beginPath();
+    for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; g.moveTo(x + Math.cos(a) * 5 * s, hy - 20 * s + Math.sin(a) * 5 * s); g.lineTo(x - Math.cos(a) * 5 * s, hy - 20 * s - Math.sin(a) * 5 * s); }
+    g.stroke();
+    if ((t * 1.7) % 2 < .3) { g.fillStyle = "#FFFFFF"; star(g, x - 9 * s, hy - 30 * s, 2.6 * s); }
   } else if (w.hat === "gcrown") {
     const gr = g.createLinearGradient(0, hy - 30 * s, 0, hy - 10 * s); gr.addColorStop(0, "#FFF0B0"); gr.addColorStop(1, "#C9922E");
     g.fillStyle = gr; g.beginPath(); g.moveTo(x - 13 * s, hy - 10 * s); g.lineTo(x - 15 * s, hy - 28 * s); g.lineTo(x - 7 * s, hy - 19 * s); g.lineTo(x, hy - 31 * s); g.lineTo(x + 7 * s, hy - 19 * s); g.lineTo(x + 15 * s, hy - 28 * s); g.lineTo(x + 13 * s, hy - 10 * s); g.closePath(); g.fill();
@@ -66,6 +87,10 @@ export function drawWearFront(g, x, y, s, w, t, f, sit, handBusy) {
   } else if (w.hand === "giftbox") {
     g.fillStyle = "#C8102E"; g.fillRect(hx - 8 * s, hy2 - 14 * s, 16 * s, 14 * s); g.fillStyle = "#E9C36A"; g.fillRect(hx - 1.5 * s, hy2 - 14 * s, 3 * s, 14 * s); g.fillRect(hx - 8 * s, hy2 - 8 * s, 16 * s, 3 * s);
     g.beginPath(); g.ellipse(hx - 3 * s, hy2 - 16 * s, 3.5 * s, 2.2 * s, -.5, 0, 7); g.ellipse(hx + 3 * s, hy2 - 16 * s, 3.5 * s, 2.2 * s, .5, 0, 7); g.fill();
+  } else if (w.hand === "starwand") {
+    g.strokeStyle = "#E9C36A"; g.lineWidth = 2.2 * s; g.lineCap = "round"; g.beginPath(); g.moveTo(hx, hy2 + 2 * s); g.lineTo(hx + 8 * s * f, hy2 - 20 * s); g.stroke();
+    g.save(); g.shadowColor = "rgba(255,230,120,1)"; g.shadowBlur = 14 * s; g.fillStyle = "#FFE27A"; star(g, hx + 9 * s * f, hy2 - 24 * s, 6.5 * s); g.restore();
+    for (let i = 0; i < 3; i++) { const a = t * 3 + i * 2.1, r = (8 + (t * 20 + i * 7) % 10) * s; g.fillStyle = `rgba(255,240,180,${.9 - ((t * 20 + i * 7) % 10) / 12})`; g.fillRect(hx + 9 * s * f + Math.cos(a) * r, hy2 - 24 * s + Math.sin(a) * r, 2 * s, 2 * s); }
   } else if (w.hand === "lantern") {
     const fl = .75 + Math.sin(t * 9) * .12 + Math.sin(t * 23) * .06;
     g.save(); g.shadowColor = `rgba(255,190,90,${fl})`; g.shadowBlur = 16 * s;
@@ -87,6 +112,11 @@ function star(g, x, y, r) { g.beginPath(); for (let i = 0; i < 10; i++) { const 
 export function drawPet(g, x, y, kind, t, f, moving) {
   const hop = moving ? Math.abs(Math.sin(t * 12)) * 3 : 0; y -= hop;
   g.fillStyle = "rgba(40,0,10,.25)"; g.beginPath(); g.ellipse(x, y + hop + 1, 10, 3, 0, 0, 7); g.fill();
+  if (kind === "glowdeer") {
+    g.save(); g.shadowColor = "rgba(255,215,120,1)"; g.shadowBlur = 16; drawPet(g, x, y + hop, "petdeer", t, f, moving); g.restore();
+    for (let i = 0; i < 3; i++) { const a = t * 2.4 + i * 2.1; g.fillStyle = "rgba(255,236,170,.9)"; star(g, x + Math.cos(a) * 16, y - 16 + Math.sin(a) * 8, 2.4); }
+    return;
+  }
   if (kind === "petdeer") {
     g.fillStyle = "#8A5A34"; g.beginPath(); g.ellipse(x, y - 10, 11, 7, 0, 0, 7); g.fill();
     g.fillRect(x - 8, y - 6, 3, 6); g.fillRect(x + 5, y - 6, 3, 6);
