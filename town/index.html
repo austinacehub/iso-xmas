@@ -20,7 +20,7 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 <body>
 <canvas id="cv"></canvas>
 <div id="fps"></div>
-<div id="tools"><button id="bRace">🛷 雪橇大赛</button><button id="bGather">🔥 全员到营火</button><button id="bMeteor">🌠 流星</button><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div>
+<div id="tools"><button id="bRace">🛷 雪橇大赛</button><button id="bQR">📱 QR</button><button id="bGather">🔥 全员到营火</button><button id="bMeteor">🌠 流星</button><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div>
 <script src="/iso-xmas/vendor/qrcode.js"></script>
 <script type="module">
 import { drawAvatar, randomAv, code4 } from "./avatar.js?v=7";
@@ -39,40 +39,34 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const mk = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w * RS)); c.height = Math.max(1, Math.ceil(h * RS)); const x = c.getContext("2d"); x.setTransform(RS, 0, 0, RS, 0, 0); c.w = w; c.h = h; return [c, x]; };
 
 // ---------- 地图：欧洲圣诞市集（后排木屋档口，前排营火 / 合照 / 热可可） ----------
-const FIRE = { x: 480, y: 880 }, PHOTO = { x: 1240, y: 950 }, TREE = { x: 565, y: 612 }, SKIB = { x: 385, y: 655 };
+const FIRE = { x: 960, y: 945 }, PHOTO = { x: -999, y: -999 }, TREE = { x: 960, y: 772 }, SKIB = { x: 78, y: 840 };
 let SKI_PATH = [[300, 268], [240, 340], [350, 410], [265, 480], [370, 600]];
 const SKI_BG = [[110, 252], [250, 286], [190, 312], [390, 346], [320, 374], [540, 410], [690, 452]]; // GPT 背景里那座山的雪道
 // 档口：cx 中心、base 底部 y、w 宽；img 是 GPT 图（还没有就用程序画的木屋）
 const STALLS = {
-  pen:      { cx: 180,  base: 668, w: 250, name: "🦌 驯鹿栏",   img: "pen",        roof: "#7A4426" },
-  cards:    { cx: 760,  base: 606, w: 232, name: "🃏 卡牌档口", img: "st-cards",   roof: "#6E1423" },
-  souvenir: { cx: 1040, base: 606, w: 232, name: "🎁 纪念品",   img: "st-souvenir", roof: "#1E5A34" },
-  ginger:   { cx: 1320, base: 606, w: 232, name: "🍪 姜饼人",   img: "st-ginger",  roof: "#8A5A34" },
-  wish:     { cx: 1660, base: 604, w: 380, name: "💌 祝福墙",   img: "wishboard",  board: true },
-  cocoa:    { cx: 1655, base: 902, w: 250, name: "☕ 热可可",   img: "st-cocoa",   roof: "#B3122E" }
+  pen:      { cx: 165,  base: 772, w: 230, name: "🦌 驯鹿栏",   img: "pen",        roof: "#7A4426" },
+  cards:    { cx: 440,  base: 772, w: 205, name: "🃏 卡牌档口", img: "st-cards",   roof: "#6E1423" },
+  souvenir: { cx: 705,  base: 772, w: 205, name: "🎁 纪念品",   img: "st-souvenir", roof: "#1E5A34" },
+  ginger:   { cx: 1215, base: 772, w: 205, name: "🍪 姜饼人",   img: "st-ginger",  roof: "#8A5A34" },
+  cocoa:    { cx: 1480, base: 772, w: 205, name: "☕ 热可可",   img: "st-cocoa",   roof: "#B3122E" },
+  wish:     { cx: 1760, base: 772, w: 255, name: "💌 祝福墙",   img: "wishboard",  board: true }
 };
 const near = (x, y, c, rx, ry) => ((x - c.x) / rx) ** 2 + ((y - c.y) / ry) ** 2 < 1;
 const front = (s, x, y, dy = 95) => x > s.cx - s.w / 2 && x < s.cx + s.w / 2 && y >= s.base && y < s.base + dy;
 function zoneAt(x, y) {
   if (near(x, y, FIRE, 170, 95)) return "fire";
-  if (front(STALLS.cocoa, x, y, 100)) return "cocoa";
-  if (near(x, y, PHOTO, 120, 80)) return "photo";
-  if (near(x, y, SKIB, 62, 38)) return "ski";
-  if (near(x, y, { x: TREE.x + 30, y: 650 }, 85, 45)) return "tree";
-  for (const k of ["pen", "cards", "souvenir", "ginger", "wish"]) if (front(STALLS[k], x, y)) return k;
+  if (near(x, y, SKIB, 60, 40)) return "ski";
+  if (near(x, y, { x: TREE.x, y: 812 }, 120, 40)) return "tree";
+  for (const k of ["pen", "cards", "souvenir", "ginger", "cocoa", "wish"]) if (front(STALLS[k], x, y, 85)) return k;
   return "plaza";
 }
-function minY(x) { // 不能走进档口里
-  for (const k of ["pen", "cocoa"]) { const s = STALLS[k]; if (x > s.cx - s.w / 2 + 6 && x < s.cx + s.w / 2 - 6) return s.base + 4; }
-  return 612;
-}
+function minY(x) { return 778; } // 档口那一排后面不能走
 const SEATS = [];
-for (let i = 0; i < 7; i++) { const a = Math.PI * (1.05 + i * 0.15); SEATS.push({ x: FIRE.x + Math.cos(a) * 125, y: FIRE.y + Math.sin(a) * 58 + 4, z: "fire" }); }
-for (let i = 0; i < 5; i++) { const a = Math.PI * (0.18 + i * 0.16); SEATS.push({ x: FIRE.x + Math.cos(a) * 135, y: FIRE.y + Math.sin(a) * 62 + 6, z: "fire" }); }
-const BENCHES = [[640, 770], [900, 790], [1180, 790], [1460, 760], [780, 1040], [1460, 1045], [1850, 1045], [380, 1040], [1040, 900]];
+for (let i = 0; i < 12; i++) { const a = Math.PI * 2 * i / 12 + .26; SEATS.push({ x: FIRE.x + Math.cos(a) * 140, y: FIRE.y + Math.sin(a) * 56 + 4, z: "fire" }); }
+const BENCHES = [[560, 930], [1360, 930], [330, 1040], [1590, 1040], [700, 1048], [1220, 1048]];
 for (const [x, y] of BENCHES) { SEATS.push({ x: x - 22, y: y - 2, z: "bench" }); SEATS.push({ x: x + 22, y: y - 2, z: "bench" }); }
-const BOXES = [[600, 712], [1120, 870], [1870, 700], [720, 990], [1520, 830]]; // 藏起来的礼物盒
-const SANTA_PATH = [[960, 700], [1380, 730], [1800, 760], [1520, 1005], [960, 1010], [640, 960], [700, 720]];
+const BOXES = [[230, 960], [620, 1010], [1310, 1000], [1790, 950], [1100, 830]]; // 藏起来的礼物盒
+const SANTA_PATH = [[330, 860], [720, 835], [1220, 845], [1640, 860], [1500, 1010], [1180, 1030], [740, 1030], [420, 1000]];
 
 const FIRE_Q = ["2026 你最骄傲的一件事？", "今年最想感谢的人是谁？", "小时候的圣诞节你怎么过？", "2027 最想完成的一个目标？", "如果明天放假一天，你会做什么？", "你最近一次大笑是因为什么？", "今年最值得的一笔花费是什么？", "你最想跟谁一起去旅行？为什么？"];
 const MEET_Q = ["问 TA：你是怎么认识 ISO 的？", "问 TA：今年最开心的一刻？", "问 TA：最想去哪个国家过圣诞？", "问 TA：一句话介绍你的工作", "问 TA：2027 的新年愿望？", "问 TA：最近在追什么剧、听什么歌？", "问 TA：今天穿搭的重点是什么？"];
@@ -126,8 +120,7 @@ function buildBg() {
   b.strokeStyle = "#5A1A26"; b.lineWidth = 1.6; b.beginPath(); b.moveTo(410, 620); b.lineTo(315, 262); b.stroke();
   for (const [x, y] of [[388, 535], [362, 438], [338, 350]]) { b.fillStyle = "#C8102E"; b.fillRect(x - 7, y + 5, 14, 9); } }
   // 缆车站
-  b.fillStyle = "#5A2E18"; b.fillRect(SKIB.x - 34, 600, 68, 40); b.fillStyle = "#3A0812"; b.beginPath(); b.moveTo(SKIB.x - 42, 602); b.lineTo(SKIB.x, 578); b.lineTo(SKIB.x + 42, 602); b.fill();
-  b.fillStyle = "#FFFFFF"; b.fillRect(SKIB.x - 40, 598, 80, 5);
+  { const y0 = SKIB.y - 40; b.fillStyle = "#5A2E18"; b.fillRect(SKIB.x - 30, y0, 60, 36); b.fillStyle = "#3A0812"; b.beginPath(); b.moveTo(SKIB.x - 38, y0 + 2); b.lineTo(SKIB.x, y0 - 20); b.lineTo(SKIB.x + 38, y0 + 2); b.fill(); b.fillStyle = "#FFFFFF"; b.fillRect(SKIB.x - 36, y0 - 2, 72, 5); b.fillStyle = "#FFD98A"; b.fillRect(SKIB.x - 12, y0 + 10, 24, 16); }
   // 半透明发光的大标题
   b.save(); b.textAlign = "center"; b.font = "italic 600 150px 'Playfair Display'";
   b.shadowColor = "rgba(255,214,140,.75)"; b.shadowBlur = 42; b.fillStyle = "rgba(255,236,196,.28)"; b.fillText("Starlight Town", 960, 205);
@@ -139,14 +132,14 @@ function buildBg() {
   for (const s of SEATS) if (s.z === "fire") logSeat(b, s.x, s.y + 4);
   b.fillStyle = "#6A6060"; for (let i = 0; i < 9; i++) { const a = i / 9 * 7; b.beginPath(); b.ellipse(FIRE.x + Math.cos(a) * 30, FIRE.y + Math.sin(a) * 12, 8, 5, 0, 0, 7); b.fill(); }
   b.fillStyle = "#4A2A16"; b.save(); b.translate(FIRE.x, FIRE.y - 4); b.rotate(.35); b.fillRect(-26, -5, 52, 10); b.rotate(-.7); b.fillRect(-26, -5, 52, 10); b.restore();
-  // 合照拱门
+  if (false) { // 合照站已拿掉
   b.fillStyle = "rgba(210,166,76,.15)"; b.beginPath(); b.ellipse(PHOTO.x, PHOTO.y + 5, 125, 30, 0, 0, 7); b.fill();
   b.strokeStyle = "#D2A64C"; b.lineWidth = 9; b.lineCap = "round"; b.beginPath(); b.moveTo(PHOTO.x - 105, PHOTO.y + 5); b.lineTo(PHOTO.x - 105, PHOTO.y - 115); b.arc(PHOTO.x, PHOTO.y - 115, 105, Math.PI, 0); b.lineTo(PHOTO.x + 105, PHOTO.y + 5); b.stroke();
   b.strokeStyle = "#1E6B3C"; b.lineWidth = 7; b.setLineDash([4, 6]); b.beginPath(); b.arc(PHOTO.x, PHOTO.y - 115, 113, Math.PI, 0); b.stroke(); b.setLineDash([]);
   for (let i = 0; i <= 10; i++) { const a = Math.PI + i / 10 * Math.PI; b.fillStyle = ["#FFD27A", "#FF6B6B", "#FFF3DE"][i % 3]; b.beginPath(); b.arc(PHOTO.x + Math.cos(a) * 113, PHOTO.y - 115 + Math.sin(a) * 113, 4.5, 0, 7); b.fill(); }
+  }
   for (const [x, y] of BENCHES) bench(b, x, y);
-  for (const [x, y] of [[620, 640], [1180, 650], [1470, 650], [330, 990], [1560, 990], [900, 1000]]) lamp(b, x, y);
-  sign(b, SKIB.x, 570, "🎿 缆车"); sign(b, FIRE.x, FIRE.y + 120, "🔥 营火"); sign(b, PHOTO.x, PHOTO.y - 252, "📸 合照站");
+  sign(b, SKIB.x, SKIB.y - 62, "🎿 缆车"); sign(b, FIRE.x - 175, FIRE.y + 70, "🔥 营火");
 }
 function sign(b, x, y, t) {
   b.font = "700 21px 'Noto Serif SC'"; const w = b.measureText(t).width + 34;
@@ -685,8 +678,9 @@ document.getElementById("bBots").onclick = () => addBots(10);
 document.getElementById("bClear").onclick = () => { for (const [k, p] of players) if (p.bot) { if (p.seat) p.seat.by = null; players.delete(k); } boardDirty = true; pushTeams(); };
 document.getElementById("bFs").onclick = () => document.documentElement.requestFullscreen?.();
 document.getElementById("bGather").onclick = gather;
+let showQR = false; document.getElementById("bQR").onclick = () => { showQR = !showQR; document.getElementById("bQR").classList.toggle("hot", showQR); };
 document.getElementById("bMeteor").onclick = () => startMeteor();
-addEventListener("keydown", e => { if (e.key === "b") addBots(10); if (e.key === "g") gather(); if (e.key === "r") raceBtn(); });
+addEventListener("keydown", e => { if (e.key === "q") document.getElementById("bQR").click(); if (e.key === "b") addBots(10); if (e.key === "g") gather(); if (e.key === "r") raceBtn(); });
 function gather() {
   for (const s of SEATS) s.by = null;
   const logs = SEATS.filter(s => s.z === "fire"); let i = 0;
@@ -770,7 +764,7 @@ function update(now) {
     if (p.ski) {
       const k = Math.max(0, (now - p.ski.t0) / p.ski.dur);
       if (k >= 1) {
-        p.ski = null; p.x = SKIB.x + 55; p.y = SKIB.y + 12; burst(p.x, p.y - 10, "#FFFFFF", 24);
+        p.ski = null; p.x = SKIB.x + 50; p.y = SKIB.y + 20; burst(p.x, p.y - 10, "#FFFFFF", 24);
         award(p, "ski", 3, "滑完一趟 🎿");
         log(`🎿 ${p.av.name} 滑完一趟`); p.zone = zoneAt(p.x, p.y); sendZone(p);
       } else {
@@ -906,10 +900,17 @@ function drawSky(now, t) {
     if (Math.random() < .7 && fx.length < 400) fx.push({ x: x - w / 2, y: y + 10, vx: -20, vy: 10, life: 1.2, c: pick(["#FFE27A", "#FFFFFF"]), s: 2, g: 10 });
   }
 }
+const TW = Array.from({ length: 46 }, (_, i) => { const v = Math.random(), u = (Math.random() - .5) * v; return { u, v, ph: Math.random() * 7, c: ["#FFE9A8", "#FFFFFF", "#FFB3B3", "#FFE27A"][i % 4] }; });
 function drawTree(now) {
   if (!ok(tree)) return;
-  const h = 230, w = h * tree.naturalWidth / tree.naturalHeight, k = (now - treeSway) / 1400, a = k < 1 ? Math.sin(k * Math.PI * 6) * .06 * (1 - k) : 0;
-  g.save(); g.translate(TREE.x, TREE.y + 8); g.rotate(a); g.drawImage(tree, -w / 2, -h, w, h); g.restore();
+  const t = now / 1000, h = 340, w = h * tree.naturalWidth / tree.naturalHeight, k = (now - treeSway) / 1400, a = k < 1 ? Math.sin(k * Math.PI * 6) * .05 * (1 - k) : 0;
+  // 暖光（预先画好的光晕贴图）
+  if (glowSpr) { const p = 1 + Math.sin(t * 1.6) * .05; g.save(); g.globalAlpha = .55; g.drawImage(glowSpr, TREE.x - 230 * p, TREE.y - h * .62 - 230 * p, 460 * p, 460 * p); g.restore(); }
+  g.save(); g.translate(TREE.x, TREE.y + 8); g.rotate(a); g.drawImage(tree, -w / 2, -h, w, h);
+  // 闪烁的小灯
+  g.globalCompositeOperation = "lighter";
+  for (const d of TW) { const al = .25 + .75 * Math.max(0, Math.sin(t * 2.4 + d.ph)); g.globalAlpha = al; g.fillStyle = d.c; const yy = -h * .9 + d.v * h * .78, xx = d.u * w * .8; g.beginPath(); g.arc(xx, yy, 2.3, 0, 7); g.fill(); }
+  g.restore();
 }
 function drawDeer(now, t) {
   const s = STALLS.pen, x = s.cx + 18, y = s.base - 34, k = (now - deerHop) / 900, hop = k < 1 ? Math.abs(Math.sin(k * Math.PI * 3)) * 18 * (1 - k * .5) : 0;
@@ -1010,13 +1011,15 @@ function render(now) {
   for (const s of snow) g.fillRect(s.x - s.r, s.y - s.r, s.r * 2, s.r * 2);
   if (shoot) { const n = 3 - Math.floor((now - shoot.t0) / 1000); if (n > 0) txt(String(n), PHOTO.x, PHOTO.y - 110, "900 120px 'Noto Serif SC'", "#FFFFFF"); }
   if (flash && now - flash < 500) { g.fillStyle = `rgba(255,255,255,${1 - (now - flash) / 500})`; g.fillRect(0, 0, W, H); }
-  // QR 卡
-  g.fillStyle = "#2E0612"; g.beginPath(); g.roundRect(34, 770, 250, 280, 22); g.fill(); g.strokeStyle = "#D2A64C"; g.lineWidth = 2; g.stroke();
-  g.fillStyle = "#FFFFFF"; g.beginPath(); g.roundRect(59, 790, 200, 200, 12); g.fill();
-  if (qrImg && qrImg.complete) g.drawImage(qrImg, 67, 798, 184, 184);
-  txt(netState || "扫码进入小镇", 159, 1024, "700 22px 'Noto Serif SC'", "#FBE7B5");
+  // QR：平时收起来，按「📱 QR」才在月亮旁边出现（白底 90% 不透明，扫得到）
   let real = 0; for (const p of players.values()) if (!p.bot) real++;
-  txt("房间 " + room + " · 在场 " + real + " 人", 159, 1044, "500 14px 'Noto Sans SC'", "rgba(251,231,181,.7)");
+  if (showQR) {
+    g.fillStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.roundRect(1440, 34, 214, 250, 18); g.fill();
+    g.strokeStyle = "rgba(210,166,76,.9)"; g.lineWidth = 2; g.stroke();
+    if (qrImg && qrImg.complete) g.drawImage(qrImg, 1452, 46, 190, 190);
+    txt(netState || "扫码走进圣诞村", 1547, 260, "700 17px 'Noto Serif SC'", "#7A1A2C");
+    txt("房间 " + room + " · " + real + " 人", 1547, 278, "500 12px 'Noto Sans SC'", "rgba(122,26,44,.8)");
+  } else txt((netState ? netState + " · " : "") + "房间 " + room + " · 在场 " + real + " 人", 16, 1070, "500 13px 'Noto Sans SC'", "rgba(255,240,220,.55)", "left");
   if (race.st === "idle" && raceY < -200) feed.forEach((f, i) => {
     const a = Math.max(0, 1 - (now - f.at) / 14000); if (!a) return;
     g.globalAlpha = a; g.font = "600 17px 'Noto Sans SC'"; const w = g.measureText(f.m).width + 28;
