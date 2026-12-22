@@ -27,11 +27,11 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 <div id="tools"><button id="bRace">🛷 雪橇大赛</button><button id="bQR">📱 QR</button><button id="bGather">🔥 全员到营火</button><button id="bSanta">🎅 叫圣诞老人</button><button id="bMeteor">🌠 流星</button><button id="bGM">👑 GM</button><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div><div id="gmP" hidden></div>
 <script src="/iso-xmas/vendor/qrcode.js"></script>
 <script type="module">
-import { drawAvatar, randomAv, code4 } from "./avatar.js?v=14";
-import { CARDS, card } from "./cards.js?v=14";
-import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=14";
-import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=14";
-import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=14";
+import { drawAvatar, randomAv, code4 } from "./avatar.js?v=15";
+import { CARDS, card } from "./cards.js?v=15";
+import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=15";
+import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=15";
+import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=15";
 
 const W = 1920, H = 1080, MAXPX = 1920;
 const cv = document.getElementById("cv"), g = cv.getContext("2d");
@@ -320,8 +320,8 @@ onValue(ref(db, ".info/connected"), s => { netState = s.val() ? "" : "连线中�
 const pRef = ref(db, `town/${room}/p`);
 // 存档：每个人的进度存在 o/{uid}/sv。大屏刷新（同一个分页、同一个房间）后自动接回
 const SV = {};
-dbGet(ref(db, `town/${room}/o`)).then(s => { const o = s.val() || {}; for (const k in o) if (o[k] && o[k].sv) SV[k] = o[k].sv;
-  if (SV._wall && Array.isArray(SV._wall.w)) { wishes.push(...SV._wall.w.slice(0, 6)); wallDirty = true; } }).catch(() => {}).finally(() => {
+// 规则只允许逐个读 o/{uid}，所以每个人进来时各自读自己的存档
+dbGet(ref(db, `town/${room}/o/_wall/sv`)).then(s => { const v = s.val(); if (v && Array.isArray(v.w)) { wishes.push(...v.w.slice(0, 6)); wallDirty = true; } saveTick.wk = JSON.stringify(wishes); }).catch(() => {}).finally(() => {
   onChildAdded(pRef, s => sync(s.key, s.val() || {}));
   onChildChanged(pRef, s => sync(s.key, s.val() || {}));
   onChildRemoved(pRef, s => { players.delete(s.key); pushTeams(); });
@@ -339,9 +339,9 @@ function unpackSv(p, v) {
 }
 function saveTick(now) {
   if (now - (saveTick.t || 0) < 4000) return; saveTick.t = now;
-  const wk = JSON.stringify(wishes); if (wk !== saveTick.wk) { saveTick.wk = wk; dbSet(ref(db, `town/${room}/o/_wall/sv`), { w: wishes.slice(0, 6) }).catch(() => {}); }
+  const wk = JSON.stringify(wishes); if (saveTick.wk !== undefined && wk !== saveTick.wk) { saveTick.wk = wk; dbSet(ref(db, `town/${room}/o/_wall/sv`), { w: wishes.slice(0, 6) }).catch(() => {}); }
   for (const p of players.values()) {
-    if (p.bot) continue;
+    if (p.bot || p.loading) continue;
     const v = packSv(p), k = JSON.stringify(v); if (k === p._svK) continue;
     p._svK = k; dbSet(ref(db, `town/${room}/o/${p.id}/sv`), v).catch(() => {});
   }
@@ -367,8 +367,9 @@ function sync(id, v) {
     players.set(id, p); p.fresh = true;
     const old = [...players.values()].find(x => x !== p && !x.bot && x.off && x.code === p.code && x.av.name === p.av.name);
     if (old) { adopt(p, old); return; }
-    if (SV[id]) { unpackSv(p, SV[id]); delete SV[id]; p.born = now0(); fullOut(p); }
-    else { log(`✨ ${p.av.name} 走进了星光小镇`); fullOut(p); }
+    p.loading = true;
+    dbGet(ref(db, `town/${room}/o/${id}/sv`)).then(s => { const v = s.val(); if (v && players.get(id) === p) { unpackSv(p, v); log(`👋 ${p.av.name} 回到小镇`); } else log(`✨ ${p.av.name} 走进了星光小镇`); })
+      .catch(() => log(`✨ ${p.av.name} 走进了星光小镇`)).finally(() => { p.loading = false; boardDirty = true; pushDir(); fullOut(p); });
     burst(p.x, p.y - 40, "#FFD27A", 26);
     pushDir(); boardDirty = true; pushTeams();
   } else if (avKey(p.av) !== avKey(v.av) || p.av.name !== v.av.name || p.av.bd !== (v.av.bd || "") || p.av.ini !== (v.av.ini || "")) { p.av = sanitizeAv(v.av); p.code = codeOf(p.id, p.av); out(p, { code: p.code }); pushDir(); }
@@ -826,7 +827,7 @@ document.getElementById("bGather").onclick = gather;
 document.getElementById("bSanta").onclick = () => { santa.next = now0() + 31000; santa.warned = false; };
 let showQR = false; document.getElementById("bQR").onclick = () => { showQR = !showQR; document.getElementById("bQR").classList.toggle("hot", showQR); };
 document.getElementById("bMeteor").onclick = () => startMeteor();
-addEventListener("keydown", e => { if (e.key === "q") document.getElementById("bQR").click(); if (e.key === "b") addBots(10); if (e.key === "g") gather(); if (e.key === "r") raceBtn(); });
+// 单键快捷键已拿掉：现场有人碰到键盘会误开雪橇大赛、误加测试小人。改用手机 GM 控制台。
 function gather() {
   for (const s of SEATS) s.by = null;
   const logs = SEATS.filter(s => s.z === "fire"); let i = 0;
