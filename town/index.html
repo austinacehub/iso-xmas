@@ -23,11 +23,11 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 <div id="tools"><button id="bRace">🛷 雪橇大赛</button><button id="bQR">📱 QR</button><button id="bGather">🔥 全员到营火</button><button id="bSanta">🎅 叫圣诞老人</button><button id="bMeteor">🌠 流星</button><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div>
 <script src="/iso-xmas/vendor/qrcode.js"></script>
 <script type="module">
-import { drawAvatar, randomAv, code4 } from "./avatar.js?v=9";
-import { CARDS, card } from "./cards.js?v=9";
-import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=9";
-import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=9";
-import { db, ref, update as dbUpdate, set as dbSet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=9";
+import { drawAvatar, randomAv, code4 } from "./avatar.js?v=10";
+import { CARDS, card } from "./cards.js?v=10";
+import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=10";
+import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=10";
+import { db, ref, update as dbUpdate, set as dbSet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=10";
 
 const W = 1920, H = 1080, MAXPX = 1920;
 const cv = document.getElementById("cv"), g = cv.getContext("2d");
@@ -330,10 +330,20 @@ function sync(id, v) {
   let p = players.get(id);
   if (!p) {
     p = newPlayer(id, sanitizeAv(v.av), false); p.lastAct = v.act ? v.act.n : 0;
-    players.set(id, p); log(`✨ ${p.av.name} 走进了星光小镇`); burst(p.x, p.y - 40, "#FFD27A", 26);
+    players.set(id, p); p.fresh = true;
+    const old = [...players.values()].find(x => x !== p && !x.bot && x.off && x.code === p.code && x.av.name === p.av.name);
+    if (old) { adopt(p, old); return; }
+    log(`✨ ${p.av.name} 走进了星光小镇`); burst(p.x, p.y - 40, "#FFD27A", 26);
     out(p, { stars: 0, zone: "plaza", skiing: false, code: p.code, vch: 0, task: null, owned: null, wear: null, boxes: 0, fireQ: FIRE_Q[fireQi], meets: null, gift: null, roast: 0, mug: false, inv: null, race: null, hi: Date.now() });
     pushDir(); boardDirty = true; pushTeams();
   } else if (avKey(p.av) !== avKey(v.av) || p.av.name !== v.av.name || p.av.bd !== (v.av.bd || "") || p.av.ini !== (v.av.ini || "")) { p.av = sanitizeAv(v.av); p.code = codeOf(p.id, p.av); out(p, { code: p.code }); pushDir(); }
+  const off = !!(v.mv && v.mv.off);
+  if (off !== !!p.off) {
+    p.off = off; p.offAt = now0();
+    if (off) { p.vx = p.vy = 0; }
+    else if (!p.fresh) { log(`👋 ${p.av.name} 回来了`); burst(p.x, p.y - 40, "#FFD27A", 18); if (p.hiddenOff) { p.hiddenOff = false; p.born = now0(); } }
+  }
+  p.fresh = false;
   if (v.mv) {
     const nx = clamp(+v.mv.x || 0, -1, 1), ny = clamp(+v.mv.y || 0, -1, 1);
     if (nx || ny) { p.lastIn = now0(); p.target = null; if (p.seat) { p.seat.by = null; p.seat = null; } }
@@ -343,6 +353,23 @@ function sync(id, v) {
   setTeam(p, (v.av && typeof v.av.tm === "string") ? v.av.tm : "");
   if (typeof v.ph === "string" && v.ph !== p.ph) { p.ph = v.ph; if (p.av.pub) polaroid(p); }
   if (v.act && v.act.n !== p.lastAct) { p.lastAct = v.act.n; p.lastIn = now0(); act(p, v.act); }
+}
+function adopt(p, old) {
+  const skip = new Set(["id", "av", "code", "x", "y", "born", "lastIn", "seat", "target", "pet", "tagC", "tagK", "bubble", "off", "offAt", "ski", "roast", "lastAct", "fresh", "hiddenOff", "vx", "vy"]);
+  for (const k of Object.keys(old)) if (!skip.has(k)) p[k] = old[k];
+  if (old.seat) old.seat.by = null;
+  players.delete(old.id);
+  for (const q of players.values()) {
+    if (q.task && q.task.tgt === old.id) q.task.tgt = p.id;
+    if (q.meets[old.id]) { q.meets[p.id] = q.meets[old.id]; delete q.meets[old.id]; }
+    if (q.taskHist && q.taskHist.has(old.id)) q.taskHist.add(p.id);
+  }
+  const tq = p.task && players.get(p.task.tgt);
+  out(p, { stars: p.stars, zone: "plaza", skiing: false, code: p.code, vch: p.vch, owned: [...p.owned], wear: p.wear, boxes: p.boxes.size, inv: p.inv, fireQ: FIRE_Q[fireQi], gift: null, roast: 0, mug: false, race: null, meets: null,
+    task: p.task && tq ? { text: p.task.text, n: p.task.n, av: tq.av, src: p.task.src, id: tq.id } : null, hi: Date.now() });
+  toast(p, `欢迎回来 ${p.av.name}！你的星光和配件都还在 ✨`);
+  log(`👋 ${p.av.name} 换了手机回来`); burst(p.x, p.y - 40, "#FFD27A", 26);
+  pushDir(); boardDirty = true; pushTeams();
 }
 function out(p, patch) { if (p.bot) return; dbUpdate(ref(db, `town/${room}/o/${p.id}`), patch).catch(() => {}); }
 let dirT = 0;
@@ -373,6 +400,9 @@ function award(p, key, n, msg) {
 function act(p, d) {
   const t = d.t, now = now0();
   if (t === "wave") say(p, "👋", 1800, true);
+  else if (t === "snow") throwSnow(p, now);
+  else if (t === "hi5") hi5(p, now);
+  else if (t === "dance") dance(p, now);
   else if (t === "ski" && p.zone === "ski" && !p.ski) { if (p.seat) { p.seat.by = null; p.seat = null; } p.ski = { t0: now, dur: 3000 }; p.vx = p.vy = 0; sendZone(p); }
   else if (t === "wish" && p.zone === "wish") {
     const text = String(d.text || "").trim().slice(0, 40); if (!text) return;
@@ -445,7 +475,7 @@ function act(p, d) {
     if (wait > 0) { toast(p, `圣诞树累了 😴 ${Math.ceil(wait / 60000)} 分钟后再来摇`); return; }
     p.treeAt = now; treeSway = now;
     for (let i = 0; i < 18; i++) fx.push({ x: TREE.x + (Math.random() - .5) * 120, y: TREE.y - 120 - Math.random() * 80, vx: (Math.random() - .5) * 60, vy: -20, life: 1.6, c: pick(["#FFD27A", "#E0353F", "#FFFFFF", "#9BE7A8"]), s: 3 });
-    say(p, "🎄 摇摇摇！", 2000); giveTask(p, "tree");
+    say(p, "🎄 摇摇摇！", 2000); if (!giveTask(p, "tree")) p.treeAt = -1e9;
   }
   else if (t === "feed" && p.zone === "pen") {
     deerHop = now; say(p, "🥕", 1800, true);
@@ -492,14 +522,35 @@ function byCode(p, txt) {
 }
 // 圣诞小任务：找一个在场的人
 const TREE_CD = 10 * 60000, SANTA_CD = 8 * 60000;
+// 找任务对象：在线、没找过的人（先挑还没见过面的）；同一个人不会被派两次
+function taskTarget(p) {
+  const hist = p.taskHist || (p.taskHist = new Set());
+  const live = [...players.values()].filter(x => x !== p && !x.off && (p.bot ? x.bot : !x.bot) && !hist.has(x.id));
+  const fresh = live.filter(x => !(p.meets[x.id] && p.meets[x.id].ok));
+  return fresh.length ? pick(fresh) : live.length ? pick(live) : null;
+}
+function setTask(p, q, src) {
+  p.taskHist.add(q.id);
+  p.task = { tgt: q.id, n: q.av.name, text: pick(TASKS).replace("{n}", q.av.name), src, at: now0() };
+  out(p, { task: { text: p.task.text, n: q.av.name, av: q.av, src, id: q.id } });
+}
 function giveTask(p, src) {
-  const others = [...players.values()].filter(x => x !== p && (p.bot ? true : !x.bot));
-  const pool = others.length ? others : [...players.values()].filter(x => x !== p);
-  if (!pool.length) { toast(p, "村里还没有别人，等多一点人再来 🙂"); return; }
-  const fresh = pool.filter(x => !(p.meets[x.id] && p.meets[x.id].ok)), q = pick(fresh.length ? fresh : pool);
-  p.task = { tgt: q.id, n: q.av.name, text: pick(TASKS).replace("{n}", q.av.name), src };
-  out(p, { task: { text: p.task.text, n: q.av.name, av: q.av, src, id: q.id } }); buzz(p);
+  const q = taskTarget(p);
+  if (!q) { toast(p, players.size < 3 ? "村里还没有别人，等多一点人再来 🙂" : "村里的人你都找过了 🎉 等新朋友进来再来"); return false; }
+  setTask(p, q, src); buzz(p);
   toast(p, src === "santa" ? "🎅 圣诞老人给你一个任务！" : "🎄 圣诞树掉下一张任务卡！");
+  return true;
+}
+// 任务对象离线超过 2 分钟（或离开了）：自动换一个人，不会卡住
+function taskWatch(now) {
+  for (const p of players.values()) {
+    if (!p.task) continue;
+    const q = players.get(p.task.tgt);
+    if (q && !(q.off && now - q.offAt > 120000)) continue;
+    const old = p.task.n, src = p.task.src, r = taskTarget(p);
+    if (r) { setTask(p, r, src); toast(p, `${old} 暂时不在线，任务换成找 ${r.av.name} 🙂`); buzz(p); }
+    else { p.task = null; p.treeAt = p.santaAt = -1e9; out(p, { task: null }); toast(p, `${old} 暂时不在线，任务先取消，你可以再去摇圣诞树`); }
+  }
 }
 function endRoast(p, k) {
   p.roast = null; let c, m, n;
@@ -716,6 +767,8 @@ function botThink(p, now) {
   p.next = now + 1200 + Math.random() * 2600;
   for (const k in p.meets) if (!p.meets[k].ok && Math.random() < .15) { const q = players.get(k); if (q && q.bot) { confirmMeet(p, q); return; } }
   const r = Math.random();
+  if (r < .05) { throwSnow(p, now); return; }
+  if (r < .08) { dance(p, now); return; }
   if (p.zone === "fire" && !p.roast && r < .35) { act(p, { t: "roast" }); p.vx = p.vy = 0; return; }
   if (p.zone === "fire" && r < .45) { act(p, { t: "ans", text: pick(BOT_ANS) }); return; }
   if (p.zone === "cocoa" && r < .3) { act(p, { t: "cocoa" }); return; }
@@ -776,14 +829,14 @@ function santaTick(now, dt) {
     if (p.bot || p.ski || p.task || now - p.santaAt < SANTA_CD) continue;
     if (Math.abs(p.x - santa.x) < 40 && Math.abs(p.y - santa.y) < 26) {
       p.santaAt = now; santa.pause = now + 3500; santa.f = p.x > santa.x ? 1 : -1;
-      santa.bubble = { text: `Ho ho ho! ${p.av.name}，帮我个忙！`, until: now + 3500 }; giveTask(p, "santa"); break;
+      santa.bubble = { text: `Ho ho ho! ${p.av.name}，帮我个忙！`, until: now + 3500 }; if (!giveTask(p, "santa")) p.santaAt = -1e9; break;
     }
   }
 }
 function santaGive(now) {
   santa.going = false; santa.warned = false; santa.next = now + SANTA_EVERY; santa.pause = now + 5000; santa.f = -1;
   santa.bubble = { text: "HO HO HO! 🎅 Merry Christmas!", until: now + 5000 };
-  const here = [...players.values()].filter(p => p.zone === "fire" && !p.ski);
+  const here = [...players.values()].filter(p => p.zone === "fire" && !p.ski && !p.off);
   for (const p of here) { p.vch++; out(p, { vch: p.vch }); toast(p, "🎅 圣诞老人给你 1 张 voucher！"); buzz(p); }
   const lucky = shuffle([...here]).slice(0, 3);
   for (const p of lucky) { p.vch++; out(p, { vch: p.vch }); addStars(p, 10, "🎅 你是幸运儿！再多 1 张 voucher + 10 星光"); say(p, "🍀 幸运！", 3000); }
@@ -791,6 +844,68 @@ function santaGive(now) {
   ann = { text: here.length ? `🎅 圣诞老人在营火派了 ${here.length} 张 voucher！幸运儿：${lucky.map(p => p.av.name).join("、")}` : "🎅 Ho ho ho！营火没有人… 下次早点来！", t0: now };
   log(`🎅 圣诞老人在营火派礼物（${here.length} 人）`);
 }
+// ---------- 跟别人玩：丢雪球、击掌、跳舞 ----------
+const balls = [], hiFx = []; let party = null;
+function nearest(p, r, botsOnly) {
+  let best = null, bd = r;
+  for (const q of players.values()) {
+    if (q === p || q.ski || q.hiddenOff || (botsOnly && !q.bot)) continue;
+    const d = Math.hypot(q.x - p.x, (q.y - p.y) * 1.4); if (d < bd) { bd = d; best = q; }
+  }
+  return best;
+}
+function throwSnow(p, now) {
+  if (p.ski || now - (p.snowAt || 0) < 2200) return; p.snowAt = now;
+  const q = nearest(p, 480, p.bot);
+  if (q) p.f = q.x > p.x ? 1 : -1;
+  balls.push({ x0: p.x + 14 * p.f, y0: p.y - 44 * dep(p.y), tx: q ? q.x : p.x + 240 * p.f, ty: q ? q.y : p.y, q: q ? q.id : null, from: p.av.name, t0: now, dur: 620 });
+  say(p, "❄️", 1000, true);
+}
+function ballTick(now) {
+  for (let i = balls.length - 1; i >= 0; i--) {
+    const b = balls[i]; if (now - b.t0 < b.dur) continue; balls.splice(i, 1);
+    const q = b.q && players.get(b.q), x = q ? q.x : b.tx, y = (q ? q.y : b.ty) - (q ? 44 * dep(q.y) : 6);
+    burst(x, y, "#FFFFFF", 22);
+    if (!q) continue;
+    q.hop = now; say(q, "😵❄️", 1600, true);
+    if (!q.bot && now - (q.snowT || 0) > 4000) { q.snowT = now; toast(q, `❄️ ${b.from} 用雪球丢你！按 ❄️ 丢回去`); buzz(q); }
+    if (q.bot && Math.random() < .5) setTimeout(() => throwSnow(q, now0()), 600 + Math.random() * 800);
+    if (Math.random() < .25) log(`❄️ ${b.from} 用雪球丢中了 ${q.av.name}`);
+  }
+}
+function hi5(p, now) {
+  if (p.ski) return;
+  for (const q of players.values()) // 有人在等我击掌？
+    if (q !== p && q.hf && q.hf.to === p.id && now < q.hf.until && Math.hypot(q.x - p.x, q.y - p.y) < 280) { hi5ok(p, q, now); return; }
+  const q = nearest(p, 220, p.bot);
+  if (!q) { toast(p, "走到别人旁边才能击掌 ✋"); return; }
+  p.hf = { to: q.id, until: now + 8000 }; p.f = q.x > p.x ? 1 : -1;
+  say(p, `✋ ${q.av.name}，击掌！`, 3000);
+  if (q.bot) setTimeout(() => { if (p.hf && p.hf.to === q.id) hi5ok(q, p, now0()); }, 900);
+  else { toast(q, `✋ ${p.av.name} 想跟你击掌！快按 ✋`); buzz(q); }
+}
+function hi5ok(a, b, now) {
+  a.hf = b.hf = null; a.f = b.x > a.x ? 1 : -1; b.f = -a.f; a.hop = b.hop = now;
+  const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 62 * dep(a.y);
+  burst(mx, my, "#FFE27A", 40); burst(mx, my, "#FFFFFF", 16); hiFx.push({ x: mx, y: my, t0: now });
+  for (const [x, y] of [[a, b], [b, a]]) if (!x.bot) { toast(x, `✋💥 跟 ${y.av.name} 击掌成功！`); buzz(x); }
+  if (!a.bot || !b.bot || Math.random() < .3) log(`✋ ${a.av.name} 跟 ${b.av.name} 击掌`);
+}
+function dance(p, now) {
+  if (p.ski) return;
+  if (p.seat) { p.seat.by = null; p.seat = null; } p.target = null; p.vx = p.vy = 0;
+  if (party && now < party.until && Math.hypot(party.x - p.x, party.y - p.y) < 340) { p.dance = party.until; partyStar(p); return; }
+  p.dance = now + 9000; say(p, "🎵", 1500, true);
+  const crew = [...players.values()].filter(q => q.dance > now && !q.ski && Math.hypot(q.x - p.x, q.y - p.y) < 300);
+  if (crew.length >= 3) {
+    party = { x: crew.reduce((a, q) => a + q.x, 0) / crew.length, y: crew.reduce((a, q) => a + q.y, 0) / crew.length, t0: now, until: now + 12000 };
+    for (const q of crew) { q.dance = party.until; partyStar(q); }
+    const names = crew.filter(q => !q.bot).map(q => q.av.name);
+    if (names.length) ann = { text: `🪩 Dance party！${names.slice(0, 4).join("、")}${names.length > 4 ? " 等人" : ""} 跳起来了！`, t0: now };
+    log(`🪩 ${crew.length} 个人在开 Dance party`);
+  } else if (!p.bot) toast(p, crew.length === 2 ? "再多 1 个人一起按 💃 就开 Dance party 🪩" : "找 2 个朋友在旁边一起按 💃，就会开 Dance party 🪩");
+}
+function partyStar(p) { if (!p.bot && !p.done.has("dance")) { p.done.add("dance"); addStars(p, 2, "🪩 一起开 Dance party +2 星光"); } }
 function boxTick(p) {
   for (let i = 0; i < BOXES.length; i++) {
     if (p.boxes.has(i)) continue; const [bx, by] = BOXES[i];
@@ -834,7 +949,8 @@ function update(now) {
   const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
   if (now - fireQt > 75000) { fireQi = (fireQi + 1) % FIRE_Q.length; fireQt = now; for (const p of players.values()) out(p, { fireQ: FIRE_Q[fireQi] }); }
   if (shoot && now - shoot.t0 > 3200) takePhoto();
-  raceTick(now); skyTick(now); santaTick(now, dt);
+  raceTick(now); skyTick(now); santaTick(now, dt); ballTick(now);
+  if (now - (taskWatch.t || 0) > 5000) { taskWatch.t = now; taskWatch(now); }
   const list = [...players.values()];
   for (const p of list) {
     if (p.bot) botThink(p, now);
@@ -853,6 +969,9 @@ function update(now) {
       }
       p.moving = false; continue;
     }
+    if (p.off && !p.hiddenOff && now - p.offAt > 5 * 60000) { p.hiddenOff = true; if (p.seat) { p.seat.by = null; p.seat = null; } p.target = null; }
+    if (p.hiddenOff) { p.moving = false; continue; }
+    if (p.dance > now) { if (p.vx || p.vy) p.dance = 0; else { p.f = Math.floor(now / 380 + p.x) % 2 ? 1 : -1; p.moving = false; continue; } }
     let vx = p.vx, vy = p.vy;
     if (!vx && !vy && !p.target && !p.seat && !p.roast && !inLane(p) && now - p.lastIn > IDLE_SIT) {
       let best = null, bd = 1e9; for (const s of SEATS) if (!s.by) { const d = Math.hypot(s.x - p.x, s.y - p.y); if (d < bd) { bd = d; best = s; } }
@@ -879,6 +998,7 @@ function update(now) {
       }
     }
     boxTick(p);
+    if (p.wear.aura && p.moving && now - (p.stepAt || 0) > 140 && fx.length < 380) { p.stepAt = now; fx.push({ x: p.x + (Math.random() - .5) * 10, y: p.y, vx: 0, vy: 0, g: 0, life: 1.6, c: `hsl(${(now / 20) % 360},100%,78%)`, s: 2.6 }); }
     if (p.wear.pet) { if (!p.pet) p.pet = { x: p.x, y: p.y }; const tx = p.x - 30 * p.f, ty = p.y + 4; p.pet.x += (tx - p.pet.x) * Math.min(1, dt * 4); p.pet.y += (ty - p.pet.y) * Math.min(1, dt * 4); }
     const z = zoneAt(p.x, p.y);
     if (z !== p.zone) { p.zone = z; if (p.roast && z !== "fire") p.roast = null; sendZone(p); }
@@ -987,6 +1107,22 @@ function lanternCard(L) {
   x.font = "600 17px 'Noto Sans SC'"; x.fillStyle = "#FFF6E6"; let t2 = L.text; while (x.measureText(t2).width > tw - 20 && t2.length > 2) t2 = t2.slice(0, -2) + "…"; x.fillText(t2, tw / 2, 40);
   L.card = c; return c;
 }
+// Dance party：地上打彩色灯 + 头上一颗迪斯可球
+function drawParty(now, t) {
+  const a = Math.min(1, (now - party.t0) / 400, (party.until - now) / 800), cx = party.x, cy = party.y, d = dep(cy);
+  g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = a * .5;
+  for (let i = 0; i < 6; i++) {
+    const ang = t * 1.6 + i * 1.047, x = cx + Math.cos(ang) * 120 * d, y = cy + Math.sin(ang) * 36 * d;
+    const gr = g.createRadialGradient(x, y, 0, x, y, 70 * d); gr.addColorStop(0, `hsla(${i * 60 + t * 90},100%,60%,.9)`); gr.addColorStop(1, "hsla(0,0%,0%,0)");
+    g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, 70 * d, 24 * d, 0, 0, 7); g.fill();
+  }
+  g.restore();
+  const by = cy - 240 * d; g.globalAlpha = a;
+  g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 1; g.beginPath(); g.moveTo(cx, by - 60); g.lineTo(cx, by - 18 * d); g.stroke();
+  const gr = g.createRadialGradient(cx - 6, by - 6, 2, cx, by, 20 * d); gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(1, "#8A8FA8"); g.fillStyle = gr; g.beginPath(); g.arc(cx, by, 18 * d, 0, 7); g.fill();
+  for (let i = 0; i < 8; i++) { const k = (t * 2 + i * .37) % 1; g.fillStyle = `hsla(${i * 45},100%,80%,${1 - k})`; g.fillRect(cx + Math.cos(i * .8 + t) * 18 * d - 1.5, by + Math.sin(i * 1.3 + t) * 18 * d - 1.5, 3, 3); }
+  g.globalAlpha = 1;
+}
 function drawLanterns(now, t) {
   const spr = lanternSprite();
   for (const L of lanterns) {
@@ -1094,7 +1230,8 @@ function render(now) {
   drawSky(now, t);
   drawBoard(); if (race.st === "idle" || raceY < -200) g.drawImage(boardC, 610, 262, 700, 40);
   // 排序画：档口、树、营火、驯鹿、圣诞老人、礼物盒、小人
-  const ents = []; for (const p of players.values()) ents.push({ y: p.y, p });
+  if (party && now < party.until) drawParty(now, t);
+  const ents = []; for (const p of players.values()) if (!p.hiddenOff) ents.push({ y: p.y, p });
   for (const k in STALLS) ents.push({ y: STALLS[k].base, k: "stall", s: k });
   ents.push({ y: TREE.y, k: "tree" }, { y: FIRE.y, k: "fire" }, { y: STALLS.pen.base + 1, k: "deer" }, { y: santa.y, k: "santa" });
   for (const [bx, by, bf] of BENCHES) ents.push({ y: by - 27 * dep(by) - .5, k: "bench", x: bx, by, f: bf });
@@ -1111,7 +1248,8 @@ function render(now) {
     const p = e.p, wear = p.wear || {}, base = wear.hat ? { ...p.av, hat: 4 } : p.av, s = sprite({ av: base });
     const frame = p.ski ? s.ski : p.seat ? s.sit : p.moving ? s.walk[(Math.floor(t * 14) + (p.x | 0)) % WALKF] : s.idle;
     const pop = Math.min(1, (now - p.born) / 400), sc = (pop < 1 ? .4 + .6 * (1 - Math.pow(1 - pop, 3)) : 1) * (p.ski ? .5 + .2 * clamp((p.y - 250) / 250, 0, 1) : dep(p.y));
-    const hop = p.hop && now - p.hop < 700 ? Math.abs(Math.sin((now - p.hop) / 700 * Math.PI * 2)) * 14 : 0;
+    const hop = p.dance > now ? Math.abs(Math.sin(t * 7 + p.x)) * 12 : p.hop && now - p.hop < 700 ? Math.abs(Math.sin((now - p.hop) / 700 * Math.PI * 2)) * 14 : 0;
+    if (p.off) g.globalAlpha = .55;
     const shake = race.st === "go" && race.lanes.includes(p.tm) ? Math.sin(t * 40) * 3 : 0;
     const dw = SW * sc, dh = SH * sc, dy = p.y - FY * sc - hop, px = p.x + shake, S2 = SCALE * sc, sit = !!p.seat;
     if (wear.pet && p.pet && !p.ski) { const pd = dep(p.pet.y); g.save(); g.translate(p.pet.x, p.pet.y); g.scale(pd, pd); drawPet(g, 0, 0, wear.pet, t, p.f, p.moving); g.restore(); }
@@ -1122,6 +1260,7 @@ function render(now) {
     drawItems(p, now, t);
     if (!p.ski) drawWearFront(g, px, p.y - hop, S2, wear, t, p.f, sit, busy);
     if (!p.ski) { const tg = tag(p), td = Math.max(.8, sc); g.drawImage(tg, p.x - tg.nw * td / 2, p.y + 5, tg.w * td, 22 * td); if (p.tm) { const bi = BADGE[p.tm]; if (bi.complete && bi.naturalWidth) g.drawImage(bi, p.x - 10 * td, p.y + 28 * td, 20 * td, 20 * td); } }
+    if (p.off) { g.globalAlpha = 1; g.font = "22px sans-serif"; g.textAlign = "center"; g.fillText("💤", p.x + 18, p.y - 78 * sc + Math.sin(t * 2) * 3); }
     if (p.task && !p.bot) { g.font = "20px sans-serif"; g.textAlign = "center"; g.fillText(p.task.src === "santa" ? "🎅" : "📜", p.x + 24, p.y - 70 - hop); }
   }
   for (const p of players.values()) if (p.bubble && now < p.bubble.until) { const b = bubbleSpr(p.bubble); g.drawImage(b, p.x - b.w / 2, p.y - 88 * dep(p.y) - b.h + 10, b.w, b.h); }
@@ -1130,6 +1269,17 @@ function render(now) {
     g.font = "700 19px 'Noto Sans SC'"; const q = "🔥 营火话题：" + FIRE_Q[fireQi], w = g.measureText(q).width + 34;
     g.fillStyle = "rgba(46,6,18,.92)"; g.beginPath(); g.roundRect(FIRE.x - w / 2, FIRE.y + 82, w, 36, 18); g.fill(); g.strokeStyle = "#FFB347"; g.lineWidth = 2; g.stroke();
     txt(q, FIRE.x, FIRE.y + 107, "700 19px 'Noto Sans SC'", "#FFE7B5");
+  }
+  for (const b of balls) {
+    const k = Math.min(1, (now - b.t0) / b.dur), q = b.q && players.get(b.q), tx = q ? q.x : b.tx, ty = (q ? q.y : b.ty) - (q ? 44 * dep(q.y) : 6);
+    const x = b.x0 + (tx - b.x0) * k, y = b.y0 + (ty - b.y0) * k - Math.sin(k * Math.PI) * 110;
+    g.fillStyle = "rgba(40,0,10,.2)"; g.beginPath(); g.ellipse(x, b.y0 + 44 + (ty - b.y0) * k, 6, 2, 0, 0, 7); g.fill();
+    g.fillStyle = "#FFFFFF"; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.fillStyle = "#D6E8F5"; g.beginPath(); g.arc(x + 2, y + 2, 3.5, 0, 7); g.fill();
+  }
+  for (let i = hiFx.length - 1; i >= 0; i--) {
+    const h = hiFx[i], k = (now - h.t0) / 1000; if (k > 1) { hiFx.splice(i, 1); continue; }
+    g.save(); g.globalAlpha = 1 - k * k; g.translate(h.x, h.y - k * 30); g.scale(.6 + k * 1.1, .6 + k * 1.1);
+    g.font = "54px sans-serif"; g.textAlign = "center"; g.fillText("✋💥✋", 0, 0); g.restore();
   }
   for (const f of fx) { g.globalAlpha = Math.max(0, Math.min(1, f.life)); g.fillStyle = f.c; g.fillRect(f.x - f.s, f.y - f.s, f.s * 2, f.s * 2); }
   g.globalAlpha = 1; g.fillStyle = "rgba(255,255,255,.85)";

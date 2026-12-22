@@ -4,27 +4,56 @@ export const WEAR = [
   { id: "antler", cat: "hat", name: "驯鹿发箍", icon: "🦌" },
   { id: "treehat", cat: "hat", name: "圣诞树帽", icon: "🎄" },
   { id: "gcrown", cat: "hat", name: "金皇冠", icon: "👑" },
+  { id: "snowcrown", cat: "hat", name: "冰晶皇冠", icon: "❄️" },
   { id: "halo", cat: "glow", name: "天使光环", icon: "😇" },
-  { id: "wings", cat: "glow", name: "小翅膀", icon: "🪽" },
   { id: "orbit", cat: "glow", name: "环绕星星", icon: "✨" },
-  { id: "petdeer", cat: "pet", name: "小驯鹿跟班", icon: "🦌" },
-  { id: "petsnow", cat: "pet", name: "小雪人跟班", icon: "☃️" },
   { id: "cane", cat: "hand", name: "拐杖糖", icon: "🍭" },
   { id: "giftbox", cat: "hand", name: "礼物盒", icon: "🎁" },
   { id: "lantern", cat: "hand", name: "小灯笼", icon: "🏮" },
-  // 隐藏款：只能从神秘盲盒抽到
-  { id: "snowcrown", cat: "hat", name: "冰晶雪花皇冠", icon: "❄️", hidden: true },
-  { id: "rainbowhalo", cat: "glow", name: "彩虹光环", icon: "🌈", hidden: true },
-  { id: "glowdeer", cat: "pet", name: "发光小驯鹿", icon: "🌟", hidden: true },
-  { id: "starwand", cat: "hand", name: "星星魔法棒", icon: "🪄", hidden: true }
+  { id: "starwand", cat: "hand", name: "星星魔法棒", icon: "🪄" },
+  // 隐藏款：只能从神秘盲盒抽到（翅膀、宠物都只在这里）
+  { id: "angel", cat: "wing", name: "大天使翅膀", icon: "👼", hidden: true, desc: "金边大翅膀，会拍动、会掉羽毛" },
+  { id: "flydeer", cat: "pet", name: "飞天小驯鹿", icon: "🦌", hidden: true, desc: "在你头顶飞，红鼻子发光，拖着星尘" },
+  { id: "penguin", cat: "pet", name: "圣诞小企鹅", icon: "🐧", hidden: true, desc: "戴圣诞帽、围围巾，摇摇摆摆跟着你" },
+  { id: "aurora", cat: "aura", name: "极光星芒", icon: "🌌", hidden: true, desc: "全身极光，走到哪里都留下星星脚印" }
 ];
 export const wearItem = id => WEAR.find(w => w.id === id);
-export const CATS = { hat: "帽子", glow: "会发光的", pet: "宠物跟班", hand: "拿在手上" };
+export const CATS = { hat: "帽子", glow: "会发光的", hand: "拿在手上", wing: "翅膀", pet: "宠物跟班", aura: "全身光芒" };
 
 const head = (y, s, sit) => y - (47 - (sit ? 7 : 0)) * s;
 
 // 画在小人「后面」的：翅膀、星星的后半圈
 export function drawWearBack(g, x, y, s, w, t, f, sit) {
+  if (w.aura === "aurora") {
+    const cy = y - (30 - (sit ? 7 : 0)) * s;
+    g.save(); g.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 3; i++) {
+      const hue = (t * 40 + i * 60) % 360, gr = g.createRadialGradient(x, cy, 4 * s, x, cy, (40 + i * 6) * s);
+      gr.addColorStop(0, `hsla(${hue},90%,70%,.32)`); gr.addColorStop(1, `hsla(${hue},90%,60%,0)`);
+      g.fillStyle = gr; g.beginPath(); g.ellipse(x + Math.sin(t * 1.5 + i) * 4 * s, cy, (34 + i * 5) * s, (52 + i * 4) * s, 0, 0, 7); g.fill();
+    }
+    g.restore();
+  }
+  if (w.wing === "angel") {
+    const by = y - (30 - (sit ? 7 : 0)) * s, flap = Math.sin(t * 3.2) * .22;
+    g.save(); g.shadowColor = "rgba(255,226,140,.95)"; g.shadowBlur = 18 * s;
+    for (const d of [-1, 1]) {
+      g.save(); g.translate(x + d * 6 * s, by); g.rotate(d * (.15 + flap)); g.scale(d, 1);
+      for (let k = 0; k < 4; k++) { // 4 层羽毛，从大到小
+        const L = (62 - k * 11) * s, H = (34 - k * 5) * s;
+        const gr = g.createLinearGradient(0, -H, L, 0); gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(.75, k ? "#FFFDF6" : "#FFF3D2"); gr.addColorStop(1, "#E9C36A");
+        g.fillStyle = gr; g.beginPath(); g.moveTo(0, -2 * s);
+        g.bezierCurveTo(L * .3, -H * 1.35, L * .85, -H * 1.1, L, -H * .55 + k * 4 * s);
+        g.bezierCurveTo(L * .8, -H * .2, L * .9, H * .1, L * .7, H * .35);
+        g.bezierCurveTo(L * .45, H * .2, L * .3, H * .5, 0, 6 * s); g.closePath(); g.fill();
+        if (!k) { g.shadowBlur = 0; g.strokeStyle = "rgba(201,146,46,.75)"; g.lineWidth = 1.4 * s; g.stroke(); }
+      }
+      g.restore();
+    }
+    g.restore();
+    // 掉落的金色羽毛
+    for (let i = 0; i < 3; i++) { const k = (t * .5 + i / 3) % 1; g.fillStyle = `rgba(255,236,170,${1 - k})`; g.beginPath(); g.ellipse(x + Math.sin(t * 2 + i * 2) * 26 * s, by + k * 40 * s, 3 * s, 1.4 * s, Math.sin(t * 3 + i), 0, 7); g.fill(); }
+  }
   if (w.glow === "wings") {
     const by = y - (28 - (sit ? 7 : 0)) * s, flap = Math.sin(t * 6) * .18;
     for (const d of [-1, 1]) {
@@ -39,6 +68,10 @@ export function drawWearBack(g, x, y, s, w, t, f, sit) {
 // 画在小人「前面」的：帽子、光环、手上的东西
 export function drawWearFront(g, x, y, s, w, t, f, sit, handBusy) {
   const hy = head(y, s, sit);
+  if (w.aura === "aurora") for (let i = 0; i < 5; i++) {
+    const k = (t * .6 + i / 5) % 1, hue = (t * 60 + i * 70) % 360;
+    g.fillStyle = `hsla(${hue},100%,80%,${1 - k})`; star(g, x + Math.sin(i * 2.4 + t) * 22 * s, y - (4 + k * 70) * s, (2.6 - k * 1.4) * s);
+  }
   if (w.glow === "rainbowhalo") {
     const yy = hy - 24 * s + Math.sin(t * 2.5) * 1.5 * s;
     g.save(); g.shadowColor = `hsla(${(t * 120) % 360},100%,70%,.95)`; g.shadowBlur = 14 * s; g.lineWidth = 3.4 * s;
@@ -110,6 +143,31 @@ function star(g, x, y, r) { g.beginPath(); for (let i = 0; i < 10; i++) { const 
 
 // 宠物跟班（小驯鹿 / 小雪人），(x, y) = 脚底
 export function drawPet(g, x, y, kind, t, f, moving) {
+  if (kind === "flydeer") {
+    const fy = y - 62 + Math.sin(t * 2.6) * 6;
+    g.fillStyle = "rgba(40,0,10,.18)"; g.beginPath(); g.ellipse(x, y + 1, 8, 2.4, 0, 0, 7); g.fill();
+    for (let i = 1; i <= 8; i++) { const k = i / 8; g.fillStyle = `rgba(255,232,150,${.8 - k * .8})`; star(g, x - f * i * 7, fy - 8 + Math.sin(t * 6 - i) * 3, 2.6 - k * 1.6); }
+    g.save(); g.translate(x, fy); g.rotate(Math.sin(t * 2.6) * .08 * f); g.shadowColor = "rgba(255,215,120,.9)"; g.shadowBlur = 12;
+    drawPet(g, 0, 10, "petdeer", t, f, false); g.restore();
+    g.save(); g.globalCompositeOperation = "lighter"; const nx = x + 15 * f, ny = fy - 7, gl = g.createRadialGradient(nx, ny, 0, nx, ny, 12);
+    gl.addColorStop(0, `rgba(255,70,70,${.8 + Math.sin(t * 6) * .2})`); gl.addColorStop(1, "rgba(255,40,40,0)"); g.fillStyle = gl; g.fillRect(nx - 12, ny - 12, 24, 24); g.restore();
+    return;
+  }
+  if (kind === "penguin") {
+    const wd = moving ? Math.sin(t * 14) * .18 : Math.sin(t * 2) * .05;
+    g.fillStyle = "rgba(40,0,10,.25)"; g.beginPath(); g.ellipse(x, y + 1, 10, 3, 0, 0, 7); g.fill();
+    g.save(); g.translate(x, y); g.rotate(wd);
+    g.fillStyle = "#F08A24"; g.beginPath(); g.ellipse(-4, -1, 4, 2, 0, 0, 7); g.ellipse(4, -1, 4, 2, 0, 0, 7); g.fill();
+    g.fillStyle = "#1E2433"; g.beginPath(); g.ellipse(0, -14, 10, 14, 0, 0, 7); g.fill();
+    g.fillStyle = "#FFFFFF"; g.beginPath(); g.ellipse(1.5 * f, -12, 6.5, 10, 0, 0, 7); g.fill();
+    g.fillStyle = "#1E2433"; g.beginPath(); g.ellipse(-9 * f, -13, 3, 8, f * (.4 + (moving ? Math.sin(t * 14) * .3 : 0)), 0, 7); g.fill();
+    g.fillStyle = "#2B1418"; g.beginPath(); g.arc(3 * f, -20, 1.4, 0, 7); g.fill();
+    g.fillStyle = "#F7A531"; g.beginPath(); g.moveTo(6 * f, -19); g.lineTo(11 * f, -17.5); g.lineTo(6 * f, -16); g.fill();
+    g.fillStyle = "#C8102E"; g.fillRect(-8, -9, 16, 3.2); g.fillRect(-6 * f - 2, -9, 4, 8); // 围巾
+    g.beginPath(); g.moveTo(-8, -25); g.quadraticCurveTo(-2, -38, 9 * f, -33); g.lineTo(8, -25); g.closePath(); g.fill(); // 圣诞帽
+    g.fillStyle = "#FFF8EE"; g.fillRect(-9, -27, 18, 3.6); g.beginPath(); g.arc(9 * f, -33, 2.6, 0, 7); g.fill();
+    g.restore(); return;
+  }
   const hop = moving ? Math.abs(Math.sin(t * 12)) * 3 : 0; y -= hop;
   g.fillStyle = "rgba(40,0,10,.25)"; g.beginPath(); g.ellipse(x, y + hop + 1, 10, 3, 0, 0, 7); g.fill();
   if (kind === "glowdeer") {

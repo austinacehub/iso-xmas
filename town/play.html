@@ -55,8 +55,10 @@ textarea{resize:none;height:72px}
 #joy{position:relative;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,220,.12),rgba(255,240,220,.04));border:2px solid rgba(233,195,106,.5);touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3D0,#D2A64C 70%,#9A6E22);box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .arr{position:absolute;color:rgba(251,231,181,.55);font-size:14px}
-#wave{width:84px;height:84px;border-radius:50%;border:2px solid rgba(233,195,106,.5);background:var(--card);font-size:36px;cursor:pointer}
-#wave:active{transform:scale(.92)}
+.acts{display:grid;grid-template-columns:repeat(2,74px);gap:10px}
+.acts button{width:74px;height:74px;border-radius:50%;border:2px solid rgba(233,195,106,.5);background:var(--card);font-size:28px;line-height:1;cursor:pointer;color:#FFF3DE;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.acts button span{font:600 11px "Noto Sans SC";opacity:.85}
+.acts button:active{transform:scale(.9);background:rgba(233,195,106,.25)}
 #toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);max-width:92vw;background:linear-gradient(180deg,#FBE7B5,#D2A64C);color:#4A0A18;font:700 15px "Noto Sans SC";padding:10px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transition:opacity .25s,top .25s;pointer-events:none;text-align:center;z-index:20}
 #toast.on{opacity:1;top:18px}
 .net{text-align:center;font-size:13px;color:#FFB3B3;margin-top:4px;min-height:14px;flex:none}
@@ -115,7 +117,10 @@ textarea{resize:none;height:72px}
   <div class="net" id="net2"></div>
   <div class="pad">
     <div id="joy"><span class="arr" style="left:50%;top:5px;transform:translateX(-50%)">▲</span><span class="arr" style="left:50%;bottom:5px;transform:translateX(-50%)">▼</span><span class="arr" style="left:7px;top:50%;transform:translateY(-50%)">◀</span><span class="arr" style="right:7px;top:50%;transform:translateY(-50%)">▶</span><div id="knob"></div></div>
-    <button id="wave">👋</button>
+    <div class="acts">
+      <button data-a="wave">👋<span>招手</span></button><button data-a="snow">❄️<span>丢雪球</span></button>
+      <button data-a="hi5">✋<span>击掌</span></button><button data-a="dance">💃<span>跳舞</span></button>
+    </div>
   </div>
 </section>
 <div id="shake" hidden></div>
@@ -123,12 +128,12 @@ textarea{resize:none;height:72px}
 <div id="toast"></div>
 
 <script type="module">
-import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=9";
-import { CARDS, card } from "./cards.js?v=9";
-import { TEAMS, team, mascot, badge } from "./teams.js?v=9";
-import { readOotd } from "./ootd.js?v=9";
-import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=9";
-import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=9";
+import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=10";
+import { CARDS, card } from "./cards.js?v=10";
+import { TEAMS, team, mascot, badge } from "./teams.js?v=10";
+import { readOotd } from "./ootd.js?v=10";
+import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=10";
+import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=10";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -213,7 +218,8 @@ function connect() {
   set(ref(db, `${base}/p/${uid}/av`), av).catch(e => net("连不上：" + (e.code || e.message)));
   if (started) return; started = true;
   set(ref(db, `${base}/p/${uid}/mv`), { x: 0, y: 0 }).catch(() => {});
-  onDisconnect(ref(db, `${base}/p/${uid}/mv`)).set({ x: 0, y: 0 });
+  // 断线时大屏会看到 off：小人变半透明 💤，不会被派成任务对象；连回来自动恢复
+  onValue(ref(db, ".info/connected"), s => { if (s.val()) { onDisconnect(ref(db, `${base}/p/${uid}/mv`)).set({ x: 0, y: 0, off: true }); set(ref(db, `${base}/p/${uid}/mv`), { x: 0, y: 0 }).catch(() => {}); } });
   onValue(ref(db, ".info/connected"), s => net(s.val() ? (heard ? "" : "连上了，等大屏把你放进小镇…") : "连线中…"));
   waitT = setTimeout(() => { if (!heard) net("大屏没有回应：确认大屏开着，而且扫的是现在的 QR"); }, 8000);
   onValue(ref(db, `${base}/o/${uid}`), s => {
@@ -478,12 +484,12 @@ function souvenirSheet() {
   ovl(`<h2>🎁 纪念品档口</h2><p>你有 <b style="color:var(--gold-hi)">🎟 ${S.vch}</b> 张 voucher${here ? "" : " · 要走到纪念品档口才能换"}<br><span style="font-size:12.5px;opacity:.8">voucher 从哪来：摇圣诞树、圣诞老人的请求、找齐 5 个礼物盒、流星许愿</span></p>
     <div style="margin-top:12px;padding:12px;border-radius:16px;background:linear-gradient(135deg,rgba(233,195,106,.25),rgba(122,26,44,.4));border:1px solid var(--gold)">
       <div style="font:900 18px 'Noto Serif SC';color:var(--gold-hi)">🎲 神秘盲盒</div>
-      <p style="font-size:13px">1 张 voucher 抽 1 件，有机会抽到<b style="color:#FFE27A">只有盲盒才有的隐藏款</b> ✨</p>
+      <p style="font-size:13px">1 张 voucher 抽 1 件，有机会抽到<b style="color:#FFE27A">只有盲盒才有的隐藏款</b>：翅膀、宠物、全身光芒，只能在这里抽 ✨</p>
       <button class="btn sm" id="bGacha" ${!here || S.vch < 1 ? "disabled" : ""}>🎲 抽一个！</button></div>
     <div style="text-align:left;font:700 14px 'Noto Serif SC';color:#FFE27A;margin:14px 0 4px">✨ 隐藏款（只能从盲盒抽）</div>
     <div class="list" style="margin-top:0">${WEAR.filter(w => w.hidden).map(w => { const has = own.has(w.id), on = S.wear && S.wear[w.cat] === w.id;
-      return `<div class="it"><div class="ic">${has ? w.icon : "❓"}</div><div class="x"><b>${has ? esc(w.name) : "？？？"}</b><p>${has ? "隐藏款 ✨" : "抽到才知道是什么"}</p></div>${has ? `<button class="btn sm ${on ? "" : "ghost"}" data-wear="${w.id}">${on ? "穿着 ✓" : "穿上"}</button>` : ""}</div>`; }).join("")}</div>
-    ${Object.entries(CATS).map(([cat, label]) => `<div style="text-align:left;font:700 14px 'Noto Serif SC';color:var(--gold-hi);margin:12px 0 4px">${label}</div>
+      return `<div class="it"><div class="ic">${has ? w.icon : "❓"}</div><div class="x"><b>${has ? esc(w.name) : "？？？"}</b><p>${has ? esc(w.desc || "隐藏款 ✨") : `隐藏${CATS[w.cat]} · 抽到才知道`}</p></div>${has ? `<button class="btn sm ${on ? "" : "ghost"}" data-wear="${w.id}">${on ? "穿着 ✓" : "穿上"}</button>` : ""}</div>`; }).join("")}</div>
+    ${Object.entries(CATS).filter(([cat]) => WEAR.some(w => w.cat === cat && !w.hidden)).map(([cat, label]) => `<div style="text-align:left;font:700 14px 'Noto Serif SC';color:var(--gold-hi);margin:12px 0 4px">${label}</div>
       <div class="list" style="margin-top:0">${WEAR.filter(w => w.cat === cat && !w.hidden).map(w => { const on = S.wear && S.wear[cat] === w.id;
         return `<div class="it"><div class="ic">${w.icon}</div><div class="x"><b>${esc(w.name)}</b></div>${own.has(w.id) ? `<button class="btn sm ${on ? "" : "ghost"}" data-wear="${w.id}">${on ? "穿着 ✓" : "穿上"}</button>` : `<button class="btn sm" data-get="${w.id}" ${!here || S.vch < 1 ? "disabled" : ""}>🎟 换</button>`}</div>`; }).join("")}</div>`).join("")}
     <button class="btn sm ghost" id="xc">关闭</button>`, "souvenir");
@@ -562,7 +568,7 @@ const keys = {};
 addEventListener("keydown", e => { if (/TEXTAREA|INPUT/.test(e.target.tagName)) return; if (e.key.startsWith("Arrow")) { keys[e.key] = 1; kb(); e.preventDefault(); } });
 addEventListener("keyup", e => { if (e.key.startsWith("Arrow")) { keys[e.key] = 0; kb(); } });
 function kb() { jx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0); jy = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); push(true); }
-$("wave").onclick = () => send({ t: "wave" });
+document.querySelectorAll(".acts [data-a]").forEach(b => b.onclick = () => { send({ t: b.dataset.a }); navigator.vibrate?.(15); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) { jx = jy = 0; push(true); } });
 
 let tt; function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); }
