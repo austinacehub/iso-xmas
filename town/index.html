@@ -23,11 +23,11 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 <div id="tools"><button id="bRace">🛷 雪橇大赛</button><button id="bQR">📱 QR</button><button id="bGather">🔥 全员到营火</button><button id="bMeteor">🌠 流星</button><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div>
 <script src="/iso-xmas/vendor/qrcode.js"></script>
 <script type="module">
-import { drawAvatar, randomAv, code4 } from "./avatar.js?v=8";
-import { CARDS, card } from "./cards.js?v=8";
-import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=8";
-import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=8";
-import { db, ref, update as dbUpdate, set as dbSet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=8";
+import { drawAvatar, randomAv, code4 } from "./avatar.js?v=9";
+import { CARDS, card } from "./cards.js?v=9";
+import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=9";
+import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=9";
+import { db, ref, update as dbUpdate, set as dbSet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=9";
 
 const W = 1920, H = 1080, MAXPX = 1920;
 const cv = document.getElementById("cv"), g = cv.getContext("2d");
@@ -377,11 +377,13 @@ function act(p, d) {
   else if (t === "wish" && p.zone === "wish") {
     const text = String(d.text || "").trim().slice(0, 40); if (!text) return;
     say(p, "✨ " + text, 7000); wishes.unshift({ name: p.av.name, text }); wishes.length = Math.min(wishes.length, 6); wallDirty = true;
+    launchLantern(p.av.name, text);
     log(`✨ ${p.av.name} 的 2027 愿望：${text.slice(0, 14)}`); burst(STALLS.wish.cx, STALLS.wish.base - 110, "#FFD27A", 20);
     award(p, "wish", 2, "2027 的愿望挂上许愿墙了 ✨");
   }
   else if (t === "buy" && p.zone === "cards") {
     const c = card(String(d.text || "")); if (!c) return;
+    if ((p.inv[c.id] || 0) >= (c.max || 99)) { toast(p, `${c.name}每人限 ${c.max} 张`); return; }
     if (p.stars < c.price) { toast(p, `星光不够，还差 ${c.price - p.stars} ⭐`); return; }
     p.stars -= c.price; boardDirty = true; p.inv[c.id] = (p.inv[c.id] || 0) + 1;
     out(p, { stars: p.stars, inv: p.inv }); toast(p, `买到 ${c.icon} ${c.name}！`);
@@ -434,7 +436,7 @@ function act(p, d) {
     const q = byCode(p, d.text);
     if (!q || q.id !== p.task.tgt) { toast(p, `码不对，要输入 ${p.task.n} 的见面码 🙂`); return; }
     const src = p.task.src; p.task = null; p.vch++; out(p, { task: null, vch: p.vch });
-    toast(p, "🎟 任务完成！拿到 1 张 voucher，去「纪念品」换配件"); buzz(p); confirmMeet(p, q);
+    addStars(p, 5, "🎟 任务完成！拿到 1 张 voucher + 5 星光"); buzz(p); confirmMeet(p, q);
     log(`🎟 ${p.av.name} 完成了${src === "santa" ? "圣诞老人" : "圣诞树"}的任务`);
   }
   else if (t === "shake" && p.zone === "tree") {
@@ -477,7 +479,7 @@ function act(p, d) {
   else if (t === "wish2" && meteor && d.text === meteor.id) {
     if (meteor.win.includes(p.id)) return;
     if (meteor.win.length >= 3) { toast(p, "差一点！下次流星再快一点 🌠"); return; }
-    meteor.win.push(p.id); p.vch++; out(p, { vch: p.vch }); toast(p, `🌠 你是第 ${meteor.win.length} 个许愿的！拿到 1 张 voucher`); buzz(p);
+    meteor.win.push(p.id); p.vch++; out(p, { vch: p.vch }); addStars(p, 3, `🌠 你是第 ${meteor.win.length} 个许愿的！拿到 1 张 voucher + 3 星光`); buzz(p);
     say(p, "🌠 许愿！", 3000); log(`🌠 ${p.av.name} 对流星许了愿`);
   }
 }
@@ -751,8 +753,20 @@ const snow = Array.from({ length: 110 }, () => ({ x: Math.random() * W, y: Math.
 
 // ---------- 圣诞老人、驯鹿、礼物盒、流星、飞过月亮的雪橇、姜饼人 ----------
 let treeSway = -1e9, deerHop = -1e9, ann = null;
-const santa = { x: 960, y: 700, wi: 1, f: 1, pause: 0, bubble: null };
+const SANTA_EVERY = 5 * 60000, SANTA_SPOT = { x: FIRE.x + FIRE_W * .5, y: FIRE.y + 8 };
+const santa = { x: 960, y: 760, wi: 1, f: 1, pause: 0, bubble: null, next: now0() + SANTA_EVERY, going: false, warned: false };
 function santaTick(now, dt) {
+  // 5 分钟一次：走去营火，喊 Ho ho ho，派礼物
+  if (!santa.warned && santa.next - now < 30000) {
+    santa.warned = true; log("🎅 圣诞老人 30 秒后到营火派礼物！");
+    for (const p of players.values()) toast(p, "🎅 圣诞老人 30 秒后到营火派礼物！快去营火 🔥");
+  }
+  if (!santa.going && now >= santa.next && race.st === "idle") { santa.going = true; santa.pause = 0; santa.bubble = { text: "Ho ho ho! 去营火派礼物啰！🎁", until: now + 4000 }; }
+  if (santa.going) {
+    const dx = SANTA_SPOT.x - santa.x, dy = SANTA_SPOT.y - santa.y, d = Math.hypot(dx, dy);
+    if (d > 4) { const sp = 140 * dt; santa.x += dx / d * Math.min(sp, d); santa.y += dy / d * Math.min(sp, d); santa.f = dx > 0 ? 1 : -1; return; }
+    santaGive(now); return;
+  }
   if (now < santa.pause) return;
   const [tx, ty] = SANTA_PATH[santa.wi], dx = tx - santa.x, dy = ty - santa.y, d = Math.hypot(dx, dy);
   if (d < 4) { santa.wi = (santa.wi + 1) % SANTA_PATH.length; if (Math.random() < .35) { santa.pause = now + 2500; santa.bubble = { text: pick(["Ho ho ho! 🎅", "Merry Christmas!", "谁要任务？😆", "🎁"]), until: now + 2500, emoji: false }; } return; }
@@ -765,12 +779,23 @@ function santaTick(now, dt) {
     }
   }
 }
+function santaGive(now) {
+  santa.going = false; santa.warned = false; santa.next = now + SANTA_EVERY; santa.pause = now + 5000; santa.f = -1;
+  santa.bubble = { text: "HO HO HO! 🎅 Merry Christmas!", until: now + 5000 };
+  const here = [...players.values()].filter(p => p.zone === "fire" && !p.ski);
+  for (const p of here) { p.vch++; out(p, { vch: p.vch }); toast(p, "🎅 圣诞老人给你 1 张 voucher！"); buzz(p); }
+  const lucky = shuffle([...here]).slice(0, 3);
+  for (const p of lucky) { p.vch++; out(p, { vch: p.vch }); addStars(p, 10, "🎅 你是幸运儿！再多 1 张 voucher + 10 星光"); say(p, "🍀 幸运！", 3000); }
+  for (let i = 0; i < 90; i++) fx.push({ x: FIRE.x + (Math.random() - .5) * 300, y: FIRE.y - 120, vx: (Math.random() - .5) * 220, vy: -80 - Math.random() * 120, life: 1.8, c: pick(["#FFE27A", "#E0353F", "#FFFFFF", "#2FA25A"]), s: 3.5, g: 140 });
+  ann = { text: here.length ? `🎅 圣诞老人在营火派了 ${here.length} 张 voucher！幸运儿：${lucky.map(p => p.av.name).join("、")}` : "🎅 Ho ho ho！营火没有人… 下次早点来！", t0: now };
+  log(`🎅 圣诞老人在营火派礼物（${here.length} 人）`);
+}
 function boxTick(p) {
   for (let i = 0; i < BOXES.length; i++) {
     if (p.boxes.has(i)) continue; const [bx, by] = BOXES[i];
     if (Math.abs(p.x - bx) < 30 && Math.abs(p.y - by) < 22) {
       p.boxes.add(i); out(p, { boxes: p.boxes.size }); burst(bx, by - 20, "#FFD27A", 20);
-      if (p.boxes.size === BOXES.length) { p.vch++; out(p, { vch: p.vch }); toast(p, "🎁 5 个礼物盒全找到了！拿到 1 张 voucher"); log(`🎁 ${p.av.name} 找齐了 5 个礼物盒`); }
+      if (p.boxes.size === BOXES.length) { p.vch++; out(p, { vch: p.vch }); addStars(p, 10, "🎁 5 个礼物盒全找到了！拿到 1 张 voucher + 10 星光"); log(`🎁 ${p.av.name} 找齐了 5 个礼物盒`); }
       else toast(p, `🎁 找到藏起来的礼物盒 ${p.boxes.size}/${BOXES.length}`);
     }
   }
@@ -934,7 +959,48 @@ function drawItems(p, now, t) {
     g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(hx, hy - 12); g.quadraticCurveTo(hx + 4 * Math.sin(t * 4), hy - 18, hx, hy - 24); g.stroke();
   }
 }
+// ---------- 2027 愿望孔明灯：从许愿墙升上夜空，整晚飘着 ----------
+const lanterns = [];
+let lanternSpr = null;
+function lanternSprite() {
+  if (lanternSpr) return lanternSpr;
+  const [c, x] = mk(70, 90);
+  const gl = x.createRadialGradient(35, 42, 4, 35, 42, 40); gl.addColorStop(0, "rgba(255,190,90,.75)"); gl.addColorStop(1, "rgba(255,150,60,0)");
+  x.fillStyle = gl; x.fillRect(0, 0, 70, 90);
+  const gr = x.createLinearGradient(0, 20, 0, 66); gr.addColorStop(0, "#FFE7A0"); gr.addColorStop(.6, "#FF9F43"); gr.addColorStop(1, "#E0532A");
+  x.fillStyle = gr; x.beginPath(); x.moveTo(22, 20); x.quadraticCurveTo(35, 14, 48, 20); x.lineTo(52, 62); x.quadraticCurveTo(35, 68, 18, 62); x.closePath(); x.fill();
+  x.strokeStyle = "rgba(160,60,20,.45)"; x.lineWidth = 1; for (const xx of [28, 35, 42]) { x.beginPath(); x.moveTo(xx, 18); x.lineTo(xx + (xx - 35) * .3, 64); x.stroke(); }
+  x.fillStyle = "#FFF6C8"; x.beginPath(); x.ellipse(35, 62, 9, 3, 0, 0, 7); x.fill();
+  lanternSpr = c; return c;
+}
+function launchLantern(name, text) {
+  const s = STALLS.wish, d = dep(s.base);
+  lanterns.push({ name, text, x0: s.cx, y0: s.base - 230 * d, tx: 160 + Math.random() * 1600, ty: 50 + Math.random() * 260, t0: now0(), ph: Math.random() * 7, card: null });
+  while (lanterns.length > 16) lanterns.shift();
+}
+function lanternCard(L) {
+  if (L.card) return L.card;
+  g.font = "600 17px 'Noto Sans SC'"; const tw = Math.min(320, g.measureText(L.text).width) + 28;
+  const [c, x] = mk(tw, 50); x.fillStyle = "rgba(40,12,24,.82)"; x.beginPath(); x.roundRect(0, 0, tw, 50, 12); x.fill(); x.strokeStyle = "rgba(255,210,130,.8)"; x.lineWidth = 1.5; x.stroke();
+  x.textAlign = "center"; x.font = "700 13px 'Noto Sans SC'"; x.fillStyle = "#FFD98A"; x.fillText(`✨ ${L.name} 的 2027 愿望`, tw / 2, 18);
+  x.font = "600 17px 'Noto Sans SC'"; x.fillStyle = "#FFF6E6"; let t2 = L.text; while (x.measureText(t2).width > tw - 20 && t2.length > 2) t2 = t2.slice(0, -2) + "…"; x.fillText(t2, tw / 2, 40);
+  L.card = c; return c;
+}
+function drawLanterns(now, t) {
+  const spr = lanternSprite();
+  for (const L of lanterns) {
+    const k = Math.min(1, (now - L.t0) / 10000), e = 1 - Math.pow(1 - k, 2.2);
+    let x = L.x0 + (L.tx - L.x0) * e + Math.sin(t * .8 + L.ph) * (8 + 14 * k), y = L.y0 + (L.ty - L.y0) * e + Math.sin(t * 1.3 + L.ph) * 4;
+    if (k >= 1) x += Math.sin(t * .15 + L.ph) * 40;
+    const sc = 1.15 - .45 * e; // 越飞越远越小
+    g.save(); g.globalAlpha = .55 + .45 * (.5 + .5 * Math.sin(t * 3 + L.ph)) * (1 - .3 * e) + .2;
+    g.drawImage(spr, x - 35 * sc, y - 45 * sc, 70 * sc, 90 * sc); g.restore();
+    const age = (now - L.t0) / 1000;
+    if (age < 16) { const c = lanternCard(L), a = age < 1 ? age : age > 13 ? (16 - age) / 3 : 1; g.globalAlpha = Math.max(0, a); g.drawImage(c, x - c.w / 2, y + 30 * sc, c.w, c.h); g.globalAlpha = 1; }
+  }
+}
 function drawSky(now, t) {
+  drawLanterns(now, t);
   // 流星
   if (meteor) {
     const k = (now - meteor.t0) / 2600;
@@ -992,7 +1058,11 @@ function drawSanta(now, t) {
   }
   g.restore();
   if (santa.bubble && now < santa.bubble.until) { const b = bubbleSpr(santa.bubble); g.drawImage(b, x - b.w / 2, y - 128 * sd - b.h + 10, b.w, b.h); }
-  txt("🎅 圣诞老人", x, y + 22, "700 14px 'Noto Sans SC'", "#7A1A2C");
+  const left = Math.max(0, santa.next - now), mm = Math.floor(left / 60000), ss = Math.floor(left / 1000) % 60;
+  const lab = santa.going ? "🎅 去营火派礼物！" : `🎅 ${mm}:${String(ss).padStart(2, "0")} 后到营火派礼物`;
+  g.font = "700 15px 'Noto Sans SC'"; const lw = g.measureText(lab).width + 22, ly = y - 132 * sd - (santa.bubble && now < santa.bubble.until ? 0 : 0);
+  g.fillStyle = left < 30000 || santa.going ? "rgba(200,16,46,.92)" : "rgba(46,6,18,.85)"; g.beginPath(); g.roundRect(x - lw / 2, y + 8, lw, 26, 13); g.fill();
+  g.strokeStyle = "#E9C36A"; g.lineWidth = 1.5; g.stroke(); txt(lab, x, y + 26, "700 15px 'Noto Sans SC'", "#FFF3DE");
 }
 function drawBox(i, t) {
   const [bx, by] = BOXES[i]; let d = 1e9;

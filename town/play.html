@@ -123,12 +123,12 @@ textarea{resize:none;height:72px}
 <div id="toast"></div>
 
 <script type="module">
-import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=8";
-import { CARDS, card } from "./cards.js?v=8";
-import { TEAMS, team, mascot, badge } from "./teams.js?v=8";
-import { readOotd } from "./ootd.js?v=8";
-import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=8";
-import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=8";
+import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=9";
+import { CARDS, card } from "./cards.js?v=9";
+import { TEAMS, team, mascot, badge } from "./teams.js?v=9";
+import { readOotd } from "./ootd.js?v=9";
+import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=9";
+import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=9";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -400,7 +400,7 @@ function shopSheet() {
   const here = S.zone === "cards";
   ovl(`<h2>🃏 卡牌商店</h2><p>你有 <b style="color:var(--gold-hi)">⭐ ${S.stars}</b>${here ? "" : " · 要走到「卡牌档口」才能买"}</p>
     <div class="list">${CARDS.map(c => `<div class="it"><div class="ic">${c.icon}</div><div class="x"><b>${esc(c.name)} · ⭐${c.price}</b><p>${esc(c.desc)}</p></div>
-      <button class="btn sm" data-buy="${c.id}" ${!here || S.stars < c.price ? "disabled" : ""}>买</button></div>`).join("")}</div>
+      <button class="btn sm" data-buy="${c.id}" ${!here || S.stars < c.price || (S.inv[c.id] || 0) >= (c.max || 99) ? "disabled" : ""}>${(S.inv[c.id] || 0) >= (c.max || 99) ? "已有" : "买"}</button></div>`).join("")}</div>
     <button class="btn sm ghost" id="xc">关闭</button>`, "shop");
   $("xc").onclick = closeOvl;
   $("ovlBox").querySelectorAll("[data-buy]").forEach(b => b.onclick = () => { send({ t: "buy", text: b.dataset.buy }); b.disabled = true; });
