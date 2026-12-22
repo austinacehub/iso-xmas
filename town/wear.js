@@ -35,22 +35,28 @@ export function drawWearBack(g, x, y, s, w, t, f, sit) {
     g.restore();
   }
   if (w.wing === "angel") {
-    const by = y - (30 - (sit ? 7 : 0)) * s, flap = Math.sin(t * 3.2) * .22;
-    g.save(); g.shadowColor = "rgba(255,226,140,.95)"; g.shadowBlur = 18 * s;
+    const by = y - (30 - (sit ? 7 : 0)) * s, flap = Math.sin(t * 3.2) * .16;
     for (const d of [-1, 1]) {
-      g.save(); g.translate(x + d * 6 * s, by); g.rotate(d * (.15 + flap)); g.scale(d, 1);
-      for (let k = 0; k < 4; k++) { // 4 层羽毛，从大到小
-        const L = (62 - k * 11) * s, H = (34 - k * 5) * s;
-        const gr = g.createLinearGradient(0, -H, L, 0); gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(.75, k ? "#FFFDF6" : "#FFF3D2"); gr.addColorStop(1, "#E9C36A");
-        g.fillStyle = gr; g.beginPath(); g.moveTo(0, -2 * s);
-        g.bezierCurveTo(L * .3, -H * 1.35, L * .85, -H * 1.1, L, -H * .55 + k * 4 * s);
-        g.bezierCurveTo(L * .8, -H * .2, L * .9, H * .1, L * .7, H * .35);
-        g.bezierCurveTo(L * .45, H * .2, L * .3, H * .5, 0, 6 * s); g.closePath(); g.fill();
-        if (!k) { g.shadowBlur = 0; g.strokeStyle = "rgba(201,146,46,.75)"; g.lineWidth = 1.4 * s; g.stroke(); }
+      g.save(); g.translate(x + d * 5 * s, by); g.rotate(d * (-.1 + flap)); g.scale(d, 1);
+      g.shadowColor = "rgba(255,225,140,.9)"; g.shadowBlur = 10 * s;
+      // 长飞羽：扇形展开 7 根
+      for (let i = 6; i >= 0; i--) {
+        const a = -1.25 + i * .2, L = (54 - i * 3.5) * s, cx = Math.cos(a) * L * .5, cy = Math.sin(a) * L * .5;
+        g.save(); g.translate(cx, cy); g.rotate(a);
+        g.fillStyle = i % 2 ? "#FFFFFF" : "#FFF6DD"; g.beginPath(); g.ellipse(0, 0, L * .55, 5.2 * s, 0, 0, 7); g.fill();
+        g.shadowBlur = 0; g.strokeStyle = "rgba(201,146,46,.85)"; g.lineWidth = 1.1 * s; g.stroke();
+        g.beginPath(); g.moveTo(-L * .45, 0); g.lineTo(L * .45, 0); g.strokeStyle = "rgba(201,146,46,.4)"; g.stroke();
+        g.restore();
+      }
+      // 覆羽：靠身体的小羽毛
+      for (let i = 0; i < 4; i++) {
+        const a = -.95 + i * .32, cx = Math.cos(a) * 14 * s, cy = Math.sin(a) * 14 * s;
+        g.save(); g.translate(cx, cy); g.rotate(a); g.shadowBlur = 0;
+        g.fillStyle = "#FFFFFF"; g.beginPath(); g.ellipse(0, 0, 12 * s, 6 * s, 0, 0, 7); g.fill();
+        g.strokeStyle = "rgba(201,146,46,.7)"; g.lineWidth = 1 * s; g.stroke(); g.restore();
       }
       g.restore();
     }
-    g.restore();
     // 掉落的金色羽毛
     for (let i = 0; i < 3; i++) { const k = (t * .5 + i / 3) % 1; g.fillStyle = `rgba(255,236,170,${1 - k})`; g.beginPath(); g.ellipse(x + Math.sin(t * 2 + i * 2) * 26 * s, by + k * 40 * s, 3 * s, 1.4 * s, Math.sin(t * 3 + i), 0, 7); g.fill(); }
   }
