@@ -129,12 +129,12 @@ textarea{resize:none;height:72px}
 <div id="toast"></div>
 
 <script type="module">
-import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=16";
-import { CARDS, card } from "./cards.js?v=16";
-import { TEAMS, team, mascot, badge } from "./teams.js?v=16";
-import { readOotd } from "./ootd.js?v=16";
-import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=16";
-import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=16";
+import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=17";
+import { CARDS, card } from "./cards.js?v=17";
+import { TEAMS, team, mascot, badge } from "./teams.js?v=17";
+import { readOotd } from "./ootd.js?v=17";
+import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=17";
+import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=17";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -244,7 +244,7 @@ function connect() {
     if (z !== S.zone) navigator.vibrate?.(15);
     Object.assign(S, { zone: z, skiing: !!o.skiing, roast: o.roast || 0, mug: !!o.mug, fireQ: o.fireQ || "", gift: o.gift || null });
     // 只有区域面板的内容变了才重画（不然正在打的字会被清掉）
-    const k = [S.zone, S.skiing, S.roast, S.fireQ, S.gift ? S.gift.n : 0, S.zone === "cards" ? S.stars : "", S.zone === "souvenir" ? S.vch : ""].join("|");
+    const k = [S.zone, S.skiing, S.roast, S.gift ? S.gift.n : 0, S.zone === "cards" ? S.stars : "", S.zone === "souvenir" ? S.vch : ""].join("|");
     if (k !== S._k) { S._k = k; renderZone(); }
     renderChips(); renderRace(); if (ovlKind === "cards" || ovlKind === "pick") renderWin(); if (ovlKind === "shop") shopSheet(); if (ovlKind === "meets") meetSheet(true); if (ovlKind === "cards") cardSheet(); if (ovlKind === "souvenir") souvenirSheet();
     if (!myTm() && !TM?.locked && ovlKind === "" && !teamPrompted) { teamPrompted = true; teamSheet(true); }
@@ -287,21 +287,19 @@ function renderZone() {
     z.innerHTML = `<h3>🃏 卡牌商店</h3><p>用星光买卡，你有 ⭐ ${S.stars}</p><button class="btn sm" id="bShop">打开商店</button>`;
     $("bShop").onclick = shopSheet;
   } else if (S.zone === "fire") {
-    z.innerHTML = `<h3>🔥 营火</h3><div class="q">${esc(S.fireQ)}<br><span style="font-weight:500;font-size:12.5px;opacity:.85">转头问身边的人 👀</span></div>
+    z.innerHTML = `<h3>🔥 营火</h3><p>坐下来，一起烤棉花糖 🍡</p>
       ${S.roast ? `<div class="bar"><b></b><i id="rb"></i></div><button class="btn sm" id="bPull">🍡 拿起来！（金框里最完美）</button>`
-        : `<div class="two"><button class="btn sm" id="bRoast">🍡 烤棉花糖</button><button class="btn sm ghost" id="bAns">💬 说答案</button></div>`}`;
+        : `<button class="btn sm" id="bRoast">🍡 烤棉花糖</button>`}`;
     if (S.roast) {
       if (roastKey !== S.roast) { roastKey = S.roast; roastStart = performance.now() - 250; }
       roastTimer = setInterval(() => { const el = $("rb"); if (el) el.style.width = Math.min(100, (performance.now() - roastStart) / 90) + "%"; }, 50);
       $("bPull").onclick = () => { send({ t: "pull" }); $("bPull").disabled = true; };
     } else {
       $("bRoast").onclick = () => send({ t: "roast" });
-      $("bAns").onclick = () => askText("💬 你的答案", S.fireQ, v => send({ t: "ans", text: v }));
     }
   } else if (S.zone === "cocoa") {
-    z.innerHTML = `<h3>☕ 热可可吧</h3><div class="two"><button class="btn sm" id="bCocoa">☕ 我喝一杯</button><button class="btn sm ghost" id="bTreat">🎁 请人喝</button></div>`;
+    z.innerHTML = `<h3>☕ 热可可吧</h3><button class="btn sm" id="bCocoa">☕ 喝一杯热可可</button>`;
     $("bCocoa").onclick = () => send({ t: "cocoa" });
-    $("bTreat").onclick = treatPicker;
   } else if (S.zone === "photo") {
     z.innerHTML = `<h3>📸 合照站</h3><p>2 个人以上站进拱门，大屏倒数拍照，照片传到手机</p><button class="btn sm" id="bPhoto">📸 拍合照！</button>`;
     $("bPhoto").onclick = () => send({ t: "photo" });
@@ -451,7 +449,7 @@ async function playFlow(id) {
   $("pc").onclick = closeOvl;
   const d = (await get(ref(db, `${base}/dir`))).val() || {};
   const rows = Object.entries(d).filter(([k]) => k !== uid).sort((a, b) => a[1].n.localeCompare(b[1].n));
-  const draw = () => { const q = $("pq").value.trim().toLowerCase(); $("pl").innerHTML = rows.filter(([, v]) => !q || v.n.toLowerCase().includes(q)).map(([k, v]) => `<div class="it" data-k="${esc(k)}" style="cursor:pointer"><div class="ic">${c.icon}</div><div class="x"><b>${esc(v.n)}</b><p>${esc(v.c || "")}</p></div></div>`).join("") || "<p>找不到</p>";
+  const draw = () => { const q = $("pq").value.trim().toLowerCase(); $("pl").innerHTML = rows.filter(([, v]) => !q || v.n.toLowerCase().includes(q)).map(([k, v]) => `<div class="it" data-k="${esc(k)}" style="cursor:pointer"><div class="ic">${c.icon}</div><div class="x"><b>${esc(v.n)}</b><p>${esc(v.c || "")}${v.b ? " · 🤖 测试小人" : ""}</p></div></div>`).join("") || "<p>找不到</p>";
     $("pl").querySelectorAll("[data-k]").forEach(x => x.onclick = () => { const n = x.querySelector("b").textContent; if (confirm(`对 ${n} 出 ${c.icon} ${c.name}？`)) { send({ t: "play", text: `${id}:${x.dataset.k}` }); closeOvl(); } }); };
   $("pq").oninput = draw; draw();
 }
@@ -479,6 +477,7 @@ async function gmSheet() {
       <button class="btn sm ghost" data-g="win:off">⏹ 结束卡牌时间</button><button class="btn sm ghost" id="gRace">🛷 雪橇大赛控制 ›</button>
       <button class="btn sm ghost" data-g="qr">📱 QR 开/关</button><button class="btn sm ghost" data-g="gather">🔥 全员到营火</button>
       <button class="btn sm ghost" data-g="santa">🎅 叫圣诞老人</button><button class="btn sm ghost" data-g="meteor">🌠 流星</button>
+      <button class="btn sm ghost" data-g="botme" style="grid-column:1/-1">🤖 测试：叫一个测试小人对我出牌</button>
     </div>
     <div style="text-align:left;font:700 14px 'Noto Serif SC';color:var(--gold-hi);margin:14px 0 4px">给分 / 指定 GM（点名字）</div>
     <input id="gq" placeholder="打名字找人" autocomplete="off"><div class="list" id="gl">载入中…</div>
