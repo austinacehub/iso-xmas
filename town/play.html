@@ -110,7 +110,8 @@ textarea{resize:none;height:72px}
   <div class="me"><canvas id="mini" width="92" height="104"></canvas><div><b id="myName"></b><div class="ed" id="edit">✏️ 换造型</div></div>
     <div class="code"><small>见面码</small><b id="myCode">····</b></div>
     <div class="st"><span id="stars">0</span><small>星光</small></div></div>
-  <div class="chips"><div class="chip" id="cMeet">🤝 相遇 <i class="z" id="nMeet">0</i></div><div class="chip" id="cCards">🎒 背包 <i class="z" id="nCards">0</i></div><div class="chip" id="cTeam">🛷 选队伍</div></div>
+  <div class="chips"><div class="chip" id="cMeet">🤝 相遇 <i class="z" id="nMeet">0</i></div><div class="chip" id="cCards">🎒 背包 <i class="z" id="nCards">0</i></div><div class="chip" id="cTeam">🛷 选队伍</div><div class="chip" id="cGM" hidden style="border-color:#FFE27A;color:#FFE27A">👑 GM</div></div>
+  <div class="zone" id="winBox" hidden></div>
   <div class="race" id="raceBox" hidden></div>
   <div class="zone" id="taskBox" hidden style="border-color:#E9C36A;background:linear-gradient(135deg,rgba(201,146,46,.25),rgba(122,26,44,.35))"></div>
   <div class="zone" id="zone"></div>
@@ -128,12 +129,12 @@ textarea{resize:none;height:72px}
 <div id="toast"></div>
 
 <script type="module">
-import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=13";
-import { CARDS, card } from "./cards.js?v=13";
-import { TEAMS, team, mascot, badge } from "./teams.js?v=13";
-import { readOotd } from "./ootd.js?v=13";
-import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=13";
-import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=13";
+import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=14";
+import { CARDS, card } from "./cards.js?v=14";
+import { TEAMS, team, mascot, badge } from "./teams.js?v=14";
+import { readOotd } from "./ootd.js?v=14";
+import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=14";
+import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=14";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -234,6 +235,9 @@ function connect() {
     if (o.gacha && fresh("gacha", o.gacha.n)) showGacha(o.gacha.id);
     S.inv = o.inv || {}; S.meets = o.meets || {}; S.vch = o.vch || 0; S.owned = o.owned || []; S.wear = o.wear || {}; S.boxes = o.boxes || 0;
     if (o.code) $("myCode").textContent = o.code;
+    S.gm = !!o.gm; $("cGM").hidden = !S.gm; if (!S.gm && ovlKind.startsWith("gm")) closeOvl();
+    const wk = JSON.stringify(o.win || null); if (wk !== S._wk) { S._wk = wk; S.win = o.win || null; if (S.win && S._init) navigator.vibrate?.([60, 40, 60]); renderWin(); }
+    const dk = JSON.stringify(o.duel || null); if (dk !== S._dk) { S._dk = dk; S.duel = o.duel || null; renderDuel(); }
     const tk = JSON.stringify(o.task || null); if (tk !== S._tk) { S._tk = tk; S.task = o.task || null; renderTask(); }
     if (typeof o.tm === "string" && o.tm !== myTm()) { av.tm = o.tm; localStorage.setItem("townAv", JSON.stringify(av)); set(ref(db, `${base}/p/${uid}/av`), av).catch(() => {}); renderTeamChip(); }
     const z = o.zone || "plaza";
@@ -242,7 +246,7 @@ function connect() {
     // 只有区域面板的内容变了才重画（不然正在打的字会被清掉）
     const k = [S.zone, S.skiing, S.roast, S.fireQ, S.gift ? S.gift.n : 0, S.zone === "cards" ? S.stars : "", S.zone === "souvenir" ? S.vch : ""].join("|");
     if (k !== S._k) { S._k = k; renderZone(); }
-    renderChips(); renderRace(); if (ovlKind === "shop") shopSheet(); if (ovlKind === "meets") meetSheet(true); if (ovlKind === "cards") cardSheet(); if (ovlKind === "souvenir") souvenirSheet();
+    renderChips(); renderRace(); if (ovlKind === "cards" || ovlKind === "pick") renderWin(); if (ovlKind === "shop") shopSheet(); if (ovlKind === "meets") meetSheet(true); if (ovlKind === "cards") cardSheet(); if (ovlKind === "souvenir") souvenirSheet();
     if (!myTm() && !TM?.locked && ovlKind === "" && !teamPrompted) { teamPrompted = true; teamSheet(true); }
     S._init = true;
   });
@@ -264,6 +268,8 @@ function renderChips() {
 }
 $("cMeet").onclick = () => meetSheet();
 $("cCards").onclick = () => cardSheet();
+$("cGM").onclick = () => gmSheet();
+$("mini").onclick = () => { send({ t: "find" }); toast("👇 看大屏，有箭头指着你"); };
 $("cTeam").onclick = () => teamSheet();
 
 // ---------- 区域面板 ----------
@@ -415,9 +421,90 @@ function cardSheet() {
   const own = CARDS.filter(c => (S.inv || {})[c.id]);
   ovl(`<h2>🎒 背包</h2><p>🎟 voucher <b style="color:var(--gold-hi)">${S.vch}</b> 张 · 🎁 礼物盒 ${S.boxes}/5 · 配件 ${(S.owned || []).length} 件</p>
     ${(S.owned || []).length ? `<p style="margin-top:6px">${(S.owned || []).map(id => { const w = wearItem(id); return w ? w.icon + " " + esc(w.name) : ""; }).join("、")}<br><span style="font-size:12px;opacity:.75">在纪念品档口可以换穿</span></p>` : ""}
-    <div style="text-align:left;font:700 14px 'Noto Serif SC';color:var(--gold-hi);margin:12px 0 0">🃏 卡牌</div>${own.length ? `<div class="list">${own.map(c => `<div class="it"><div class="ic">${c.icon}</div><div class="x"><b>${esc(c.name)} × ${S.inv[c.id]}</b><p>${esc(c.desc)}</p></div></div>`).join("")}</div><p style="margin-top:8px;font-size:12.5px;opacity:.75">出卡会在之后的对战环节开放</p>`
+    <div style="text-align:left;font:700 14px 'Noto Serif SC';color:var(--gold-hi);margin:12px 0 0">🃏 卡牌</div>${own.length ? `<div class="list">${own.map(c => `<div class="it"><div class="ic">${c.icon}</div><div class="x"><b>${esc(c.name)} × ${S.inv[c.id]}</b><p>${esc(c.desc)}</p></div>${canPlay(c.id) ? `<button class="btn sm" data-play="${c.id}">出牌</button>` : ""}</div>`).join("")}</div><p style="margin-top:8px;font-size:12.5px;opacity:.75">${S.win ? (S.win.k === "drink" ? "🍷 现在是喝酒卡时间，可以出喝酒卡" : "🎁 现在是抢礼物时间，可以出抢礼物卡、盲换卡") : "🍷 喝酒卡：GM 开「喝酒卡时间」才能出<br>🎁 抢礼物 / 盲换：交换完礼物，GM 开「抢礼物时间」才能出<br>🛡️ JSN、🔁 Reverse：别人对你出牌时，手机会跳出来让你用"}</p>`
     : `<p style="margin:14px 0">还没有卡。走去「卡牌档口」用星光买！</p>`}<button class="btn sm ghost" id="xc">关闭</button>`, "cards");
   $("xc").onclick = closeOvl;
+  $("ovlBox").querySelectorAll("[data-play]").forEach(b => b.onclick = () => playFlow(b.dataset.play));
+}
+// ---------- 交战：出牌、回应 ----------
+const canPlay = id => S.win && (S.win.k === "drink" ? id === "drink" : ["grab", "swap"].includes(id)) && (S.inv[id] || 0) > 0;
+let winT = 0;
+function renderWin() {
+  const b = $("winBox"); clearInterval(winT);
+  if (!S.win) { b.hidden = true; return; }
+  const ids = S.win.k === "drink" ? ["drink"] : ["grab", "swap"], have = ids.filter(id => (S.inv[id] || 0) > 0);
+  b.hidden = false; b.style.borderColor = S.win.k === "drink" ? "#E0353F" : "#2FA25A";
+  const tick = () => { const left = Math.max(0, S.win.end - Date.now()); const el = $("winLeft"); if (el) el.textContent = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`; };
+  b.innerHTML = `<h3>${S.win.k === "drink" ? "🍷 喝酒卡时间！" : "🎁 抢礼物时间！"} <span id="winLeft" style="font-size:14px;opacity:.8"></span></h3>
+    <p>${have.length ? "你手上有：" + have.map(id => { const c = card(id); return `${c.icon}${c.name}×${S.inv[id]}`; }).join("、") : S.win.k === "drink" ? "你没有喝酒卡，等着看谁被点名 😆" : "你没有抢礼物卡 / 盲换卡，小心被抢 😆"}</p>
+    ${have.map(id => { const c = card(id); return `<button class="btn" data-wp="${id}">${c.icon} 出${c.name}</button>`; }).join("")}`;
+  b.querySelectorAll("[data-wp]").forEach(x => x.onclick = () => playFlow(x.dataset.wp));
+  tick(); winT = setInterval(tick, 1000);
+}
+async function playFlow(id) {
+  const c = card(id);
+  if (id === "swap") { if (confirm(`出 ${c.icon} 盲换卡？会随机跟现场一个人换礼物`)) { send({ t: "play", text: "swap" }); closeOvl(); } return; }
+  ovl(`<h2>${c.icon} 出${esc(c.name)}：选谁？</h2><input id="pq" placeholder="打名字找人" autocomplete="off" style="margin-top:6px"><div class="list" id="pl">载入中…</div><button class="btn sm ghost" id="pc">取消</button>`, "pick");
+  $("pc").onclick = closeOvl;
+  const d = (await get(ref(db, `${base}/dir`))).val() || {};
+  const rows = Object.entries(d).filter(([k]) => k !== uid).sort((a, b) => a[1].n.localeCompare(b[1].n));
+  const draw = () => { const q = $("pq").value.trim().toLowerCase(); $("pl").innerHTML = rows.filter(([, v]) => !q || v.n.toLowerCase().includes(q)).map(([k, v]) => `<div class="it" data-k="${esc(k)}" style="cursor:pointer"><div class="ic">${c.icon}</div><div class="x"><b>${esc(v.n)}</b><p>${esc(v.c || "")}</p></div></div>`).join("") || "<p>找不到</p>";
+    $("pl").querySelectorAll("[data-k]").forEach(x => x.onclick = () => { const n = x.querySelector("b").textContent; if (confirm(`对 ${n} 出 ${c.icon} ${c.name}？`)) { send({ t: "play", text: `${id}:${x.dataset.k}` }); closeOvl(); } }); };
+  $("pq").oninput = draw; draw();
+}
+const DUEL_N = { drink: "🍷 喝酒卡", grab: "🎁 抢礼物卡", swap: "🔀 盲换卡" };
+let duelT = 0;
+function renderDuel() {
+  const D = S.duel; clearInterval(duelT);
+  if (!D) { if (ovlKind === "duel") closeOvl(); return; }
+  if (D.turn) navigator.vibrate?.([120, 60, 120]);
+  const btn = { ok: D.live ? (D.me === "to" ? (D.kind === "drink" ? "🍷 接受，我喝！" : "👌 接受") : "👌 好") : "👌 算了", jsn: "🛡️ Just Say No", rev: "🔁 Reverse 弹回去" };
+  const head = D.st === "show" ? `<div style="font-size:60px">${D.res.slice(0, 2)}</div><h2>${esc(D.res.slice(2))}</h2>`
+    : D.turn ? `<div style="font-size:60px">${D.kind === "drink" ? "🍷" : D.kind === "grab" ? "🎁" : "🔀"}</div><h2>${D.live ? `${esc(D.from)} 对你出了 ${DUEL_N[D.kind]}！` : `${esc(D.to)} 用 🛡️ 挡下了你的卡！`}</h2><p>${D.live ? "要挡吗？" : "要再用 🛡️ 反挡回去吗？"} <b id="dLeft"></b></p>`
+    : `<div style="font-size:60px">⏳</div><h2>${D.live ? `等 ${esc(D.to)} 回应…` : `等 ${esc(D.from)} 回应…`}</h2><p>看大屏 👀 <b id="dLeft"></b></p>`;
+  ovl(`${head}${D.turn ? `<div style="display:grid;gap:10px;margin-top:12px">${D.opts.map(o => `<button class="btn ${o === "ok" ? "ghost" : ""}" data-r="${o}" style="font-size:19px">${btn[o]}</button>`).join("")}</div>${!D.opts.includes("jsn") ? `<p style="font-size:12.5px;opacity:.7;margin-top:8px">你没有 🛡️ JSN${D.live && D.kind !== "swap" ? "，也没有 🔁 Reverse" : ""}</p>` : ""}` : D.st === "show" ? `<p>看大屏 👀</p>` : ""}`, "duel");
+  $("ovlBox").querySelectorAll("[data-r]").forEach(x => x.onclick = () => { send({ t: "resp", text: x.dataset.r }); $("ovlBox").querySelectorAll("[data-r]").forEach(y => y.disabled = true); });
+  const tick = () => { const el = $("dLeft"); if (el) el.textContent = Math.max(0, Math.ceil((D.end - Date.now()) / 1000)) + " 秒"; };
+  tick(); duelT = setInterval(tick, 500);
+}
+
+// ---------- 👑 GM 控制台 ----------
+async function gmSheet() {
+  ovl(`<h2>👑 GM 控制台</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+      <button class="btn sm" data-g="win:drink" style="background:#8C0E24;color:#fff">🍷 开喝酒卡时间</button><button class="btn sm" data-g="win:gift" style="background:#1E6B3F;color:#fff">🎁 开抢礼物时间</button>
+      <button class="btn sm ghost" data-g="win:off">⏹ 结束卡牌时间</button><button class="btn sm ghost" data-g="race">🛷 雪橇大赛</button>
+      <button class="btn sm ghost" data-g="qr">📱 QR 开/关</button><button class="btn sm ghost" data-g="gather">🔥 全员到营火</button>
+      <button class="btn sm ghost" data-g="santa">🎅 叫圣诞老人</button><button class="btn sm ghost" data-g="meteor">🌠 流星</button>
+    </div>
+    <div style="text-align:left;font:700 14px 'Noto Serif SC';color:var(--gold-hi);margin:14px 0 4px">给分 / 指定 GM（点名字）</div>
+    <input id="gq" placeholder="打名字找人" autocomplete="off"><div class="list" id="gl">载入中…</div>
+    <button class="btn sm ghost" id="gx">关闭</button>`, "gm");
+  $("gx").onclick = closeOvl;
+  $("ovlBox").querySelectorAll("[data-g]").forEach(b => b.onclick = () => { if (b.dataset.g === "win:off" && !confirm("结束卡牌时间？")) return; send({ t: "gm", text: b.dataset.g }); navigator.vibrate?.(20); });
+  const d = (await get(ref(db, `${base}/dir`))).val() || {};
+  const rows = Object.entries(d).sort((a, b) => (a[1].b || 0) - (b[1].b || 0) || a[1].n.localeCompare(b[1].n));
+  const draw = () => { const q = ($("gq") || {}).value?.trim().toLowerCase() || ""; if (!$("gl")) return;
+    $("gl").innerHTML = rows.filter(([, v]) => !q || v.n.toLowerCase().includes(q) || (v.c || "").toLowerCase().includes(q)).map(([k, v]) => `<div class="it" data-k="${esc(k)}" style="cursor:pointer"><div class="ic">${v.g ? "👑" : v.b ? "🤖" : "🙂"}</div><div class="x"><b>${esc(v.n)}${k === uid ? "（我）" : ""}</b><p>${esc(v.c || "")}</p></div><span class="ok" style="color:var(--gold-hi)">›</span></div>`).join("") || "<p>找不到</p>";
+    $("gl").querySelectorAll("[data-k]").forEach(x => x.onclick = () => gmPerson(x.dataset.k, d[x.dataset.k])); };
+  $("gq").oninput = draw; draw();
+}
+function gmPerson(id, v) {
+  ovl(`<h2>${esc(v.n)}</h2><p>${esc(v.c || "")}${v.g ? " · 👑 GM" : ""}</p>
+    <div style="text-align:left;font:700 14px 'Noto Serif SC';color:var(--gold-hi);margin:12px 0 6px">⭐ 星光</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${[1, 3, 5, 10].map(n => `<button class="btn sm" data-s="${n}">+${n}</button>`).join("")}${[-1, -3, -5, -10].map(n => `<button class="btn sm ghost" data-s="${n}">${n}</button>`).join("")}</div>
+    <div style="display:grid;gap:8px;margin-top:14px">
+      <button class="btn sm ghost" data-c="vch">🎟 给 1 张 voucher</button>
+      ${v.b ? "" : `<button class="btn sm ghost" data-c="gm">${v.g ? "收回 GM 权限" : "👑 设为 GM（跟你一样的权限）"}</button>`}
+      <button class="btn sm ghost" data-c="all">🎁 开通全部配件（测试用）</button>
+      ${id === uid ? "" : `<button class="btn sm ghost" data-c="kick" style="color:#FFB3B3">🗑 从小镇移除（重复 / 测试的小人）</button>`}
+    </div><button class="btn sm ghost" id="gb" style="margin-top:12px">← 返回</button>`, "gmp");
+  $("gb").onclick = gmSheet;
+  $("ovlBox").querySelectorAll("[data-s]").forEach(b => b.onclick = () => { send({ t: "gm", text: `star:${id}:${b.dataset.s}` }); navigator.vibrate?.(20); });
+  $("ovlBox").querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
+    const c = b.dataset.c; if (c === "kick" && !confirm(`把 ${v.n} 从小镇移除？`)) return; if (c === "gm" && !confirm(v.g ? `收回 ${v.n} 的 GM？` : `让 ${v.n} 当 GM？`)) return;
+    send({ t: "gm", text: `${c}:${id}` }); navigator.vibrate?.(20); if (c === "kick" || c === "gm") setTimeout(gmSheet, 600);
+  });
 }
 function meetSheet(refresh) {
   const list = Object.entries(S.meets || {}).map(([id, m]) => ({ ...m, id })).sort((a, b) => b.at - a.at);
