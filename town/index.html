@@ -23,11 +23,11 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 <div id="tools"><button id="bRace">🛷 雪橇大赛</button><button id="bQR">📱 QR</button><button id="bGather">🔥 全员到营火</button><button id="bSanta">🎅 叫圣诞老人</button><button id="bMeteor">🌠 流星</button><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div>
 <script src="/iso-xmas/vendor/qrcode.js"></script>
 <script type="module">
-import { drawAvatar, randomAv, code4 } from "./avatar.js?v=12";
-import { CARDS, card } from "./cards.js?v=12";
-import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=12";
-import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=12";
-import { db, ref, update as dbUpdate, set as dbSet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=12";
+import { drawAvatar, randomAv, code4 } from "./avatar.js?v=13";
+import { CARDS, card } from "./cards.js?v=13";
+import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=13";
+import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=13";
+import { db, ref, update as dbUpdate, set as dbSet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=13";
 
 const W = 1920, H = 1080, MAXPX = 1920;
 const cv = document.getElementById("cv"), g = cv.getContext("2d");
@@ -1000,7 +1000,7 @@ function update(now) {
     }
     boxTick(p);
     if (p.wear.aura && p.moving && now - (p.stepAt || 0) > 140 && fx.length < 380) { p.stepAt = now; fx.push({ x: p.x + (Math.random() - .5) * 10, y: p.y, vx: 0, vy: 0, g: 0, life: 1.6, c: `hsl(${(now / 20) % 360},100%,78%)`, s: 2.6 }); }
-    if (p.wear.pet) { if (!p.pet) p.pet = { x: p.x, y: p.y }; const tx = p.x - 30 * p.f, ty = p.y + 4; p.pet.x += (tx - p.pet.x) * Math.min(1, dt * 4); p.pet.y += (ty - p.pet.y) * Math.min(1, dt * 4); }
+    if (p.wear.pet) { if (!p.pet) p.pet = { x: p.x, y: p.y }; const tx = p.x - 36 * p.f, ty = p.y + 4; p.pet.x += (tx - p.pet.x) * Math.min(1, dt * 4); p.pet.y += (ty - p.pet.y) * Math.min(1, dt * 4); }
     const z = zoneAt(p.x, p.y);
     if (z !== p.zone) { p.zone = z; if (p.roast && z !== "fire") p.roast = null; sendZone(p); }
   }

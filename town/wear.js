@@ -149,8 +149,11 @@ function star(g, x, y, r) { g.beginPath(); for (let i = 0; i < 10; i++) { const 
 
 // 宠物跟班（小驯鹿 / 小雪人），(x, y) = 脚底
 export function drawPet(g, x, y, kind, t, f, moving) {
+  if ((kind === "flydeer" || kind === "penguin") && !drawPet.big) { // 隐藏款宠物放大 1.5 倍，更显眼
+    drawPet.big = true; g.save(); g.translate(x, y); g.scale(1.5, 1.5); drawPet(g, 0, 0, kind, t, f, moving); g.restore(); drawPet.big = false; return;
+  }
   if (kind === "flydeer") {
-    const fy = y - 62 + Math.sin(t * 2.6) * 6;
+    const fy = y - 58 + Math.sin(t * 2.6) * 6;
     g.fillStyle = "rgba(40,0,10,.18)"; g.beginPath(); g.ellipse(x, y + 1, 8, 2.4, 0, 0, 7); g.fill();
     for (let i = 1; i <= 8; i++) { const k = i / 8; g.fillStyle = `rgba(255,232,150,${.8 - k * .8})`; star(g, x - f * i * 7, fy - 8 + Math.sin(t * 6 - i) * 3, 2.6 - k * 1.6); }
     g.save(); g.translate(x, fy); g.rotate(Math.sin(t * 2.6) * .08 * f); g.shadowColor = "rgba(255,215,120,.9)"; g.shadowBlur = 12;
