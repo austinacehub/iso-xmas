@@ -20,7 +20,7 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 <body>
 <canvas id="cv"></canvas>
 <div id="fps"></div>
-<div id="tools"><button id="bRace">🛷 雪橇大赛</button><button id="bQR">📱 QR</button><button id="bGather">🔥 全员到营火</button><button id="bMeteor">🌠 流星</button><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div>
+<div id="tools"><button id="bRace">🛷 雪橇大赛</button><button id="bQR">📱 QR</button><button id="bGather">🔥 全员到营火</button><button id="bSanta">🎅 叫圣诞老人</button><button id="bMeteor">🌠 流星</button><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div>
 <script src="/iso-xmas/vendor/qrcode.js"></script>
 <script type="module">
 import { drawAvatar, randomAv, code4 } from "./avatar.js?v=9";
@@ -732,6 +732,7 @@ document.getElementById("bBots").onclick = () => addBots(10);
 document.getElementById("bClear").onclick = () => { for (const [k, p] of players) if (p.bot) { if (p.seat) p.seat.by = null; players.delete(k); } boardDirty = true; pushTeams(); };
 document.getElementById("bFs").onclick = () => document.documentElement.requestFullscreen?.();
 document.getElementById("bGather").onclick = gather;
+document.getElementById("bSanta").onclick = () => { santa.next = now0() + 31000; santa.warned = false; };
 let showQR = false; document.getElementById("bQR").onclick = () => { showQR = !showQR; document.getElementById("bQR").classList.toggle("hot", showQR); };
 document.getElementById("bMeteor").onclick = () => startMeteor();
 addEventListener("keydown", e => { if (e.key === "q") document.getElementById("bQR").click(); if (e.key === "b") addBots(10); if (e.key === "g") gather(); if (e.key === "r") raceBtn(); });
