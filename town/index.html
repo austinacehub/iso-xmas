@@ -339,7 +339,7 @@ function unpackSv(p, v) {
 }
 function saveTick(now) {
   if (now - (saveTick.t || 0) < 4000) return; saveTick.t = now;
-  const wk = JSON.stringify(wishes); if (saveTick.wk !== undefined && wk !== saveTick.wk) { saveTick.wk = wk; dbSet(ref(db, `town/${room}/o/_wall/sv`), { w: wishes.slice(0, 6) }).catch(() => {}); }
+  const wk = JSON.stringify(wishes); if (saveTick.wk !== undefined && wk !== saveTick.wk) { saveTick.wk = wk; dbSet(ref(db, `town/${room}/o/_wall/sv`), { w: wishes.filter(w => !w.bot).slice(0, 6) }).catch(() => {}); }
   for (const p of players.values()) {
     if (p.bot || p.loading) continue;
     const v = packSv(p), k = JSON.stringify(v); if (k === p._svK) continue;
@@ -445,7 +445,7 @@ function act(p, d) {
   else if (t === "ski" && p.zone === "ski" && !p.ski) { if (p.seat) { p.seat.by = null; p.seat = null; } p.ski = { t0: now, dur: 3000 }; p.vx = p.vy = 0; sendZone(p); }
   else if (t === "wish" && p.zone === "wish") {
     const text = String(d.text || "").trim().slice(0, 40); if (!text) return;
-    say(p, "✨ " + text, 7000); wishes.unshift({ name: p.av.name, text }); wishes.length = Math.min(wishes.length, 6); wallDirty = true;
+    say(p, "✨ " + text, 7000); wishes.unshift({ name: p.av.name, text, ...(p.bot ? { bot: 1 } : {}) }); wishes.length = Math.min(wishes.length, 6); wallDirty = true;
     launchLantern(p.av.name, text);
     log(`✨ ${p.av.name} 的 2027 愿望：${text.slice(0, 14)}`); burst(STALLS.wish.cx, STALLS.wish.base - 110, "#FFD27A", 20);
     award(p, "wish", 2, "2027 的愿望挂上许愿墙了 ✨");
