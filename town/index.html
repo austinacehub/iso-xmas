@@ -371,6 +371,7 @@ function adopt(p, old) {
   log(`👋 ${p.av.name} 换了手机回来`); burst(p.x, p.y - 40, "#FFD27A", 26);
   pushDir(); boardDirty = true; pushTeams();
 }
+if (location.hash === "#dbg") window.__t = { players, act, now0 };
 function out(p, patch) { if (p.bot) return; dbUpdate(ref(db, `town/${room}/o/${p.id}`), patch).catch(() => {}); }
 let dirT = 0;
 function pushDir() { clearTimeout(dirT); dirT = setTimeout(() => { const d = {}; for (const p of players.values()) d[p.id] = { n: p.av.name, c: p.code }; dbSet(ref(db, `town/${room}/dir`), d).catch(() => {}); }, 600); }
