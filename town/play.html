@@ -128,12 +128,12 @@ textarea{resize:none;height:72px}
 <div id="toast"></div>
 
 <script type="module">
-import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=11";
-import { CARDS, card } from "./cards.js?v=11";
-import { TEAMS, team, mascot, badge } from "./teams.js?v=11";
-import { readOotd } from "./ootd.js?v=11";
-import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=11";
-import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=11";
+import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=12";
+import { CARDS, card } from "./cards.js?v=12";
+import { TEAMS, team, mascot, badge } from "./teams.js?v=12";
+import { readOotd } from "./ootd.js?v=12";
+import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=12";
+import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=12";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);

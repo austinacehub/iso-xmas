@@ -41,7 +41,7 @@ export function drawWearBack(g, x, y, s, w, t, f, sit) {
       g.shadowColor = "rgba(255,225,140,.9)"; g.shadowBlur = 10 * s;
       // 长飞羽：扇形展开 7 根
       for (let i = 6; i >= 0; i--) {
-        const a = -1.25 + i * .2, L = (54 - i * 3.5) * s, cx = Math.cos(a) * L * .5, cy = Math.sin(a) * L * .5;
+        const a = -.95 + i * .2, L = (58 - i * 3) * s, cx = Math.cos(a) * L * .5, cy = Math.sin(a) * L * .5;
         g.save(); g.translate(cx, cy); g.rotate(a);
         g.fillStyle = i % 2 ? "#FFFFFF" : "#FFF6DD"; g.beginPath(); g.ellipse(0, 0, L * .55, 5.2 * s, 0, 0, 7); g.fill();
         g.shadowBlur = 0; g.strokeStyle = "rgba(201,146,46,.85)"; g.lineWidth = 1.1 * s; g.stroke();
@@ -50,7 +50,7 @@ export function drawWearBack(g, x, y, s, w, t, f, sit) {
       }
       // 覆羽：靠身体的小羽毛
       for (let i = 0; i < 4; i++) {
-        const a = -.95 + i * .32, cx = Math.cos(a) * 14 * s, cy = Math.sin(a) * 14 * s;
+        const a = -.7 + i * .3, cx = Math.cos(a) * 14 * s, cy = Math.sin(a) * 14 * s;
         g.save(); g.translate(cx, cy); g.rotate(a); g.shadowBlur = 0;
         g.fillStyle = "#FFFFFF"; g.beginPath(); g.ellipse(0, 0, 12 * s, 6 * s, 0, 0, 7); g.fill();
         g.strokeStyle = "rgba(201,146,46,.7)"; g.lineWidth = 1 * s; g.stroke(); g.restore();
