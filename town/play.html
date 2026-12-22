@@ -129,12 +129,12 @@ textarea{resize:none;height:72px}
 <div id="toast"></div>
 
 <script type="module">
-import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=15";
-import { CARDS, card } from "./cards.js?v=15";
-import { TEAMS, team, mascot, badge } from "./teams.js?v=15";
-import { readOotd } from "./ootd.js?v=15";
-import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=15";
-import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=15";
+import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=16";
+import { CARDS, card } from "./cards.js?v=16";
+import { TEAMS, team, mascot, badge } from "./teams.js?v=16";
+import { readOotd } from "./ootd.js?v=16";
+import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=16";
+import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=16";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -250,7 +250,7 @@ function connect() {
     if (!myTm() && !TM?.locked && ovlKind === "" && !teamPrompted) { teamPrompted = true; teamSheet(true); }
     S._init = true;
   });
-  onValue(ref(db, `${base}/race`), s => { S.R = s.val(); renderRace(); });
+  onValue(ref(db, `${base}/race`), s => { S.R = s.val(); renderRace(); if (ovlKind === "gmrace") raceCtlSheet(); });
   onValue(ref(db, `${base}/meteor`), s => { const m = s.val(); if (m && m.id && !seen["mt" + m.id]) { seen["mt" + m.id] = 1; showMeteor(m.id); } });
   onValue(ref(db, `${base}/teams`), s => { TM = s.val(); if (ovlKind === "team") teamSheet(!myTm()); });
   const ph = localStorage.getItem("townPh"); if (ph) set(ref(db, `${base}/p/${uid}/ph`), ph).catch(() => {});
@@ -335,6 +335,9 @@ function renderRace() {
     box.innerHTML = mine ? `<b>🛷 你的队要上场！</b><p>${esc(R.label)} · ${esc(names)}<br>全队到大屏前面，手机拿好</p>` : `<b>🛷 ${esc(R.label)}</b><p>${esc(names)} · 看大屏帮忙加油 📣</p>`;
     el.hidden = true; stopShake();
     if (mine) askMotion();
+  } else if (R.st === "pause") {
+    box.innerHTML = `<b>⏸ ${esc(R.label)} · 暂停中</b><p>${esc(names)} · 等主持人继续</p>`;
+    if (mine) { el.hidden = false; el.innerHTML = `<img src="${mascot(myTm())}" style="height:90px"><h2>⏸ 暂停中</h2><p style="font-size:17px">先别摇，等主持人按继续</p>`; } else el.hidden = true;
   } else if (R.st === "count" || R.st === "go") {
     box.innerHTML = `<b>🛷 ${esc(R.label)}</b><p>${esc(names)}</p>`;
     if (mine) showShake(R); else el.hidden = true;
@@ -473,7 +476,7 @@ async function gmSheet() {
   ovl(`<h2>👑 GM 控制台</h2>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
       <button class="btn sm" data-g="win:drink" style="background:#8C0E24;color:#fff">🍷 开喝酒卡时间</button><button class="btn sm" data-g="win:gift" style="background:#1E6B3F;color:#fff">🎁 开抢礼物时间</button>
-      <button class="btn sm ghost" data-g="win:off">⏹ 结束卡牌时间</button><button class="btn sm ghost" data-g="race">🛷 雪橇大赛</button>
+      <button class="btn sm ghost" data-g="win:off">⏹ 结束卡牌时间</button><button class="btn sm ghost" id="gRace">🛷 雪橇大赛控制 ›</button>
       <button class="btn sm ghost" data-g="qr">📱 QR 开/关</button><button class="btn sm ghost" data-g="gather">🔥 全员到营火</button>
       <button class="btn sm ghost" data-g="santa">🎅 叫圣诞老人</button><button class="btn sm ghost" data-g="meteor">🌠 流星</button>
     </div>
@@ -482,12 +485,37 @@ async function gmSheet() {
     <button class="btn sm ghost" id="gx">关闭</button>`, "gm");
   $("gx").onclick = closeOvl;
   $("ovlBox").querySelectorAll("[data-g]").forEach(b => b.onclick = () => { if (b.dataset.g === "win:off" && !confirm("结束卡牌时间？")) return; send({ t: "gm", text: b.dataset.g }); navigator.vibrate?.(20); });
+  $("gRace").onclick = raceCtlSheet;
   const d = (await get(ref(db, `${base}/dir`))).val() || {};
   const rows = Object.entries(d).sort((a, b) => (a[1].b || 0) - (b[1].b || 0) || a[1].n.localeCompare(b[1].n));
   const draw = () => { const q = ($("gq") || {}).value?.trim().toLowerCase() || ""; if (!$("gl")) return;
     $("gl").innerHTML = rows.filter(([, v]) => !q || v.n.toLowerCase().includes(q) || (v.c || "").toLowerCase().includes(q)).map(([k, v]) => `<div class="it" data-k="${esc(k)}" style="cursor:pointer"><div class="ic">${v.g ? "👑" : v.b ? "🤖" : "🙂"}</div><div class="x"><b>${esc(v.n)}${k === uid ? "（我）" : ""}</b><p>${esc(v.c || "")}</p></div><span class="ok" style="color:var(--gold-hi)">›</span></div>`).join("") || "<p>找不到</p>";
     $("gl").querySelectorAll("[data-k]").forEach(x => x.onclick = () => gmPerson(x.dataset.k, d[x.dataset.k])); };
   $("gq").oninput = draw; draw();
+}
+function raceCtlSheet() {
+  const R = S.R || {}, st = R.st || "idle";
+  const ST = { idle: "还没开始", ready: "准备好了，等你按开始", count: "倒数中", go: "比赛中", pause: "⏸ 暂停中", done: R.champ && !(R.lanes || []).length ? "整个比赛结束了" : "这一场结束了" };
+  const nextLab = st === "idle" ? "▶ 开始雪橇大赛" : st === "ready" ? "▶ 开始这一场（倒数 3 秒）" : st === "pause" ? "▶ 继续" : st === "done" ? (R.champ && !(R.lanes || []).length ? "✖ 收起赛道" : "▶ 下一场") : "比赛进行中…";
+  const names = (R.lanes || []).map(t => team(t).name).join(" vs ");
+  const b = (c, lab, on, cls = "ghost") => `<button class="btn sm ${cls}" data-rc="${c}" ${on ? "" : "disabled"}>${lab}</button>`;
+  ovl(`<h2>🛷 雪橇大赛控制</h2><p><b style="color:var(--gold-hi)">${esc(R.label || "")}</b>${names ? " · " + esc(names) : ""}<br>状态：${ST[st] || st}</p>
+    <div style="display:grid;gap:9px;margin-top:12px">
+      ${b("next", nextLab, !["count", "go"].includes(st), "")}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+        ${b("pause", "⏸ 暂停", ["count", "go"].includes(st))}${b("resume", "▶ 继续", st === "pause")}
+        ${b("redo", "🔁 这一场重来", ["ready", "count", "go", "pause"].includes(st))}${b("end", "⏹ 提早结束这一场", ["count", "go", "pause"].includes(st))}
+      </div>
+      ${b("restart", "🔄 整个比赛重新开始", st !== "idle")}
+      ${b("stop", "✖ 取消整个比赛（回到小镇）", st !== "idle")}
+    </div>
+    <p style="font-size:12.5px;opacity:.75;margin-top:10px">提早结束：看当下谁领先就算谁赢。暂停时摇的不会算。</p>
+    <button class="btn sm ghost" id="rb" style="margin-top:8px">← 返回</button>`, "gmrace");
+  $("rb").onclick = gmSheet;
+  $("ovlBox").querySelectorAll("[data-rc]").forEach(x => x.onclick = () => {
+    const c = x.dataset.rc; if ((c === "stop" || c === "restart") && !confirm(c === "stop" ? "取消整个雪橇大赛？" : "整个比赛重新开始？目前的成绩会清掉")) return;
+    send({ t: "gm", text: "race:" + c }); navigator.vibrate?.(20);
+  });
 }
 function gmPerson(id, v) {
   ovl(`<h2>${esc(v.n)}</h2><p>${esc(v.c || "")}${v.g ? " · 👑 GM" : ""}</p>

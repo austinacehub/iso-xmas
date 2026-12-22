@@ -27,11 +27,11 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 <div id="tools"><button id="bRace">🛷 雪橇大赛</button><button id="bQR">📱 QR</button><button id="bGather">🔥 全员到营火</button><button id="bSanta">🎅 叫圣诞老人</button><button id="bMeteor">🌠 流星</button><button id="bGM">👑 GM</button><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div><div id="gmP" hidden></div>
 <script src="/iso-xmas/vendor/qrcode.js"></script>
 <script type="module">
-import { drawAvatar, randomAv, code4 } from "./avatar.js?v=15";
-import { CARDS, card } from "./cards.js?v=15";
-import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=15";
-import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=15";
-import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=15";
+import { drawAvatar, randomAv, code4 } from "./avatar.js?v=16";
+import { CARDS, card } from "./cards.js?v=16";
+import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=16";
+import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=16";
+import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=16";
 
 const W = 1920, H = 1080, MAXPX = 1920;
 const cv = document.getElementById("cv"), g = cv.getContext("2d");
@@ -55,8 +55,8 @@ const STALLS = {
   cards:    { cx: 650,  base: 705, w: 270, name: "🃏 卡牌档口", img: "st-cards",   roof: "#6E1423" },
   souvenir: { cx: 420,  base: 835, w: 290, name: "🎁 纪念品",   img: "st-souvenir", roof: "#1E5A34" },
   // 中排
-  pen:      { cx: 1290, base: 705, w: 290, name: "🦌 驯鹿栏",   img: "pen",        roof: "#7A4426" },
-  cocoa:    { cx: 1580, base: 768, w: 255, name: "☕ 热可可",   img: "st-cocoa",   roof: "#B3122E" },
+  pen:      { cx: 1580, base: 768, w: 290, name: "🦌 驯鹿栏",   img: "pen",        roof: "#7A4426" },
+  cocoa:    { cx: 1290, base: 705, w: 270, name: "☕ 热可可",   img: "st-cocoa",   roof: "#B3122E" },
   // 前排（近、大）
   ginger:   { cx: 190,  base: 1058, w: 290, name: "🍪 姜饼人",   img: "st-ginger",  roof: "#8A5A34" },
   wish:     { cx: 1672, base: 1058, w: 430, name: "✨ 2027 许愿墙", img: "wishboard",  board: true }
@@ -385,7 +385,10 @@ function sync(id, v) {
     if (nx || ny) { p.lastIn = now0(); p.target = null; if (p.seat) { p.seat.by = null; p.seat = null; } }
     if (!p.ski) { p.vx = nx; p.vy = ny; }
   }
-  if (v.sh && race.id && v.sh.r === race.id && race.st === "go" && race.lanes.includes(p.tm)) p.shN = Math.max(p.shN, Math.min(9999, +v.sh.n || 0));
+  if (v.sh && race.id && v.sh.r === race.id && race.lanes.includes(p.tm)) {
+    p.shRaw = Math.min(9999, +v.sh.n || 0);
+    if (race.st === "go") p.shN = Math.max(p.shN, p.shRaw - (p.shAdj || 0));
+  }
   setTeam(p, (v.av && typeof v.av.tm === "string") ? v.av.tm : "");
   if (typeof v.ph === "string" && v.ph !== p.ph) { p.ph = v.ph; if (p.av.pub) polaroid(p); }
   if (v.act && v.act.n !== p.lastAct) { p.lastAct = v.act.n; p.lastIn = now0(); act(p, v.act); }
@@ -676,7 +679,7 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.fl
 function pushRace() {
   dbSet(ref(db, `town/${room}/race`), { st: race.st, id: race.id, lanes: race.lanes, label: race.label, win: race.win || "", lose: race.lose || "", champ: br.champ || "", runner: br.runner || "", locked: br.locked }).catch(() => {});
   const b = document.getElementById("bRace"), nm = race.lanes.map(t => team(t).name.replace("队", "")).join(" vs ");
-  b.textContent = race.st === "ready" ? `▶ 开始：${nm}` : race.st === "idle" ? "🛷 雪橇大赛" : race.st === "done" ? (br.phase === "over" ? "✖ 收起赛道" : "下一场 ▶") : "🛷 比赛中…";
+  b.textContent = race.st === "ready" ? `▶ 开始：${nm}` : race.st === "idle" ? "🛷 雪橇大赛" : race.st === "done" ? (br.phase === "over" ? "✖ 收起赛道" : "下一场 ▶") : race.st === "pause" ? "▶ 继续" : "🛷 比赛中…";
   b.classList.toggle("hot", race.st === "ready" || race.st === "done");
 }
 function nextMatch() {
@@ -701,7 +704,7 @@ function setMatch(lanes) {
   race.lanes = lanes; race.win = race.lose = null; race.id = "m" + Date.now().toString(36);
   br.heatN++;
   race.label = br.phase === "final" ? "🏆 决赛" : br.phase === "semi" ? "半决赛 · 3 队一起，最后一名淘汰" : `小组赛 第 ${br.heatN} 场`;
-  for (const p of players.values()) p.shN = 0;
+  for (const p of players.values()) { p.shN = 0; p.shRaw = 0; p.shAdj = 0; }
   race.st = "ready"; pushRace();
   log(`🛷 ${race.label}：${lanes.map(t => team(t).name).join(" vs ")}，准备！`);
   for (const p of players.values()) if (lanes.includes(p.tm)) toast(p, "🛷 你的队要上场了！全队到大屏前面，准备摇手机");
@@ -715,6 +718,35 @@ function raceBtn() {
     pushTeams(); nextMatch();
   } else if (race.st === "ready") { race.st = "count"; race.t0 = now0() + 3000; pushRace(); }
   else if (race.st === "done") { if (br.phase === "over") { race.st = "idle"; race.lanes = []; br.locked = false; pushRace(); pushTeams(); } else nextMatch(); }
+}
+// GM 的雪橇大赛控制：暂停 / 继续 / 重来这一场 / 提早结束 / 整个取消 / 重新开始
+function raceCtl(c, p) {
+  const now = now0(), active = ["ready", "count", "go", "pause"].includes(race.st);
+  if (c === "next") { if (race.st === "pause") return raceCtl("resume", p); raceBtn(); }
+  else if (c === "pause" && (race.st === "go" || race.st === "count")) {
+    race.prev = race.st; race.pauseAt = now; race.st = "pause";
+    for (const q of players.values()) q.rawAtPause = q.shRaw || 0;
+    log("⏸ 雪橇大赛暂停"); pushRace();
+  }
+  else if (c === "resume" && race.st === "pause") {
+    const d = now - race.pauseAt; race.goAt = (race.goAt || now) + d; race.t0 += d; race.st = race.prev || "go";
+    for (const q of players.values()) q.shAdj = (q.shAdj || 0) + Math.max(0, (q.shRaw || 0) - (q.rawAtPause || 0)); // 暂停时摇的不算
+    log("▶ 雪橇大赛继续"); pushRace();
+  }
+  else if (c === "redo" && active) {
+    race.id = "m" + Date.now().toString(36); race.win = race.lose = null;
+    for (const q of players.values()) { q.shN = 0; q.shRaw = 0; q.shAdj = 0; }
+    race.st = "ready"; log("🔁 这一场重来"); pushRace();
+  }
+  else if (c === "end" && (race.st === "go" || race.st === "pause" || race.st === "count")) {
+    finishMatch(race.lanes.map(t => [t, prog(t)]).sort((a, b) => b[1] - a[1]).map(x => x[0])); log("⏹ 这一场提早结束，看谁领先");
+  }
+  else if (c === "stop") {
+    race.st = "idle"; race.lanes = []; race.win = race.lose = null; Object.assign(br, { queue: [], winners: [], phase: "", champ: null, runner: null, locked: false, heatN: 0 });
+    for (const q of players.values()) q.shN = 0; log("✖ 雪橇大赛取消"); pushRace(); pushTeams();
+  }
+  else if (c === "restart") { raceCtl("stop", p); raceBtn(); }
+  else if (p) toast(p, "现在这一步用不到这个按钮");
 }
 function finishMatch(order) { // order: 进度由高到低
   race.st = "done"; race.at = now0(); const ln = race.lanes;
@@ -749,7 +781,7 @@ function drawRace(now, t) {
   g.save(); g.translate(0, raceY);
   g.fillStyle = "rgba(20,6,16,.94)"; g.beginPath(); g.roundRect(160, 14, 1600, H0, 22); g.fill(); g.strokeStyle = "#D2A64C"; g.lineWidth = 3; g.stroke();
   txt("🛷 雪橇大赛 · " + race.label, 960, 52, "900 28px 'Noto Serif SC'", "#F6DE9E");
-  const sub = race.st === "ready" ? "全队到大屏前面 · 手机会自动变成摇摇模式" : race.st === "count" ? "准备…" : race.st === "go" ? "全队一起摇！摇！摇！" : race.st === "done" && br.phase !== "over" ? `${team(race.win).name} 赢了！` : "";
+  const sub = race.st === "ready" ? "全队到大屏前面 · 手机会自动变成摇摇模式" : race.st === "count" ? "准备…" : race.st === "pause" ? "⏸ 暂停中，等主持人" : race.st === "go" ? "全队一起摇！摇！摇！" : race.st === "done" && br.phase !== "over" ? `${team(race.win).name} 赢了！` : "";
   txt(sub + (race.st === "go" ? `  ·  剩 ${Math.max(0, Math.ceil((RACE_MAX - (now - race.goAt)) / 1000))} 秒` : ""), 960, 80, "700 19px 'Noto Sans SC'", race.st === "go" ? "#FFD27A" : "#FBE7B5");
   if (br.phase === "over" && br.champ) {
     const im = MASCOT[br.champ]; if (im.complete && im.naturalWidth) { const h = 110, w = h * im.naturalWidth / im.naturalHeight; g.drawImage(im, 960 - w / 2, 92 + Math.sin(t * 4) * 4, w, h); }
@@ -772,7 +804,7 @@ function drawRace(now, t) {
   if (race.st === "count") { const k = Math.ceil((race.t0 - now) / 1000); txt(String(Math.max(1, k)), 960, 100 + n * 40, "900 110px 'Noto Serif SC'", "#FFFFFF"); }
   g.restore();
 }
-document.getElementById("bRace").onclick = raceBtn;
+document.getElementById("bRace").onclick = () => raceCtl("next");
 // 队伍人数（手机选队时看），有变才写
 let teamsT = 0, teamsKey = "";
 function pushTeams() {
@@ -887,7 +919,7 @@ function santaGive(now) {
 function gmCmd(p, text) {
   if (!p.gm) { toast(p, "只有 GM 可以用这个"); return; }
   const [c, a, b] = text.split(":"), q = a ? players.get(a) : null, now = now0();
-  if (c === "race") raceBtn();
+  if (c === "race") raceCtl(a || "next", p);
   else if (c === "qr") { showQR = !showQR; document.getElementById("bQR").classList.toggle("hot", showQR); toast(p, showQR ? "QR 打开了" : "QR 收起来了"); }
   else if (c === "gather") { gather(); toast(p, "全员到营火 🔥"); }
   else if (c === "santa") { santa.next = now + 31000; santa.warned = false; toast(p, "🎅 圣诞老人 30 秒后到营火"); }
