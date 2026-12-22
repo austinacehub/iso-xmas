@@ -269,7 +269,7 @@ function renderZone() {
     z.innerHTML = `<h3>🎿 滑雪场</h3><button class="btn sm" id="bSki" ${S.skiing ? "disabled" : ""}>${S.skiing ? "滑下去中… 看大屏！" : "🎿 滑下去！ +3"}</button>`;
     $("bSki").onclick = () => { send({ t: "ski" }); $("bSki").disabled = true; };
   } else if (S.zone === "wish") {
-    z.innerHTML = `<h3>💌 圣诞祝福墙</h3><textarea id="wt" maxlength="40" placeholder="写一句祝福，会挂上大屏"></textarea><button class="btn sm" id="bWish">挂上祝福墙 ✨</button>`;
+    z.innerHTML = `<h3>✨ 2027 许愿墙</h3><p>对 2027 许一个愿望，会挂上大屏的许愿墙</p><textarea id="wt" maxlength="40" placeholder="我 2027 的愿望是…"></textarea><button class="btn sm" id="bWish">挂上许愿墙 ✨</button>`;
     $("bWish").onclick = () => { const v = $("wt").value.trim(); if (!v) return; send({ t: "wish", text: v }); $("wt").value = ""; $("wt").blur(); };
   } else if (S.zone === "cards") {
     z.innerHTML = `<h3>🃏 卡牌商店</h3><p>用星光买卡，你有 ⭐ ${S.stars}</p><button class="btn sm" id="bShop">打开商店</button>`;

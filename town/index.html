@@ -39,30 +39,30 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const mk = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w * RS)); c.height = Math.max(1, Math.ceil(h * RS)); const x = c.getContext("2d"); x.setTransform(RS, 0, 0, RS, 0, 0); c.w = w; c.h = h; return [c, x]; };
 
 // ---------- 地图：欧洲圣诞市集（后排木屋档口，前排营火 / 合照 / 热可可） ----------
-const FIRE = { x: 960, y: 930 }, PHOTO = { x: -999, y: -999 }, TREE = { x: 960, y: 712 }, SKIB = { x: 92, y: 742 };
+const FIRE = { x: 960, y: 935 }, PHOTO = { x: -999, y: -999 }, TREE = { x: 960, y: 716 }, SKIB = { x: 96, y: 712 };
 // 远近：越上面（越远）越小
 const Y0 = 650, Y1 = 1058, dep = y => clamp(.7 + (y - Y0) / (Y1 - Y0) * .46, .66, 1.18);
-const FIRE_W = 400, FIRE_H = FIRE_W * 329 / 520; // campfire.webp 的比例；营火中心在图的 (.51,.39)
+const FIRE_W = 440, FIRE_H = FIRE_W * 329 / 520; // campfire.webp 的比例；营火中心在图的 (.51,.39)
 let SKI_PATH = [[300, 268], [240, 340], [350, 410], [265, 480], [370, 600]];
 const SKI_BG = [[110, 252], [250, 286], [190, 312], [390, 346], [320, 374], [540, 410], [690, 452]]; // GPT 背景里那座山的雪道
 // 档口：cx 中心、base 底部 y、w 宽；img 是 GPT 图（还没有就用程序画的木屋）
 const STALLS = {
-  // 后排（远、小）
-  cards:    { cx: 610,  base: 708, w: 215, name: "🃏 卡牌档口", img: "st-cards",   roof: "#6E1423" },
-  souvenir: { cx: 1310, base: 708, w: 215, name: "🎁 纪念品",   img: "st-souvenir", roof: "#1E5A34" },
+  // 后排（远）
+  cards:    { cx: 650,  base: 705, w: 270, name: "🃏 卡牌档口", img: "st-cards",   roof: "#6E1423" },
+  souvenir: { cx: 1290, base: 705, w: 270, name: "🎁 纪念品",   img: "st-souvenir", roof: "#1E5A34" },
   // 中排
-  pen:      { cx: 245,  base: 800, w: 250, name: "🦌 驯鹿栏",   img: "pen",        roof: "#7A4426" },
-  cocoa:    { cx: 1685, base: 810, w: 215, name: "☕ 热可可",   img: "st-cocoa",   roof: "#B3122E" },
-  // 前排（近、大，底部被画面切到一点，更有层次）
-  ginger:   { cx: 285,  base: 1046, w: 225, name: "🍪 姜饼人",   img: "st-ginger",  roof: "#8A5A34" },
-  wish:     { cx: 1640, base: 1052, w: 270, name: "💌 祝福墙",   img: "wishboard",  board: true }
+  pen:      { cx: 420,  base: 835, w: 300, name: "🦌 驯鹿栏",   img: "pen",        roof: "#7A4426" },
+  cocoa:    { cx: 1520, base: 840, w: 270, name: "☕ 热可可",   img: "st-cocoa",   roof: "#B3122E" },
+  // 前排（近、大）
+  ginger:   { cx: 190,  base: 1058, w: 290, name: "🍪 姜饼人",   img: "st-ginger",  roof: "#8A5A34" },
+  wish:     { cx: 1745, base: 1058, w: 310, name: "✨ 2027 许愿墙", img: "wishboard",  board: true }
 };
 const near = (x, y, c, rx, ry) => ((x - c.x) / rx) ** 2 + ((y - c.y) / ry) ** 2 < 1;
 const front = (s, x, y) => { const d = dep(s.base), zy = Math.min(s.base + 34 * d, 1040); return near(x, y, { x: s.cx, y: zy }, s.w * d * .5, 46); };
 function zoneAt(x, y) {
   if (near(x, y, FIRE, FIRE_W * .58, FIRE_H * .62)) return "fire";
-  if (near(x, y, SKIB, 60, 40)) return "ski";
-  if (near(x, y, { x: TREE.x, y: TREE.y + 38 }, 120, 38)) return "tree";
+  if (near(x, y, { x: SKIB.x, y: SKIB.y + 20 }, 70, 42)) return "ski";
+  if (near(x, y, { x: TREE.x, y: TREE.y + 40 }, 140, 40)) return "tree";
   for (const k of ["pen", "cards", "souvenir", "ginger", "cocoa", "wish"]) if (front(STALLS[k], x, y)) return k;
   return "plaza";
 }
@@ -80,10 +80,10 @@ for (const [nx, ny] of [[.33, .17], [.71, .16], [.11, .47], [.88, .47], [.34, .8
   const cx = FIRE.x + (nx - .51) * FIRE_W, cy = FIRE.y + (ny - .39) * FIRE_H;
   SEATS.push({ x: cx - 14, y: cy, z: "fire" }, { x: cx + 14, y: cy, z: "fire" });
 }
-const BENCHES = [[520, 870], [1420, 880], [700, 1045], [1240, 1048]];
-for (const [x, y] of BENCHES) { const d = dep(y); SEATS.push({ x: x - 24 * d, y: y - 26 * d, z: "bench" }, { x: x + 24 * d, y: y - 26 * d, z: "bench" }); }
-const BOXES = [[110, 960], [830, 770], [1130, 790], [1860, 930], [470, 1030]]; // 藏起来的礼物盒
-const SANTA_PATH = [[430, 760], [800, 790], [1150, 795], [1500, 770], [1520, 930], [1200, 1035], [740, 1035], [430, 930]];
+const BENCHES = [[640, 880, 1], [1290, 890, -1], [690, 1052, -1], [1230, 1054, 1], [1880, 830, -1]]; // 第三个数：朝左(-1)或朝右(1)
+for (const [x, y, f] of BENCHES) { const d = dep(y); SEATS.push({ x: x - 26 * d, y: y - 26 * d, z: "bench", f }, { x: x + 26 * d, y: y - 26 * d, z: "bench", f }); }
+const BOXES = [[520, 995], [820, 765], [1110, 775], [1420, 1000], [1880, 755]]; // 藏起来的礼物盒
+const SANTA_PATH = [[480, 765], [800, 785], [1130, 790], [1460, 775], [1560, 945], [1250, 1035], [680, 1035], [430, 935]];
 
 const FIRE_Q = ["2026 你最骄傲的一件事？", "今年最想感谢的人是谁？", "小时候的圣诞节你怎么过？", "2027 最想完成的一个目标？", "如果明天放假一天，你会做什么？", "你最近一次大笑是因为什么？", "今年最值得的一笔花费是什么？", "你最想跟谁一起去旅行？为什么？"];
 const MEET_Q = ["问 TA：你是怎么认识 ISO 的？", "问 TA：今年最开心的一刻？", "问 TA：最想去哪个国家过圣诞？", "问 TA：一句话介绍你的工作", "问 TA：2027 的新年愿望？", "问 TA：最近在追什么剧、听什么歌？", "问 TA：今天穿搭的重点是什么？"];
@@ -137,7 +137,17 @@ function buildBg() {
   b.strokeStyle = "#5A1A26"; b.lineWidth = 1.6; b.beginPath(); b.moveTo(410, 620); b.lineTo(315, 262); b.stroke();
   for (const [x, y] of [[388, 535], [362, 438], [338, 350]]) { b.fillStyle = "#C8102E"; b.fillRect(x - 7, y + 5, 14, 9); } }
   // 缆车站
-  { const y0 = SKIB.y - 40; b.fillStyle = "#5A2E18"; b.fillRect(SKIB.x - 30, y0, 60, 36); b.fillStyle = "#3A0812"; b.beginPath(); b.moveTo(SKIB.x - 38, y0 + 2); b.lineTo(SKIB.x, y0 - 20); b.lineTo(SKIB.x + 38, y0 + 2); b.fill(); b.fillStyle = "#FFFFFF"; b.fillRect(SKIB.x - 36, y0 - 2, 72, 5); b.fillStyle = "#FFD98A"; b.fillRect(SKIB.x - 12, y0 + 10, 24, 16); }
+  { // 木头指示牌：「缆车 → 滑雪场」
+    const x = SKIB.x, y = SKIB.y + 6;
+    b.fillStyle = "rgba(40,20,30,.25)"; b.beginPath(); b.ellipse(x, y + 2, 22, 6, 0, 0, 7); b.fill();
+    b.fillStyle = "#5A3418"; b.fillRect(x - 4, y - 96, 8, 98);
+    for (const [yy, dir, txt0] of [[-88, 1, "🎿 滑雪场"], [-58, -1, "🚡 缆车"]]) {
+      b.save(); b.translate(x, y + yy); b.rotate(dir * -.05);
+      b.fillStyle = "#8A5A30"; b.beginPath(); b.moveTo(-50, -13); b.lineTo(44, -13); b.lineTo(58, 0); b.lineTo(44, 13); b.lineTo(-50, 13); b.closePath(); b.fill();
+      b.strokeStyle = "#4A2810"; b.lineWidth = 2; b.stroke(); b.fillStyle = "#FFFFFF"; b.fillRect(-50, -15, 94, 4);
+      b.fillStyle = "#FFF3DE"; b.font = "700 15px 'Noto Sans SC'"; b.textAlign = "center"; b.fillText(txt0, 2, 5); b.restore();
+    }
+  }
   // 半透明发光的大标题
   b.save(); b.textAlign = "center"; b.font = "italic 600 150px 'Playfair Display'";
   b.shadowColor = "rgba(255,214,140,.75)"; b.shadowBlur = 42; b.fillStyle = "rgba(255,236,196,.28)"; b.fillText("Starlight Town", 960, 205);
@@ -154,7 +164,7 @@ function buildBg() {
   for (let i = 0; i <= 10; i++) { const a = Math.PI + i / 10 * Math.PI; b.fillStyle = ["#FFD27A", "#FF6B6B", "#FFF3DE"][i % 3]; b.beginPath(); b.arc(PHOTO.x + Math.cos(a) * 113, PHOTO.y - 115 + Math.sin(a) * 113, 4.5, 0, 7); b.fill(); }
   }
 
-  sign(b, SKIB.x, SKIB.y - 58, "🎿 缆车");
+  
 }
 function sign(b, x, y, t) {
   b.font = "700 21px 'Noto Serif SC'"; const w = b.measureText(t).width + 34;
@@ -245,9 +255,10 @@ function drawCampfire(t) {
   if (glowSpr) g.drawImage(glowSpr, FIRE.x - 45, FIRE.y - 80, 90, 90); g.restore();
   if (Math.random() < .3 && fx.length < 400) fx.push({ x: FIRE.x + (Math.random() - .5) * 26, y: FIRE.y - 40, vx: (Math.random() - .5) * 22, vy: -60 - Math.random() * 50, life: .9, c: "#FFB347", s: 1.8, g: -10 });
 }
-function drawBench(x, y) {
-  const im = ART.bench, d = dep(y), w = 150 * d;
-  if (ok(im)) { const h = w * im.naturalHeight / im.naturalWidth; g.drawImage(im, x - w / 2, y - h * .92, w, h); } else bench(g, x, y);
+function drawBench(x, y, f = 1) {
+  const im = ART.bench, d = dep(y), w = 160 * d;
+  if (!ok(im)) { bench(g, x, y); return; }
+  const h = w * im.naturalHeight / im.naturalWidth; g.save(); g.translate(x, 0); g.scale(f, 1); g.drawImage(im, -w / 2, y - h * .92, w, h); g.restore();
 }
 
 // 火光（预先画好，每帧只贴图）
@@ -365,9 +376,9 @@ function act(p, d) {
   else if (t === "ski" && p.zone === "ski" && !p.ski) { if (p.seat) { p.seat.by = null; p.seat = null; } p.ski = { t0: now, dur: 3000 }; p.vx = p.vy = 0; sendZone(p); }
   else if (t === "wish" && p.zone === "wish") {
     const text = String(d.text || "").trim().slice(0, 40); if (!text) return;
-    say(p, text, 7000); wishes.unshift({ name: p.av.name, text }); wishes.length = Math.min(wishes.length, 6); wallDirty = true;
-    log(`💌 ${p.av.name}：${text.slice(0, 16)}`); burst(STALLS.wish.cx, STALLS.wish.base - 110, "#FFD27A", 20);
-    award(p, "wish", 2, "祝福挂上墙了 ✨");
+    say(p, "✨ " + text, 7000); wishes.unshift({ name: p.av.name, text }); wishes.length = Math.min(wishes.length, 6); wallDirty = true;
+    log(`✨ ${p.av.name} 的 2027 愿望：${text.slice(0, 14)}`); burst(STALLS.wish.cx, STALLS.wish.base - 110, "#FFD27A", 20);
+    award(p, "wish", 2, "2027 的愿望挂上许愿墙了 ✨");
   }
   else if (t === "buy" && p.zone === "cards") {
     const c = card(String(d.text || "")); if (!c) return;
@@ -693,7 +704,7 @@ function setTeam(p, tm) {
 // ---------- 测试小人 ----------
 const NAMES = ["Alice", "Ben", "Carol", "Daniel", "Evon", "Fiona", "Gavin", "Hana", "Ivan", "Jess", "Ken", "Lily", "Max", "Nina", "Oscar", "Peggy", "Ray", "Sara", "Tom", "Vivi"];
 function addBots(n) { for (let i = 0; i < n; i++) { const id = "bot" + (++bots); players.set(id, newPlayer(id, randomAv(NAMES[(bots - 1) % NAMES.length] + (bots > 20 ? bots : "")), true)); } boardDirty = true; }
-const BOT_WISH = ["圣诞快乐！", "新年业绩翻倍 🚀", "Merry Christmas ISO!", "谢谢大家这一年 ❤️", "2027 一起冲！", "身体健康，天天开心"];
+const BOT_WISH = ["2027 业绩翻倍 🚀", "去日本看樱花 🌸", "买下第一间房子 🏠", "家人健康平安", "升上 Manager！", "跑完一场马拉松 🏃"];
 const BOT_ANS = ["今年终于去了日本 🇯🇵", "感谢我的 upline！", "想买一台新车 🚗", "跟家人去旅行", "睡到自然醒 😴"];
 function botThink(p, now) {
   if (p.roast && Math.random() < .03 && (now - p.roast.t0) / ROAST_MS > .4) { act(p, { t: "pull" }); return; }
@@ -805,7 +816,7 @@ function update(now) {
     if (p.ski) {
       const k = Math.max(0, (now - p.ski.t0) / p.ski.dur);
       if (k >= 1) {
-        p.ski = null; p.x = SKIB.x - 10; p.y = SKIB.y + 48; burst(p.x, p.y - 10, "#FFFFFF", 24);
+        p.ski = null; p.x = SKIB.x + 40; p.y = SKIB.y + 44; burst(p.x, p.y - 10, "#FFFFFF", 24);
         award(p, "ski", 3, "滑完一趟 🎿");
         log(`🎿 ${p.av.name} 滑完一趟`); p.zone = zoneAt(p.x, p.y); sendZone(p);
       } else {
@@ -825,7 +836,7 @@ function update(now) {
       const dx = p.target.x - p.x, dy = p.target.y - p.y, d = Math.hypot(dx, dy);
       if (d < 6) {
         p.x = p.target.x; p.y = p.target.y;
-        if (SEATS.includes(p.target)) { p.seat = p.target; p.seat.by = p.id; p.f = p.seat.z === "fire" ? (FIRE.x > p.x ? 1 : -1) : (Math.random() < .5 ? 1 : -1); }
+        if (SEATS.includes(p.target)) { p.seat = p.target; p.seat.by = p.id; p.f = p.seat.z === "fire" ? (FIRE.x > p.x ? 1 : -1) : (p.seat.f || 1); }
         p.target = null;
       } else { vx = dx / d; vy = dy / d / .8; }
     }
@@ -836,7 +847,7 @@ function update(now) {
     p.x = clamp(p.x, 40, W - 40); p.y = clamp(p.y, minY(p.x), H - 22);
     if (!p.seat && !p.target) {
       blockStalls(p);
-      for (const [o, rr] of [[TREE, 62], [FIRE, 56]]) {
+      for (const [o, rr] of [[TREE, 78], [FIRE, 60]]) {
         const dx = p.x - o.x, dy = (p.y - o.y) * 2.2, dd = Math.hypot(dx, dy);
         if (dd < rr) { p.x = o.x + dx / (dd || 1) * rr; p.y = o.y + dy / (dd || 1) * rr / 2.2; }
       }
@@ -861,13 +872,13 @@ function txt(s, x, y, font, c, al = "center") { g.font = font; g.fillStyle = c; 
 let wallC = null, boardC = null, boardKey = "";
 function drawWall() {
   let x; [wallC, x] = mk(520, 230);
-  if (!wishes.length) { x.font = "500 20px 'Noto Sans SC'"; x.fillStyle = "rgba(255,240,220,.8)"; x.textAlign = "center"; x.fillText("走过来，在手机写下你的圣诞祝福", 260, 122); }
+  if (!wishes.length) { x.font = "500 20px 'Noto Sans SC'"; x.fillStyle = "rgba(255,240,220,.8)"; x.textAlign = "center"; x.fillText("走过来，在手机写下你 2027 的愿望 ✨", 260, 122); }
   wishes.slice(0, 6).forEach((w, i) => {
     const cx = 12 + (i % 3) * 170, cy = 12 + Math.floor(i / 3) * 108;
     x.save(); x.translate(cx + 78, cy + 48); x.rotate(((i * 37) % 7 - 3) * .012);
     x.fillStyle = i % 2 ? "#FFF6E6" : "#FCE9E6"; x.fillRect(-76, -46, 152, 92);
     x.fillStyle = "#C8102E"; x.beginPath(); x.arc(0, -42, 5, 0, 7); x.fill();
-    x.textAlign = "center"; x.font = "700 17px 'Noto Sans SC'"; x.fillStyle = "#7A1A2C"; x.fillText(w.name, 0, -16);
+    x.textAlign = "center"; x.font = "700 17px 'Noto Sans SC'"; x.fillStyle = "#7A1A2C"; x.fillText("✨ " + w.name, 0, -16);
     x.font = "500 15px 'Noto Sans SC'"; x.fillStyle = "#3A1A14"; wrapOn(x, w.text, 0, 8, 134, 19, 3);
     x.restore();
   });
@@ -945,9 +956,9 @@ function drawSky(now, t) {
 const TW = Array.from({ length: 46 }, (_, i) => { const v = Math.random(), u = (Math.random() - .5) * v; return { u, v, ph: Math.random() * 7, c: ["#FFE9A8", "#FFFFFF", "#FFB3B3", "#FFE27A"][i % 4] }; });
 function drawTree(now) {
   if (!ok(tree)) return;
-  const t = now / 1000, h = 360, w = h * tree.naturalWidth / tree.naturalHeight, k = (now - treeSway) / 1400, a = k < 1 ? Math.sin(k * Math.PI * 6) * .05 * (1 - k) : 0;
+  const t = now / 1000, h = 440, w = h * tree.naturalWidth / tree.naturalHeight, k = (now - treeSway) / 1400, a = k < 1 ? Math.sin(k * Math.PI * 6) * .05 * (1 - k) : 0;
   // 暖光（预先画好的光晕贴图）
-  if (glowSpr) { const p = 1 + Math.sin(t * 1.6) * .05; g.save(); g.globalAlpha = .55; g.drawImage(glowSpr, TREE.x - 230 * p, TREE.y - h * .62 - 230 * p, 460 * p, 460 * p); g.restore(); }
+  if (glowSpr) { const p = 1 + Math.sin(t * 1.6) * .05; g.save(); g.globalAlpha = .6; g.drawImage(glowSpr, TREE.x - 280 * p, TREE.y - h * .6 - 280 * p, 560 * p, 560 * p); g.restore(); }
   g.save(); g.translate(TREE.x, TREE.y + 8); g.rotate(a); g.drawImage(tree, -w / 2, -h, w, h);
   // 闪烁的小灯
   g.globalCompositeOperation = "lighter";
@@ -955,12 +966,12 @@ function drawTree(now) {
   g.restore();
 }
 function drawDeer(now, t) {
-  const s = STALLS.pen, pd = dep(s.base), x = s.cx + 18 * pd, y = s.base - 34 * pd, k = (now - deerHop) / 900, hop = k < 1 ? Math.abs(Math.sin(k * Math.PI * 3)) * 18 * (1 - k * .5) : 0;
+  const s = STALLS.pen, pd = dep(s.base), x = s.cx + 24 * pd, y = s.base - 40 * pd, k = (now - deerHop) / 900, hop = k < 1 ? Math.abs(Math.sin(k * Math.PI * 3)) * 18 * (1 - k * .5) : 0;
   const im = ART.reindeer;
-  if (ok(im)) { const h = 84 * pd, w = h * im.naturalWidth / im.naturalHeight; g.drawImage(im, x - w / 2, y - h - hop, w, h); }
+  if (ok(im)) { const h = 112 * pd, w = h * im.naturalWidth / im.naturalHeight; g.drawImage(im, x - w / 2, y - h - hop, w, h); }
   else { g.save(); g.translate(x, y - hop); g.scale(2.4, 2.4); drawPet(g, 0, 0, "petdeer", t, 1, false); g.restore(); }
   const glow = k < 1.5 ? 1 : .35 + Math.sin(t * 3) * .15;
-  const dw = ok(im) ? 84 * pd * im.naturalWidth / im.naturalHeight : 0, nx = ok(im) ? x - dw / 2 + dw * .9 : x + 36, ny = ok(im) ? y - 84 * pd * .8 - hop : y - 41 - hop;
+  const dw = ok(im) ? 112 * pd * im.naturalWidth / im.naturalHeight : 0, nx = ok(im) ? x - dw / 2 + dw * .9 : x + 36, ny = ok(im) ? y - 112 * pd * .8 - hop : y - 41 - hop;
   g.save(); g.globalCompositeOperation = "lighter"; g.fillStyle = `rgba(255,60,60,${glow * .7})`; g.beginPath(); g.arc(nx, ny, glow > .9 ? 9 : 5, 0, 7); g.fill(); g.restore();
 }
 function drawSanta(now, t) {
@@ -1015,14 +1026,14 @@ function render(now) {
   const ents = []; for (const p of players.values()) ents.push({ y: p.y, p });
   for (const k in STALLS) ents.push({ y: STALLS[k].base, k: "stall", s: k });
   ents.push({ y: TREE.y, k: "tree" }, { y: FIRE.y, k: "fire" }, { y: STALLS.pen.base + 1, k: "deer" }, { y: santa.y, k: "santa" });
-  for (const [bx, by] of BENCHES) ents.push({ y: by - 27 * dep(by) - .5, k: "bench", x: bx, by });
+  for (const [bx, by, bf] of BENCHES) ents.push({ y: by - 27 * dep(by) - .5, k: "bench", x: bx, by, f: bf });
   for (let i = 0; i < BOXES.length; i++) ents.push({ y: BOXES[i][1], k: "box", i });
   ents.sort((a, b) => a.y - b.y);
   for (const e of ents) {
     if (e.k === "stall") { const c = drawStall(e.s); if (e.s === "wish") drawWishCards(c); if (e.s === "ginger") drawGingers(); if (e.s === "cocoa") steam(t); continue; }
     if (e.k === "tree") { drawTree(now); continue; }
     if (e.k === "fire") { drawCampfire(t); continue; }
-    if (e.k === "bench") { drawBench(e.x, e.by); continue; }
+    if (e.k === "bench") { drawBench(e.x, e.by, e.f); continue; }
     if (e.k === "deer") { drawDeer(now, t); continue; }
     if (e.k === "santa") { drawSanta(now, t); continue; }
     if (e.k === "box") { drawBox(e.i, t); continue; }
