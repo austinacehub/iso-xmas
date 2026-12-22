@@ -1023,7 +1023,7 @@ function drawDuel(now, t) {
   txt("➜", 960, py + 215, "900 40px sans-serif", D.nope % 2 ? "rgba(255,255,255,.3)" : "#FFE27A");
   if (D.nope % 2) txt("🛡️", 960, py + 205, "70px sans-serif", "#fff");
   // 出牌纪录
-  const chain = D.steps.map(x => `${x.who} ${CARD_LAB[x.c]}`).join("  →  ");
+  const chain = (D.steps.length > 3 ? "…  →  " : "") + D.steps.slice(-3).map(x => `${x.who} ${CARD_LAB[x.c]}`).join("  →  ");
   txt(chain, 960, py + 48, "700 20px 'Noto Sans SC'", "#E9C36A");
   if (D.st === "wait") {
     const left = Math.max(0, D.until - now) / RESP_MS;
