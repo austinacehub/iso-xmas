@@ -27,11 +27,11 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 <div id="tools"><button id="bRace">🛷 雪橇大赛</button><button id="bQR">📱 QR</button><button id="bGather">🔥 全员到营火</button><button id="bSanta">🎅 叫圣诞老人</button><button id="bMeteor">🌠 流星</button><button id="bGM">👑 GM</button><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div><div id="gmP" hidden></div>
 <script src="/iso-xmas/vendor/qrcode.js"></script>
 <script type="module">
-import { drawAvatar, randomAv, code4 } from "./avatar.js?v=22";
-import { CARDS, card } from "./cards.js?v=22";
-import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=22";
-import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=22";
-import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=22";
+import { drawAvatar, randomAv, code4 } from "./avatar.js?v=23";
+import { CARDS, card } from "./cards.js?v=23";
+import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=23";
+import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=23";
+import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=23";
 
 const W = 1920, H = 1080, MAXPX = 1920;
 const cv = document.getElementById("cv"), g = cv.getContext("2d");
@@ -1265,7 +1265,7 @@ function update(now) {
       p.stepAt = now; const sd = dep(p.y);
       fx.push({ x: p.x - p.f * 10 * sd + (Math.random() - .5) * 6, y: p.y - (18 + Math.random() * 26) * sd, vx: -p.f * (30 + Math.random() * 40), vy: (Math.random() - .5) * 10, g: 0, life: 1.1, c: pick(["#FFE27A", "#FFF6D0", "#FFB347"]), s: 3.4 });
     }
-    if (p.wear.pet) { if (!p.pet) p.pet = { x: p.x, y: p.y }; const tx = p.x - 36 * p.f, ty = p.y + 4; p.pet.x += (tx - p.pet.x) * Math.min(1, dt * 4); p.pet.y += (ty - p.pet.y) * Math.min(1, dt * 4); }
+    if (p.wear.pet) { if (!p.pet) p.pet = { x: p.x, y: p.y }; const tx = p.x - (p.wear.wing ? 64 : 36) * p.f * dep(p.y), ty = p.y + 6; p.pet.x += (tx - p.pet.x) * Math.min(1, dt * 4); p.pet.y += (ty - p.pet.y) * Math.min(1, dt * 4); }
     const z = zoneAt(p.x, p.y);
     if (z !== p.zone) { p.zone = z; if (p.roast && z !== "fire") p.roast = null; sendZone(p); }
   }
@@ -1518,13 +1518,14 @@ function render(now) {
     if (p.off) g.globalAlpha = .55;
     const shake = race.st === "go" && race.lanes.includes(p.tm) ? Math.sin(t * 40) * 3 : 0;
     const dw = SW * sc, dh = SH * sc, dy = p.y - FY * sc - hop, px = p.x + shake, S2 = SCALE * sc, sit = !!p.seat;
-    if (wear.pet && p.pet && !p.ski) { const pd = dep(p.pet.y); g.save(); g.translate(p.pet.x, p.pet.y); g.scale(pd, pd); drawPet(g, 0, 0, wear.pet, t, p.f, p.moving); g.restore(); }
     if (!p.ski) drawWearBack(g, px, p.y - hop, S2, wear, t, p.f, sit);
     if (p.f < 0) { g.save(); g.translate(px, 0); g.scale(-1, 1); g.drawImage(frame, -FX * sc, dy, dw, dh); g.restore(); }
     else g.drawImage(frame, px - FX * sc, dy, dw, dh);
     const busy = !!(p.roast || (p.mm && now < p.mm.until) || p.mug > now);
     drawItems(p, now, t);
     if (!p.ski) drawWearFront(g, px, p.y - hop, S2, wear, t, p.f, sit, busy);
+    // 宠物画在主人前面，才不会被大翅膀挡住
+    if (wear.pet && p.pet && !p.ski) { const pd = dep(p.pet.y); g.save(); g.translate(p.pet.x, p.pet.y); g.scale(pd, pd); drawPet(g, 0, 0, wear.pet, t, p.f, p.moving); g.restore(); }
     if (!p.ski) { const tg = tag(p), td = Math.max(.8, sc); g.drawImage(tg, p.x - tg.nw * td / 2, p.y + 5, tg.w * td, 22 * td); if (p.tm) { const bi = BADGE[p.tm]; if (bi.complete && bi.naturalWidth) g.drawImage(bi, p.x - 10 * td, p.y + 28 * td, 20 * td, 20 * td); } }
     if (p.findAt && now - p.findAt < 6000) { const b = Math.abs(Math.sin(t * 6)) * 14; txt("👇", p.x, p.y - 100 * sc - b, "44px sans-serif", "#fff"); g.strokeStyle = "rgba(255,226,122,.9)"; g.lineWidth = 3; g.beginPath(); g.ellipse(p.x, p.y, 34 * sc, 11 * sc, 0, 0, 7); g.stroke(); }
     if (p.off) { g.globalAlpha = 1; g.font = "22px sans-serif"; g.textAlign = "center"; g.fillText("💤", p.x + 18, p.y - 78 * sc + Math.sin(t * 2) * 3); }
