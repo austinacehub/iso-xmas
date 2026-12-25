@@ -27,11 +27,11 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 <div id="tools"><button id="bRace">🛷 雪橇大赛</button><button id="bQR">📱 QR</button><button id="bGather">🔥 全员到营火</button><button id="bSanta">🎅 叫圣诞老人</button><button id="bMeteor">🌠 流星</button><button id="bGM">👑 GM</button><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div><div id="gmP" hidden></div>
 <script src="/iso-xmas/vendor/qrcode.js"></script>
 <script type="module">
-import { drawAvatar, randomAv, code4 } from "./avatar.js?v=19";
-import { CARDS, card } from "./cards.js?v=19";
-import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=19";
-import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=19";
-import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=19";
+import { drawAvatar, randomAv, code4 } from "./avatar.js?v=20";
+import { CARDS, card } from "./cards.js?v=20";
+import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=20";
+import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=20";
+import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=20";
 
 const W = 1920, H = 1080, MAXPX = 1920;
 const cv = document.getElementById("cv"), g = cv.getContext("2d");
@@ -466,7 +466,7 @@ function act(p, d) {
     p.roast = { t0: now, t0w: Date.now() }; p.mm = null; sendZone(p);
   }
   else if (t === "pull" && p.roast) endRoast(p, (now - p.roast.t0) / ROAST_MS);
-  else if (t === "ans" && p.zone === "fire") {
+  else if (t === "ans" && false) { // 营火话题已拿掉
     const text = String(d.text || "").trim().slice(0, 40); if (!text) return;
     say(p, text, 9000); log(`🔥 ${p.av.name}：${text.slice(0, 16)}`);
     award(p, "fire", 2, "营火话题 🔥");
@@ -841,7 +841,7 @@ function botThink(p, now) {
   if (r < .05) { throwSnow(p, now); return; }
   if (r < .08) { dance(p, now); return; }
   if (p.zone === "fire" && !p.roast && r < .35) { act(p, { t: "roast" }); p.vx = p.vy = 0; return; }
-  if (p.zone === "fire" && r < .45) { act(p, { t: "ans", text: pick(BOT_ANS) }); return; }
+  if (p.zone === "fire" && r < .45) { act(p, { t: "roast" }); return; }
   if (p.zone === "cocoa" && r < .3) { act(p, { t: "cocoa" }); return; }
   if (p.zone === "cocoa" && r < .4) { const bs = [...players.values()].filter(x => x.bot && x !== p); if (bs.length) act(p, { t: "treat", text: pick(bs).id }); return; }
   if (p.zone === "photo" && r < .2) { act(p, { t: "photo" }); return; }
