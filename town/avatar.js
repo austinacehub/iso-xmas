@@ -1,3 +1,10 @@
+// 旧 iPhone（iOS 15 以下）和旧 Android 浏览器没有 roundRect：补上，避免整页画不出来
+if (typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    r = Math.min(typeof r === "number" ? r : (Array.isArray(r) ? r[0] : 0) || 0, Math.abs(w) / 2, Math.abs(h) / 2);
+    this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); return this;
+  };
+}
 // 星光小镇：小人的选项和画法（大屏、手机共用）
 export const SKINS = ["#FFE3CF", "#F6CBA6", "#E2AC80", "#BC8159", "#8C5B3C"];
 export const HAIRS = ["#2A1A12", "#5B3A22", "#A8713F", "#D9B36E", "#ECE6DC"];

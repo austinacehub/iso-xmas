@@ -27,11 +27,11 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 <div id="tools"><button id="bRace">🛷 雪橇大赛</button><button id="bQR">📱 QR</button><button id="bGather">🔥 全员到营火</button><button id="bSanta">🎅 叫圣诞老人</button><button id="bMeteor">🌠 流星</button><button id="bGM">👑 GM</button><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div><div id="gmP" hidden></div>
 <script src="/iso-xmas/vendor/qrcode.js"></script>
 <script type="module">
-import { drawAvatar, randomAv, code4 } from "./avatar.js?v=17";
-import { CARDS, card } from "./cards.js?v=17";
-import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=17";
-import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=17";
-import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=17";
+import { drawAvatar, randomAv, code4 } from "./avatar.js?v=18";
+import { CARDS, card } from "./cards.js?v=18";
+import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=18";
+import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=18";
+import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=18";
 
 const W = 1920, H = 1080, MAXPX = 1920;
 const cv = document.getElementById("cv"), g = cv.getContext("2d");
@@ -508,7 +508,7 @@ function act(p, d) {
     const q = byCode(p, d.text);
     if (!q || q.id !== p.task.tgt) { toast(p, `码不对，要输入 ${p.task.n} 的见面码 🙂`); return; }
     const src = p.task.src; p.task = null; p.vch++; out(p, { task: null, vch: p.vch });
-    addStars(p, 5, "🎟 任务完成！拿到 1 张 voucher + 5 星光"); buzz(p); confirmMeet(p, q);
+    addStars(p, 5, "🎟 任务完成！拿到 1 张 voucher + 5 星光"); buzz(p); confirmMeet(p, q, true);
     log(`🎟 ${p.av.name} 完成了${src === "santa" ? "圣诞老人" : "圣诞树"}的任务`);
   }
   else if (t === "shake" && p.zone === "tree") {
@@ -616,9 +616,9 @@ function bumpMeet(a, b) {
   burst((a.x + b.x) / 2, (a.y + b.y) / 2 - 50, "#FFD27A", 14);
 }
 function trimMeets(x) { const ks = Object.keys(x.meets).sort((m, n) => x.meets[n].at - x.meets[m].at); for (const k of ks.slice(8)) delete x.meets[k]; }
-function confirmMeet(a, b) {
+function confirmMeet(a, b, quiet) {
   const k = meetKey(a, b); let m = metPairs.get(k);
-  if (m && m.ok) { toast(a, `你和 ${b.av.name} 已经确认过了 ✓`); return; }
+  if (m && m.ok) { if (!quiet) toast(a, `你和 ${b.av.name} 已经确认过了 ✓`); return; }
   if (!m) { m = { ok: false, q: pick(MEET_Q) }; metPairs.set(k, m); }
   m.ok = true;
   for (const [x, y] of [[a, b], [b, a]]) {
@@ -1248,10 +1248,11 @@ function update(now) {
     p.x = clamp(p.x, 40, W - 40); p.y = clamp(p.y, minY(p.x), H - 22);
     if (!p.seat && !p.target) {
       blockStalls(p);
-      for (const [o, rr] of [[TREE, 78], [FIRE, 60]]) {
-        const dx = p.x - o.x, dy = (p.y - o.y) * 2.2, dd = Math.hypot(dx, dy);
-        if (dd < rr) { p.x = o.x + dx / (dd || 1) * rr; p.y = o.y + dy / (dd || 1) * rr / 2.2; }
-      }
+      { const dx = p.x - TREE.x, dy = (p.y - TREE.y) * 2.2, dd = Math.hypot(dx, dy);
+        if (dd < 78) { p.x = TREE.x + dx / (dd || 1) * 78; p.y = TREE.y + dy / (dd || 1) * 78 / 2.2; } }
+      { // 营火整圈（石头＋圆木凳）都算实心，走路的人绕过去，不会站进模型里
+        const RX = FIRE_W * .37, RY = FIRE_H * .3, cy = FIRE.y + FIRE_H * .08, ex = (p.x - FIRE.x) / RX, ey = (p.y - cy) / RY, e = Math.hypot(ex, ey);
+        if (e < 1) { const k = 1 / (e || .01); p.x = FIRE.x + ex * k * RX; p.y = cy + ey * k * RY; } }
     }
     boxTick(p);
     if (p.wear.aura && p.moving && now - (p.stepAt || 0) > 140 && fx.length < 380) { p.stepAt = now; fx.push({ x: p.x + (Math.random() - .5) * 10, y: p.y, vx: 0, vy: 0, g: 0, life: 1.6, c: `hsl(${(now / 20) % 360},100%,78%)`, s: 2.6 }); }

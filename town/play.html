@@ -31,14 +31,23 @@ textarea{resize:none;height:72px}
 .btn.sm{margin-top:10px;padding:12px;font-size:16px}
 .btn.ghost{background:var(--card);color:var(--gold-hi);border:1px solid var(--line);box-shadow:none}
 .two{display:flex;gap:8px}.two .btn{flex:1}
-#ctl{display:flex;flex-direction:column;height:calc(100dvh - max(10px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)))}
+#ctl{display:flex;flex-direction:column;height:calc(100vh - max(10px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)));height:calc(100dvh - max(10px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)))}
 .me{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:5px 12px;flex:none}
 .me canvas{width:46px;height:52px}
 .me b{font:900 17px "Noto Serif SC";color:var(--gold-hi)} .me .ed{font-size:12px;opacity:.7}
 .code{margin-left:auto;text-align:center;padding:3px 9px;border-radius:12px;background:rgba(0,0,0,.25);border:1px dashed var(--line)}
 .code b{display:block;font:900 20px "Noto Serif SC";letter-spacing:3px;color:#fff} .code small{font-size:10px;color:rgba(251,231,181,.7)}
 .st{text-align:right;font:900 24px "Noto Serif SC";color:var(--gold);min-width:42px}.st small{display:block;font:500 10px "Noto Sans SC";color:rgba(251,231,181,.7)}
-.chips{display:flex;gap:8px;margin-top:8px;flex:none}
+*{touch-action:manipulation}
+html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.wr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.wb{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);color:#FFF3DE;cursor:pointer}
+.wb span{font-size:26px;line-height:1.1}.wb small{font-size:10.5px;line-height:1.2;opacity:.9}
+.wb.on{border-color:var(--gold);background:rgba(233,195,106,.2);box-shadow:0 0 0 1px var(--gold)}
+.wb i{position:absolute;top:2px;right:5px;font-style:normal;font-size:11px;color:var(--gold-hi)}
+.chips{display:flex;gap:6px;margin-top:8px;flex:none;flex-wrap:nowrap}
+.chips .chip{white-space:nowrap;padding:9px 6px;font-size:13.5px;min-width:0}
+.chips #cGM{flex:0 0 auto;padding:9px 11px}
 .chip{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border-radius:14px;background:var(--card);border:1px solid var(--line);font:700 14px "Noto Sans SC";color:var(--gold-hi);cursor:pointer;position:relative}
 .chip i{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#C8102E;color:#fff;font-size:12px;line-height:20px}
 .chip i.z{background:rgba(255,255,255,.15)}
@@ -107,10 +116,10 @@ textarea{resize:none;height:72px}
 </section>
 
 <section id="ctl" hidden>
-  <div class="me"><canvas id="mini" width="92" height="104"></canvas><div><b id="myName"></b><div class="ed" id="edit">✏️ 换造型</div></div>
+  <div class="me"><canvas id="mini" width="92" height="104"></canvas><div><b id="myName"></b><div class="ed"><span id="edit">✏️ 换造型</span> · <span id="snd">🔊</span></div></div>
     <div class="code"><small>见面码</small><b id="myCode">····</b></div>
     <div class="st"><span id="stars">0</span><small>星光</small></div></div>
-  <div class="chips"><div class="chip" id="cMeet">🤝 相遇 <i class="z" id="nMeet">0</i></div><div class="chip" id="cCards">🎒 背包 <i class="z" id="nCards">0</i></div><div class="chip" id="cTeam">🛷 选队伍</div><div class="chip" id="cGM" hidden style="border-color:#FFE27A;color:#FFE27A">👑 GM</div></div>
+  <div class="chips"><div class="chip" id="cMeet">🤝 相遇 <i class="z" id="nMeet">0</i></div><div class="chip" id="cCards">🎒 背包 <i class="z" id="nCards">0</i></div><div class="chip" id="cTeam">🛷 选队伍</div><div class="chip" id="cGM" hidden style="border-color:#FFE27A;color:#FFE27A">👑</div></div>
   <div class="zone" id="winBox" hidden></div>
   <div class="race" id="raceBox" hidden></div>
   <div class="zone" id="taskBox" hidden style="border-color:#E9C36A;background:linear-gradient(135deg,rgba(201,146,46,.25),rgba(122,26,44,.35))"></div>
@@ -129,12 +138,12 @@ textarea{resize:none;height:72px}
 <div id="toast"></div>
 
 <script type="module">
-import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=17";
-import { CARDS, card } from "./cards.js?v=17";
-import { TEAMS, team, mascot, badge } from "./teams.js?v=17";
-import { readOotd } from "./ootd.js?v=17";
-import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=17";
-import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=17";
+import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=18";
+import { CARDS, card } from "./cards.js?v=18";
+import { TEAMS, team, mascot, badge } from "./teams.js?v=18";
+import { readOotd } from "./ootd.js?v=18";
+import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=18";
+import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=18";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -198,6 +207,7 @@ $("nm").addEventListener("input", () => { const c = ($("nm").value.trim()[0] || 
 $("ini").addEventListener("input", () => { $("ini").dataset.touched = 1; $("ini").value = $("ini").value.replace(/[^A-Za-z]/g, "").toUpperCase(); });
 const myCode = () => (av.bd && av.ini) ? av.bd + av.ini : code4(uid);
 $("go").onclick = () => {
+  reqMotion(); ac();
   av.name = $("nm").value.trim().slice(0, 10);
   if (!av.name) { $("nm").focus(); toast("先写你的名字 🙂"); return; }
   const bm = $("bm").value, bd = $("bdd").value, ini = ($("ini").value || "").toUpperCase();
@@ -207,7 +217,7 @@ $("go").onclick = () => {
   $("make").hidden = true; $("ctl").hidden = false; $("myName").textContent = av.name; drawMini(); connect();
 };
 $("edit").onclick = showMake;
-function drawMini() { const c = $("mini").getContext("2d"); c.clearRect(0, 0, 92, 104); drawAvatar(c, 46, 97, 1.15, av, {}); }
+function drawMini() { const c = $("mini").getContext("2d"), w = (typeof S !== "undefined" && S.wear) || {}; c.clearRect(0, 0, 92, 104); try { drawWearBack(c, 46, 97, 1.0, w, 0, 1, false); } catch (e) {} drawAvatar(c, 46, 97, 1.0, w.hat ? { ...av, hat: 4 } : av, {}); try { drawWearFront(c, 46, 97, 1.0, w, 0, 1, false, false); } catch (e) {} }
 function miniAv(a) { const c = document.createElement("canvas"); c.width = 72; c.height = 80; drawAvatar(c.getContext("2d"), 36, 75, .9, a, {}); return c; }
 
 // ---------- 连线 ----------
@@ -226,19 +236,21 @@ function connect() {
   onValue(ref(db, `${base}/o/${uid}`), s => {
     const o = s.val(); if (!o) return;
     if (!heard) { heard = true; clearTimeout(waitT); net(""); }
+    if (S._init && (o.stars || 0) > S.stars) sfx("coin");
     S.stars = o.stars || 0; $("stars").textContent = S.stars;
     const fresh = (k, v) => { const was = seen[k]; seen[k] = v; return S._init && was !== v; }; // 第一次载入的旧资料不弹出，之后的每一次变化都会弹
     if (o.toast && fresh("toast", o.toast.n)) toast(o.toast.m);
     if (o.buzz && fresh("buzz", o.buzz)) navigator.vibrate?.(60);
     if (o.photo && fresh("photo", o.photo.n)) showPhoto(o.photo.id);
     if (o.gift && fresh("gift", o.gift.n)) showGift(o.gift);
-    if (o.gacha && fresh("gacha", o.gacha.n)) showGacha(o.gacha.id);
-    S.inv = o.inv || {}; S.meets = o.meets || {}; S.vch = o.vch || 0; S.owned = o.owned || []; S.wear = o.wear || {}; S.boxes = o.boxes || 0;
+    if (o.gacha && fresh("gacha", o.gacha.n)) { sfx("gacha"); showGacha(o.gacha.id); }
+    S.inv = o.inv || {}; S.meets = o.meets || {}; S.vch = o.vch || 0; const wk2 = JSON.stringify([o.owned, o.wear]); S.owned = o.owned || []; S.wear = o.wear || {}; S.boxes = o.boxes || 0;
+    if (wk2 !== S._wk2) { S._wk2 = wk2; if (ovlKind === "cards") cardSheet(); drawMini(); }
     if (o.code) $("myCode").textContent = o.code;
     S.gm = !!o.gm; $("cGM").hidden = !S.gm; if (!S.gm && ovlKind.startsWith("gm")) closeOvl();
     const wk = JSON.stringify(o.win || null); if (wk !== S._wk) { S._wk = wk; S.win = o.win || null; if (S.win && S._init) navigator.vibrate?.([60, 40, 60]); renderWin(); }
     const dk = JSON.stringify(o.duel || null); if (dk !== S._dk) { S._dk = dk; S.duel = o.duel || null; renderDuel(); }
-    const tk = JSON.stringify(o.task || null); if (tk !== S._tk) { S._tk = tk; S.task = o.task || null; renderTask(); }
+    const tk = JSON.stringify(o.task || null); if (tk !== S._tk) { if (S._init && o.task) sfx("alert"); S._tk = tk; S.task = o.task || null; renderTask(); }
     if (typeof o.tm === "string" && o.tm !== myTm()) { av.tm = o.tm; localStorage.setItem("townAv", JSON.stringify(av)); set(ref(db, `${base}/p/${uid}/av`), av).catch(() => {}); renderTeamChip(); }
     const z = o.zone || "plaza";
     if (z !== S.zone) navigator.vibrate?.(15);
@@ -255,7 +267,56 @@ function connect() {
   onValue(ref(db, `${base}/teams`), s => { TM = s.val(); if (ovlKind === "team") teamSheet(!myTm()); });
   const ph = localStorage.getItem("townPh"); if (ph) set(ref(db, `${base}/p/${uid}/ph`), ph).catch(() => {});
 }
+// ---------- 音效（手机自己发声，不用下载档案）----------
+let AC = null, sndOn = localStorage.getItem("townSnd") !== "0";
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (AC.state === "suspended") AC.resume().catch(() => {}); return AC; }
+function tone(f, d, type = "sine", v = .18, at = 0, f2 = 0) {
+  const c = ac(); if (!c || !sndOn) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .015); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .05);
+}
+function noise(d, v = .2, at = 0, hp = 800) {
+  const c = ac(); if (!c || !sndOn) return; const t = c.currentTime + at, b = c.createBuffer(1, c.sampleRate * d, c.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / x.length);
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); f.type = "highpass"; f.frequency.value = hp; g.gain.value = v;
+  s.buffer = b; s.connect(f).connect(g).connect(c.destination); s.start(t);
+}
+const bells = (ns, gap = .09, v = .16) => ns.forEach((n, i) => { tone(n, .5, "sine", v, i * gap); tone(n * 2, .3, "sine", v * .3, i * gap); });
+const SFX = {
+  wave: () => bells([784, 988], .08, .12),
+  snow: () => { noise(.12, .25, 0, 1200); tone(600, .25, "triangle", .08, 0, 200); noise(.18, .3, .55, 400); },
+  hi5: () => { noise(.07, .5, 0, 2000); tone(1320, .2, "square", .05); },
+  dance: () => [523, 659, 784, 1046].forEach((n, i) => tone(n, .14, "square", .05, i * .11)),
+  roast: () => noise(.6, .07, 0, 3000),
+  pull: () => bells([659, 880, 1175], .07),
+  cocoa: () => { tone(300, .18, "sine", .12, 0, 180); tone(280, .18, "sine", .1, .2, 170); },
+  shake: () => { for (let i = 0; i < 6; i++) bells([1568 + (i % 3) * 200], 0, .06 + 0 * i), tone(1760 - i * 60, .25, "sine", .07, i * .07); },
+  feed: () => { tone(500, .1, "triangle", .1, 0, 700); tone(700, .12, "triangle", .1, .12, 900); },
+  buy: () => { tone(988, .09, "square", .06); tone(1319, .25, "square", .06, .08); },
+  coin: () => { tone(988, .08, "square", .05); tone(1319, .22, "square", .05, .07); },
+  ding: () => bells([1175], 0, .07),
+  alert: () => { tone(880, .12, "square", .08); tone(660, .12, "square", .08, .14); tone(880, .12, "square", .08, .28); },
+  win: () => bells([523, 659, 784, 1046, 1319], .1, .15),
+  gacha: () => { for (let i = 0; i < 8; i++) tone(400 + i * 90, .07, "triangle", .07, i * .06); bells([1046, 1319, 1568], .1, .16); },
+  tick: () => tone(1500, .03, "square", .03)
+};
+function sfx(k) { try { SFX[k] && SFX[k](); } catch (e) {} }
+const ACT_SFX = { wave: "wave", snow: "snow", hi5: "hi5", dance: "dance", roast: "roast", pull: "pull", cocoa: "cocoa", shake: "shake", feed: "feed", buy: "buy", wish: "ding", wish2: "win", gacha: "", redeem: "buy", ski: "snow", find: "ding", play: "alert", resp: "hi5", done: "win" };
+// 动作权限：进小镇按按钮那一下就问（iPhone 一定要按一下才可以问）；Android 不用问
+let motionAsked = false;
+async function reqMotion() {
+  if (motionAsked) return; motionAsked = true;
+  try { if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") { const r = await DeviceMotionEvent.requestPermission(); localStorage.setItem("townMotion", r); } } catch (e) { motionAsked = false; }
+}
+// 第一次点任何地方：开音效 + 问动作权限（给已经进过小镇、直接回来的人）
+addEventListener("click", () => { ac(); if (localStorage.getItem("townMotion") !== "granted") reqMotion(); }, { capture: true, once: true });
+// 防止连点放大 / 双指放大
+addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
+addEventListener("dblclick", e => e.preventDefault(), { passive: false });
+let lastTouch = 0; addEventListener("touchend", e => { const n = Date.now(); if (n - lastTouch < 350 && !e.target.closest("input,textarea,select,#joy")) e.preventDefault(); lastTouch = n; }, { passive: false });
 const send = m => {
+  if (m.t !== "mv" && ACT_SFX[m.t]) sfx(ACT_SFX[m.t]);
   if (m.t === "mv") set(ref(db, `${base}/p/${uid}/mv`), { x: m.x, y: m.y }).catch(() => {});
   else set(ref(db, `${base}/p/${uid}/act`), { t: m.t, text: m.text || "", n: Date.now() }).catch(() => {});
 };
@@ -269,6 +330,8 @@ function renderChips() {
 $("cMeet").onclick = () => meetSheet();
 $("cCards").onclick = () => cardSheet();
 $("cGM").onclick = () => gmSheet();
+$("snd").onclick = e => { e.stopPropagation(); sndOn = !sndOn; localStorage.setItem("townSnd", sndOn ? "1" : "0"); $("snd").textContent = sndOn ? "🔊" : "🔇"; if (sndOn) sfx("ding"); };
+$("snd").textContent = sndOn ? "🔊" : "🔇";
 $("mini").onclick = () => { send({ t: "find" }); toast("👇 看大屏，有箭头指着你"); };
 $("cTeam").onclick = () => teamSheet();
 
@@ -363,14 +426,11 @@ function showShake(R) {
   }
   startShake();
 }
-let motionAsked = false;
-async function askMotion() {
-  if (motionAsked) return; motionAsked = true;
-  try { if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
-    // iPhone 一定要用户按一下才可以问权限
-    ovl(`<h2>📳 准备摇手机</h2><p>你的队要上场了！按下面的按钮，允许手机读取「动作」，摇手机才会算数。</p><button class="btn" id="mpOk">好，允许</button>`);
-    $("mpOk").onclick = async () => { try { const r = await DeviceMotionEvent.requestPermission(); if (r !== "granted") toast("没有动作权限，比赛时就连点按钮吧"); } catch (e) {} closeOvl(); };
-  } } catch (e) {}
+async function askMotion() { // 上场前再确认一次：已经允许就不用再问
+  if (typeof DeviceMotionEvent === "undefined" || typeof DeviceMotionEvent.requestPermission !== "function" || localStorage.getItem("townMotion") === "granted") return;
+  if (ovlKind === "motion") return;
+  ovl(`<h2>📳 准备摇手机</h2><p>你的队要上场了！按下面的按钮，允许手机读取「动作」，摇手机才会算数。</p><button class="btn" id="mpOk">好，允许</button>`, "motion");
+  $("mpOk").onclick = async () => { motionAsked = false; await reqMotion(); if (localStorage.getItem("townMotion") !== "granted") toast("没有动作权限，比赛时就连点按钮吧"); closeOvl(); };
 }
 function startShake() {
   if (!motionOn) { addEventListener("devicemotion", onMotion); motionOn = true; }
@@ -383,7 +443,7 @@ function onMotion(e) {
   if (Math.abs(m - lastMag) > 14 && now - lastPeak > 140) { lastPeak = now; bump(); }
   lastMag = m;
 }
-function bump() { if (!S.R || S.R.st !== "go") return; shN++; const el = $("shN"); if (el) el.textContent = shN; navigator.vibrate?.(8); }
+function bump() { if (!S.R || S.R.st !== "go") return; shN++; const el = $("shN"); if (el) el.textContent = shN; navigator.vibrate?.(8); if (shN % 3 === 0) sfx("tick"); }
 
 // ---------- 选队 ----------
 let TM = null; // town/{room}/teams：各队人数、上限、是否锁定
@@ -421,11 +481,15 @@ function shopSheet() {
 function cardSheet() {
   const own = CARDS.filter(c => (S.inv || {})[c.id]);
   ovl(`<h2>🎒 背包</h2><p>🎟 voucher <b style="color:var(--gold-hi)">${S.vch}</b> 张 · 🎁 礼物盒 ${S.boxes}/5 · 配件 ${(S.owned || []).length} 件</p>
-    ${(S.owned || []).length ? `<p style="margin-top:6px">${(S.owned || []).map(id => { const w = wearItem(id); return w ? w.icon + " " + esc(w.name) : ""; }).join("、")}<br><span style="font-size:12px;opacity:.75">在纪念品档口可以换穿</span></p>` : ""}
+    <div style="text-align:left;font:700 14px 'Noto Serif SC';color:var(--gold-hi);margin:12px 0 0">👗 我的配件（点一下穿上 / 脱下）</div>
+    ${(S.owned || []).length ? `<div class="wr">${(S.owned || []).map(id => { const w = wearItem(id); if (!w) return ""; const on = (S.wear || {})[w.cat] === w.id;
+      return `<button class="wb ${on ? "on" : ""}" data-wear="${w.id}"><span>${w.icon}</span><small>${esc(w.name)}</small>${on ? "<i>✓</i>" : ""}</button>`; }).join("")}</div>`
+      : `<p style="margin:8px 0 0;font-size:13px">还没有配件。拿 🎟 voucher 去「纪念品」档口换，换到后就可以在这里随时换穿</p>`}
     <div style="text-align:left;font:700 14px 'Noto Serif SC';color:var(--gold-hi);margin:12px 0 0">🃏 卡牌</div>${own.length ? `<div class="list">${own.map(c => `<div class="it"><div class="ic">${c.icon}</div><div class="x"><b>${esc(c.name)} × ${S.inv[c.id]}</b><p>${esc(c.desc)}</p></div>${canPlay(c.id) ? `<button class="btn sm" data-play="${c.id}">出牌</button>` : ""}</div>`).join("")}</div><p style="margin-top:8px;font-size:12.5px;opacity:.75">${S.win ? (S.win.k === "drink" ? "🍷 现在是喝酒卡时间，可以出喝酒卡" : "🎁 现在是抢礼物时间，可以出抢礼物卡、盲换卡") : "🍷 喝酒卡：GM 开「喝酒卡时间」才能出<br>🎁 抢礼物 / 盲换：交换完礼物，GM 开「抢礼物时间」才能出<br>🛡️ JSN、🔁 Reverse：别人对你出牌时，手机会跳出来让你用"}</p>`
     : `<p style="margin:14px 0">还没有卡。走去「卡牌档口」用星光买！</p>`}<button class="btn sm ghost" id="xc">关闭</button>`, "cards");
   $("xc").onclick = closeOvl;
   $("ovlBox").querySelectorAll("[data-play]").forEach(b => b.onclick = () => playFlow(b.dataset.play));
+  $("ovlBox").querySelectorAll("[data-wear]").forEach(b => b.onclick = () => { send({ t: "wear", text: b.dataset.wear }); b.style.opacity = .5; });
 }
 // ---------- 交战：出牌、回应 ----------
 const canPlay = id => S.win && (S.win.k === "drink" ? id === "drink" : ["grab", "swap"].includes(id)) && (S.inv[id] || 0) > 0;
@@ -458,7 +522,7 @@ let duelT = 0;
 function renderDuel() {
   const D = S.duel; clearInterval(duelT);
   if (!D) { if (ovlKind === "duel") closeOvl(); return; }
-  if (D.turn) navigator.vibrate?.([120, 60, 120]);
+  if (D.turn) { navigator.vibrate?.([120, 60, 120]); sfx("alert"); } else if (D.st === "show") sfx(D.res.startsWith("🛡️") ? "hi5" : "win");
   const btn = { ok: D.live ? (D.me === "to" ? (D.kind === "drink" ? "🍷 接受，我喝！" : "👌 接受") : "👌 好") : "👌 算了", jsn: "🛡️ Just Say No", rev: "🔁 Reverse 弹回去" };
   const head = D.st === "show" ? `<div style="font-size:60px">${D.res.slice(0, 2)}</div><h2>${esc(D.res.slice(2))}</h2>`
     : D.turn ? `<div style="font-size:60px">${D.kind === "drink" ? "🍷" : D.kind === "grab" ? "🎁" : "🔀"}</div><h2>${D.live ? `${esc(D.from)} 对你出了 ${DUEL_N[D.kind]}！` : `${esc(D.to)} 用 🛡️ 挡下了你的卡！`}</h2><p>${D.live ? "要挡吗？" : "要再用 🛡️ 反挡回去吗？"} <b id="dLeft"></b></p>`
@@ -685,7 +749,7 @@ function kb() { jx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0); jy = 
 document.querySelectorAll(".acts [data-a]").forEach(b => b.onclick = () => { send({ t: b.dataset.a }); navigator.vibrate?.(15); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) { jx = jy = 0; push(true); } });
 
-let tt; function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); }
+let tt; function toast(m) { if (S && S._init) sfx("ding"); const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); }
 
 renderZone(); renderChips(); renderTeamChip();
 if (localStorage.getItem("townAv") && av.name && av.bd && av.ini) { $("ctl").hidden = false; $("myName").textContent = av.name; drawMini(); connect(); }
