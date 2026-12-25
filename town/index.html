@@ -308,7 +308,9 @@ function tag(p) {
 }
 
 // ---------- 房间 / 连线 ----------
-let room = sessionStorage.getItem("townRoom") || mkRoom();
+// 大屏当机或分页被关掉：打开 /iso-xmas/town/?room=原本的码 就回到同一个房间，大家不用重扫，进度也都在
+const roomQ = (new URLSearchParams(location.search).get("room") || "").toUpperCase();
+let room = (/^[A-Z0-9]{4,6}$/.test(roomQ) ? roomQ : null) || sessionStorage.getItem("townRoom") || mkRoom();
 function mkRoom() { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < 4; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
 sessionStorage.setItem("townRoom", room);
 let qrImg = null, netState = "连线中…";
