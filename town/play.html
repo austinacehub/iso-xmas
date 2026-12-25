@@ -43,6 +43,9 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .wr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
 .wb{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);color:#FFF3DE;cursor:pointer}
 .wb span{font-size:26px;line-height:1.1}.wb small{font-size:10.5px;line-height:1.2;opacity:.9}
+.gx{margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.25);text-align:center;font-size:14px}.gx .big{font:900 20px "Noto Serif SC";color:var(--gold-hi);margin-top:2px}
+.glive{margin-top:6px;padding:10px 12px;border-radius:12px;background:rgba(47,162,90,.18);border:1px solid rgba(47,162,90,.5);font:700 15px "Noto Sans SC";line-height:1.5}
+.glive small{font-weight:500;opacity:.85}.glive.res{background:rgba(233,195,106,.2);border-color:var(--gold);color:#FFE7B5}
 .tl{display:grid;gap:6px}.tr{display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
 .tr b{font:700 13.5px "Noto Sans SC";color:#FFF3DE;white-space:nowrap}.tr small{font-size:11px;opacity:.65;margin-right:auto;white-space:nowrap}
 .tr button{min-width:34px;padding:6px 4px;border-radius:9px;border:1px solid var(--line);background:rgba(233,195,106,.15);color:var(--gold-hi);font:700 13px "Noto Sans SC"}
@@ -126,6 +129,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="st"><span id="stars">0</span><small>星光</small></div></div>
   <div class="chips"><div class="chip" id="cMeet">🤝 相遇 <i class="z" id="nMeet">0</i></div><div class="chip" id="cCards">🎒 背包 <i class="z" id="nCards">0</i></div><div class="chip" id="cTeam">🛷 选队伍</div><div class="chip" id="cGM" hidden style="border-color:#FFE27A;color:#FFE27A">👑</div></div>
   <div class="zone" id="winBox" hidden></div>
+  <div class="zone" id="giftBox" hidden></div>
   <div class="race" id="raceBox" hidden></div>
   <div class="zone" id="taskBox" hidden style="border-color:#E9C36A;background:linear-gradient(135deg,rgba(201,146,46,.25),rgba(122,26,44,.35))"></div>
   <div class="zone" id="zone"></div>
@@ -143,12 +147,12 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div id="toast"></div>
 
 <script type="module">
-import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=26";
-import { CARDS, card } from "./cards.js?v=26";
-import { TEAMS, team, mascot, badge } from "./teams.js?v=26";
-import { readOotd } from "./ootd.js?v=26";
-import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=26";
-import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=26";
+import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=27";
+import { CARDS, card } from "./cards.js?v=27";
+import { TEAMS, team, mascot, badge } from "./teams.js?v=27";
+import { readOotd } from "./ootd.js?v=27";
+import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=27";
+import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=27";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -270,7 +274,8 @@ function connect() {
   });
   onValue(ref(db, `${base}/race`), s => { S.R = s.val(); renderRace(); if (ovlKind === "gmrace") raceCtlSheet(); });
   onValue(ref(db, `${base}/meteor`), s => { const m = s.val(); if (m && m.id && !seen["mt" + m.id]) { seen["mt" + m.id] = 1; showMeteor(m.id); } });
-  onValue(ref(db, `${base}/teams`), s => { TM = s.val(); if (ovlKind === "team") teamSheet(!myTm()); });
+  onValue(ref(db, `${base}/teams`), s => { TM = s.val(); if (ovlKind === "team") teamSheet(!myTm());
+    const gk = JSON.stringify(TM && TM._g || null); if (gk !== S._gk) { S._gk = gk; S.G = TM && TM._g || null; renderGift(); if (ovlKind === "giftlist") giftList(); if (ovlKind === "gmgift") giftCtl(); } });
   const ph = localStorage.getItem("townPh"); if (ph) set(ref(db, `${base}/p/${uid}/ph`), ph).catch(() => {});
 }
 // ---------- 音效（手机自己发声，不用下载档案）----------
@@ -505,7 +510,7 @@ const canPlay = id => S.win && (S.win.k === "drink" ? id === "drink" : ["grab", 
 let winT = 0;
 function renderWin() {
   const b = $("winBox"); clearInterval(winT);
-  if (!S.win) { b.hidden = true; return; }
+  if (!S.win || S.win.k === "gift") { b.hidden = true; return; }
   const ids = S.win.k === "drink" ? ["drink"] : ["grab", "swap"], have = ids.filter(id => (S.inv[id] || 0) > 0);
   b.hidden = false; b.style.borderColor = S.win.k === "drink" ? "#E0353F" : "#2FA25A";
   const tick = () => { const left = Math.max(0, S.win.end - Date.now()); const el = $("winLeft"); if (el) el.textContent = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`; };
@@ -517,6 +522,7 @@ function renderWin() {
 }
 async function playFlow(id) {
   const c = card(id);
+  if (S.win && S.win.k === "gift") { if (id === "grab") giftList(); else if (confirm("出 🔀 盲换卡？轮到你时，随机跟一份礼物对换")) { send({ t: "play", text: "swap" }); closeOvl(); } return; }
   if (id === "swap") { if (confirm(`出 ${c.icon} 盲换卡？会随机跟现场一个人换礼物`)) { send({ t: "play", text: "swap" }); closeOvl(); } return; }
   ovl(`<h2>${c.icon} 出${esc(c.name)}：选谁？</h2><input id="pq" placeholder="打名字找人" autocomplete="off" style="margin-top:6px"><div class="list" id="pl">载入中…</div><button class="btn sm ghost" id="pc">取消</button>`, "pick");
   $("pc").onclick = closeOvl;
@@ -527,6 +533,80 @@ async function playFlow(id) {
   $("pq").oninput = draw; draw();
 }
 const DUEL_N = { drink: "🍷 喝酒卡", grab: "🎁 抢礼物卡", swap: "🔀 盲换卡" };
+// ---------- 礼物环节（交换区没有电视：每个人的手机就是小电视）----------
+let giftT = 0;
+function myGifts() { const G = S.G || {}, gs = Object.values(G.gifts || {}); return { mine: (G.gifts || {})[uid], hold: gs.find(g => g.h === uid), gs }; }
+function renderGift() {
+  const b = $("giftBox"), G = S.G; clearInterval(giftT);
+  if (!G || !G.st || G.st === "off") { b.hidden = true; return; }
+  const { mine, hold, gs } = myGifts(); b.hidden = false; b.style.borderColor = "#2FA25A";
+  if (G.st === "reg") {
+    b.innerHTML = `<h3>📝 登记你带来的礼物</h3><p>${mine ? `已登记：<b style="color:var(--gold-hi)">【${esc(mine.d)}】</b>，可以改` : "写一个简单的名字，大家抢的时候看得懂"}</p>
+      <div class="cin"><input id="gd" maxlength="16" placeholder="例如：公仔、香薰蜡烛" value="${mine ? esc(mine.d) : ""}" style="text-transform:none;letter-spacing:0;font:700 17px 'Noto Sans SC'"><button class="btn sm" id="gdOk" style="margin:0;width:auto;padding:0 16px">${mine ? "更新" : "登记"}</button></div>
+      <p style="font-size:12px;opacity:.7;margin-top:6px">已有 ${gs.length} 份礼物登记</p>`;
+    $("gdOk").onclick = () => { const v = $("gd").value.trim(); if (!v) { toast("写一下礼物名字 🙂"); return; } send({ t: "gift", text: v.slice(0, 16) }); };
+    return;
+  }
+  if (G.st === "assigned") {
+    b.innerHTML = mine ? `<h3>🎲 交换对象分好了！</h3>
+      <div class="gx"><div>把你的<b>【${esc(mine.d)}】</b>交给</div><div class="big">👉 ${esc(mine.hN)}</div></div>
+      <div class="gx"><div>你会收到</div><div class="big">🎁 ${esc(hold ? hold.byN : "?")} 的【${esc(hold ? hold.d : "?")}】</div></div>`
+      : `<h3>🎲 交换礼物中</h3><p>你没有登记礼物，这一轮先看大家交换 🙂</p>`;
+    return;
+  }
+  // open / done：现场直播
+  const cur = G.cur, last = (G.log || [])[0], q = G.q || [];
+  const live = cur ? (cur.st === "show" ? `<div class="glive res">${esc(cur.res)}</div>`
+      : `<div class="glive">${cur.k === "swap" ? "🔀" : "🎁"} <b>${esc(cur.an)}</b> ${cur.k === "swap" ? "盲换" : "抢"}【${esc((G.gifts[cur.g] || {}).d || "?")}】<br><small>在 ${esc(cur.hN)} 手上 · ${cur.nope % 2 ? `${esc(cur.turnN)} 要反挡吗？` : `${esc(cur.turnN)} 考虑中`} <b id="gLeft"></b></small></div>`)
+    : last ? `<div class="glive res" style="opacity:.85">${esc(last)}</div>` : `<div class="glive" style="opacity:.75">等第一个人出牌…</div>`;
+  const myQ = q.findIndex(x => x.an === av.name);
+  b.innerHTML = `<h3>${G.st === "done" ? "🎁 抢礼物结束" : "🎁 抢礼物时间！"}</h3>${live}
+    <p style="margin-top:6px">我手上：<b style="color:var(--gold-hi)">【${esc(hold ? hold.d : "没有")}】</b>${hold ? ` <small style="opacity:.7">${hold.n >= G.freeze ? "🧊 冻结" : `被抢 ${hold.n}/${G.freeze}`}</small>` : ""}</p>
+    ${G.st === "open" ? `<p style="font-size:12.5px;opacity:.8">${G.qn ? `排队 ${G.qn} 人${myQ >= 0 ? ` · 你排第 ${myQ + 1}` : ""}` : "还没人排队"}</p>
+    <div class="two">${(S.inv.grab || 0) ? `<button class="btn sm" id="gGrab">🎁 选一份来抢</button>` : ""}${(S.inv.swap || 0) ? `<button class="btn sm ghost" id="gSwap">🔀 盲换</button>` : ""}
+      <button class="btn sm ghost" id="gList">📋 全部礼物</button></div>` : `<button class="btn sm ghost" id="gList">📋 最后谁拿到什么</button>`}`;
+  if ($("gGrab")) $("gGrab").onclick = () => giftList(true);
+  if ($("gSwap")) $("gSwap").onclick = () => playFlow("swap");
+  $("gList").onclick = () => giftList(false);
+  if (cur && cur.st !== "show") { const tick = () => { const el = $("gLeft"); if (el) el.textContent = Math.max(0, Math.ceil((cur.end - Date.now()) / 1000)) + "s"; }; tick(); giftT = setInterval(tick, 500); }
+}
+function giftList(pickMode) {
+  if (pickMode !== undefined) giftList.pick = pickMode;
+  const G = S.G || {}, pk = giftList.pick && G.st === "open" && (S.inv.grab || 0) > 0, q = G.q || [];
+  const hot = id => q.filter(x => x.g === id).length;
+  const rows = Object.values(G.gifts || {}).sort((a, b) => hot(b.id) - hot(a.id) || b.n - a.n || a.d.localeCompare(b.d));
+  const fq = ($("glq") || {}).value || "";
+  ovl(`<h2>${pk ? "🎁 想抢哪一份？" : "📋 全部礼物"}</h2><p style="font-size:12.5px">抢的是「礼物」：轮到你时，它在谁手上就跟谁换。被抢 ${G.freeze || 3} 次就冻结 🧊</p>
+    <input id="glq" placeholder="搜礼物或名字" autocomplete="off" value="${esc(fq)}" style="margin-top:6px">
+    <div class="list" id="gll">${rows.filter(g => !fq || (g.d + g.hN + g.byN).toLowerCase().includes(fq.toLowerCase())).map(g => { const fz = g.n >= (G.freeze || 3), me = g.h === uid, h = hot(g.id);
+      return `<div class="it" ${pk && !fz && !me ? `data-g="${esc(g.id)}" style="cursor:pointer"` : `style="opacity:${fz ? .5 : 1}"`}><div class="ic">${fz ? "🧊" : me ? "🙋" : "🎁"}</div>
+        <div class="x"><b>【${esc(g.d)}】</b><p>在 ${me ? "你" : esc(g.hN)} 手上 · ${esc(g.byN)} 带来 · 被抢 ${g.n}/${G.freeze || 3}${h ? ` · 🔥${h} 人排队` : ""}</p></div>${pk && !fz && !me ? `<span class="ok" style="color:var(--gold-hi)">抢 ›</span>` : ""}</div>`; }).join("") || "<p>还没有礼物</p>"}</div>
+    <button class="btn sm ghost" id="glx">关闭</button>`, "giftlist");
+  $("glx").onclick = closeOvl;
+  $("glq").oninput = () => { const pos = $("glq").selectionStart; giftList(); const el = $("glq"); el.focus(); el.setSelectionRange(pos, pos); };
+  $("gll").querySelectorAll("[data-g]").forEach(x => x.onclick = () => { const g = (G.gifts || {})[x.dataset.g]; if (!g || !confirm(`排队抢【${g.d}】？\n轮到你时，它在谁手上就跟谁换`)) return; send({ t: "play", text: "grab:" + g.id }); closeOvl(); });
+}
+function giftCtl() {
+  const G = S.G || { st: "off", gifts: {} }, n = Object.keys(G.gifts || {}).length, q = G.q || [], cur = G.cur;
+  const step = (k, lab, on, cls = "ghost") => `<button class="btn sm ${cls}" data-gc="${k}" ${on ? "" : "disabled"}>${lab}</button>`;
+  ovl(`<h2>🎁 礼物环节控制</h2><p>状态：<b style="color:var(--gold-hi)">${{ off: "还没开始", reg: "登记中", assigned: "已分配交换", open: "抢礼物中", done: "结束了" }[G.st] || G.st}</b> · 已登记 ${n} 份</p>
+    <div style="display:grid;gap:8px;margin-top:10px">
+      ${step("reg", "① 📝 开放登记礼物", G.st === "off" || G.st === "done", G.st === "off" ? "" : "ghost")}
+      ${step("assign", "② 🎲 随机分配：谁的礼物交给谁", ["reg", "assigned"].includes(G.st) && n >= 2, G.st === "reg" ? "" : "ghost")}
+      ${step("open", "③ 🎁 开放抢礼物", ["reg", "assigned"].includes(G.st) && n >= 2, G.st === "assigned" ? "" : "ghost")}
+    </div>
+    ${G.st === "open" ? `<div style="text-align:left;font:700 14px 'Noto Serif SC';color:var(--gold-hi);margin:14px 0 4px">现在：${cur ? (cur.st === "show" ? esc(cur.res) : `${esc(cur.an)} ${cur.k === "swap" ? "盲换" : "抢"}【${esc((G.gifts[cur.g] || {}).d || "?")}】（${esc(cur.hN)}）`) : "空档"}</div>
+      <div class="list">${q.map((x, i) => `<div class="it"><div class="ic">${i + 1}</div><div class="x"><b>${esc(x.an)} ${x.k === "swap" ? "🔀 盲换" : `🎁 抢【${esc((G.gifts[x.g] || {}).d || "?")}】`}</b><p>${x.k === "swap" ? "轮到时随机选一份" : `现在在 ${esc((G.gifts[x.g] || {}).hN || "?")} 手上`}</p></div></div>`).join("") || "<p>还没人排队</p>"}${G.qn > q.length ? `<p>…还有 ${G.qn - q.length} 人</p>` : ""}</div>
+      <div class="two">${step("next", "▶ 下一场", q.length && !cur, "")}${step("skip", "⏭ 跳过第一个", q.length)}</div>
+      ${step("auto", G.manual ? "⚡ 改成自动一场接一场" : "✋ 改回主持人按「下一场」", true)}
+      ${step("end", "⏹ 结束抢礼物", true)}` : ""}
+    ${G.st !== "off" ? step("reset", "🗑 清空礼物环节（重来）", true) : ""}
+    <button class="btn sm ghost" id="gcb" style="margin-top:10px">← 返回</button>`, "gmgift");
+  $("gcb").onclick = gmSheet;
+  $("ovlBox").querySelectorAll("[data-gc]").forEach(x => x.onclick = () => { const k = x.dataset.gc;
+    if ((k === "end" || k === "reset" || k === "assign") && !confirm({ end: "结束抢礼物？", reset: "清空全部礼物资料？", assign: "随机分配交换对象？（重新按会重新分配）" }[k])) return;
+    send({ t: "gm", text: "gift:" + k }); navigator.vibrate?.(20); });
+}
 let duelT = 0;
 function renderDuel() {
   const D = S.duel; clearInterval(duelT);
@@ -534,7 +614,7 @@ function renderDuel() {
   if (D.turn) { navigator.vibrate?.([120, 60, 120]); sfx("alert"); } else if (D.st === "show") sfx(D.res.startsWith("🛡️") ? "hi5" : "win");
   const btn = { ok: D.live ? (D.me === "to" ? (D.kind === "drink" ? "🍷 接受，我喝！" : "👌 接受") : "👌 好") : "👌 算了", jsn: "🛡️ Just Say No", rev: "🔁 Reverse 弹回去" };
   const head = D.st === "show" ? `<div style="font-size:60px">${D.res.slice(0, 2)}</div><h2>${esc(D.res.slice(2))}</h2>`
-    : D.turn ? `<div style="font-size:60px">${D.kind === "drink" ? "🍷" : D.kind === "grab" ? "🎁" : "🔀"}</div><h2>${D.live ? `${esc(D.from)} 对你出了 ${DUEL_N[D.kind]}！` : `${esc(D.to)} 用 🛡️ 挡下了你的卡！`}</h2><p>${D.live ? "要挡吗？" : "要再用 🛡️ 反挡回去吗？"} <b id="dLeft"></b></p>`
+    : D.turn ? `<div style="font-size:60px">${D.kind === "drink" ? "🍷" : D.kind === "grab" ? "🎁" : "🔀"}</div><h2>${D.live ? (D.gd ? `${esc(D.from)} 要${D.kind === "swap" ? "盲换" : "抢"}你的【${esc(D.gd)}】！` : `${esc(D.from)} 对你出了 ${DUEL_N[D.kind]}！`) : `${esc(D.to)} 用 🛡️ 挡下了你的卡！`}</h2><p>${D.live ? "要挡吗？" : "要再用 🛡️ 反挡回去吗？"} <b id="dLeft"></b></p>`
     : `<div style="font-size:60px">⏳</div><h2>${D.live ? `等 ${esc(D.to)} 回应…` : `等 ${esc(D.from)} 回应…`}</h2><p>看大屏 👀 <b id="dLeft"></b></p>`;
   ovl(`${head}${D.turn ? `<div style="display:grid;gap:10px;margin-top:12px">${D.opts.map(o => `<button class="btn ${o === "ok" ? "ghost" : ""}" data-r="${o}" style="font-size:19px">${btn[o]}</button>`).join("")}</div>${!D.opts.includes("jsn") ? `<p style="font-size:12.5px;opacity:.7;margin-top:8px">你没有 🛡️ JSN${D.live && D.kind !== "swap" ? "，也没有 🔁 Reverse" : ""}</p>` : ""}` : D.st === "show" ? `<p>看大屏 👀</p>` : ""}`, "duel");
   $("ovlBox").querySelectorAll("[data-r]").forEach(x => x.onclick = () => { send({ t: "resp", text: x.dataset.r }); $("ovlBox").querySelectorAll("[data-r]").forEach(y => y.disabled = true); });
@@ -546,8 +626,8 @@ function renderDuel() {
 async function gmSheet() {
   ovl(`<h2>👑 GM 控制台</h2>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
-      <button class="btn sm" data-g="win:drink" style="background:#8C0E24;color:#fff">🍷 开喝酒卡时间</button><button class="btn sm" data-g="win:gift" style="background:#1E6B3F;color:#fff">🎁 开抢礼物时间</button>
-      <button class="btn sm ghost" data-g="win:off">⏹ 结束卡牌时间</button><button class="btn sm ghost" id="gRace">🛷 雪橇大赛控制 ›</button>
+      <button class="btn sm" data-g="win:drink" style="background:#8C0E24;color:#fff">🍷 开喝酒卡时间</button><button class="btn sm ghost" data-g="win:off">⏹ 结束喝酒卡时间</button>
+      <button class="btn sm ghost" id="gRace">🛷 雪橇大赛控制 ›</button><button class="btn sm" id="gGift" style="grid-column:1/-1;background:#1E6B3F;color:#fff">🎁 礼物环节：登记 / 交换 / 抢 ›</button>
       <button class="btn sm ghost" data-g="qr">📱 QR 开/关</button><button class="btn sm ghost" data-g="gather">🔥 全员到营火</button>
       <button class="btn sm ghost" data-g="santa">🎅 叫圣诞老人</button><button class="btn sm ghost" data-g="meteor">🌠 流星</button>
       <button class="btn sm ghost" data-g="botme" style="grid-column:1/-1">🤖 测试：叫一个测试小人对我出牌</button>
@@ -562,7 +642,7 @@ async function gmSheet() {
   $("ovlBox").querySelectorAll("[data-ts]").forEach(b => b.onclick = () => { const [tm, n] = b.dataset.ts.split(":"); const T = team(tm);
     if (!confirm(`${T.name}全队 ${+n > 0 ? "+" : ""}${n} 星光？`)) return; send({ t: "gm", text: `tstar:${tm}:${n}` }); navigator.vibrate?.(20); b.style.background = "rgba(233,195,106,.5)"; setTimeout(() => b.style.background = "", 800); });
   $("ovlBox").querySelectorAll("[data-g]").forEach(b => b.onclick = () => { if (b.dataset.g === "win:off" && !confirm("结束卡牌时间？")) return; send({ t: "gm", text: b.dataset.g }); navigator.vibrate?.(20); });
-  $("gRace").onclick = raceCtlSheet;
+  $("gRace").onclick = raceCtlSheet; $("gGift").onclick = giftCtl;
   const d = (await get(ref(db, `${base}/dir`))).val() || {};
   const rows = Object.entries(d).sort((a, b) => (a[1].b || 0) - (b[1].b || 0) || a[1].n.localeCompare(b[1].n));
   const draw = () => { const q = ($("gq") || {}).value?.trim().toLowerCase() || ""; if (!$("gl")) return;
