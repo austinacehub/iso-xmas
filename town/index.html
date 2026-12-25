@@ -27,11 +27,11 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 <div id="tools"><button id="bRace">🛷 雪橇大赛</button><button id="bQR">📱 QR</button><button id="bGather">🔥 全员到营火</button><button id="bSanta">🎅 叫圣诞老人</button><button id="bMeteor">🌠 流星</button><button id="bGM">👑 GM</button><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div><div id="gmP" hidden></div>
 <script src="/iso-xmas/vendor/qrcode.js"></script>
 <script type="module">
-import { drawAvatar, randomAv, code4 } from "./avatar.js?v=27";
-import { CARDS, card } from "./cards.js?v=27";
-import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=27";
-import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=27";
-import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=27";
+import { drawAvatar, randomAv, code4 } from "./avatar.js?v=28";
+import { CARDS, card } from "./cards.js?v=28";
+import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=28";
+import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=28";
+import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=28";
 
 const W = 1920, H = 1080, MAXPX = 1920;
 const cv = document.getElementById("cv"), g = cv.getContext("2d");
@@ -1041,7 +1041,9 @@ function giftCmd(a, p) {
   const now = now0();
   if (a === "reg") {
     GIFT.st = "reg"; ann = { text: "📝 在手机登记你带来的礼物！", t0: now }; log("📝 礼物登记开始");
-    for (const b of players.values()) if (b.bot && !GIFT.gifts[b.id]) GIFT.gifts[b.id] = { id: b.id, d: pick(BOT_GIFTS), byN: b.av.name, h: b.id, hN: b.av.name, n: 0 };
+    let bi = Object.keys(GIFT.gifts).filter(k => k.startsWith("bot")).length; // 测试小人的礼物名字不重复：公仔、公仔 2、公仔 3…
+    for (const b of players.values()) if (b.bot && !GIFT.gifts[b.id]) { const nm = BOT_GIFTS[bi % BOT_GIFTS.length] + (bi >= BOT_GIFTS.length ? " " + (Math.floor(bi / BOT_GIFTS.length) + 1) : ""); bi++;
+      GIFT.gifts[b.id] = { id: b.id, d: nm, byN: b.av.name, h: b.id, hN: b.av.name, n: 0 }; }
     for (const q of players.values()) if (!q.bot) { toast(q, "📝 礼物环节开始！在手机写下你带来的礼物"); buzz(q); }
   } else if (a === "assign") {
     const ids = Object.keys(GIFT.gifts).filter(id => players.has(id));
