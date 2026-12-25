@@ -27,11 +27,11 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 <div id="tools"><button id="bRace">🛷 雪橇大赛</button><button id="bQR">📱 QR</button><button id="bGather">🔥 全员到营火</button><button id="bSanta">🎅 叫圣诞老人</button><button id="bMeteor">🌠 流星</button><button id="bGM">👑 GM</button><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div><div id="gmP" hidden></div>
 <script src="/iso-xmas/vendor/qrcode.js"></script>
 <script type="module">
-import { drawAvatar, randomAv, code4 } from "./avatar.js?v=20";
-import { CARDS, card } from "./cards.js?v=20";
-import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=20";
-import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=20";
-import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=20";
+import { drawAvatar, randomAv, code4 } from "./avatar.js?v=21";
+import { CARDS, card } from "./cards.js?v=21";
+import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=21";
+import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=21";
+import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=21";
 
 const W = 1920, H = 1080, MAXPX = 1920;
 const cv = document.getElementById("cv"), g = cv.getContext("2d");
@@ -330,14 +330,16 @@ dbGet(ref(db, `town/${room}/o/_wall/sv`)).then(s => { const v = s.val(); if (v &
 });
 function packSv(p) {
   return { stars: p.stars, vch: p.vch, owned: [...p.owned], wear: p.wear, inv: p.inv, done: [...p.done], hist: [...(p.taskHist || [])], boxes: [...p.boxes], gm: !!p.gm,
-    meetN: p.meetN || 0, meets: p.meets, task: p.task ? { tgt: p.task.tgt, n: p.task.n, text: p.task.text, src: p.task.src } : null, x: Math.round(p.x), y: Math.round(p.y) };
+    meetN: p.meetN || 0, meets: p.meets, met: [...(p.metOk || [])], task: p.task ? { tgt: p.task.tgt, n: p.task.n, text: p.task.text, src: p.task.src } : null, x: Math.round(p.x), y: Math.round(p.y) };
 }
 function unpackSv(p, v) {
   p.stars = v.stars || 0; p.vch = v.vch || 0; p.owned = new Set(v.owned || []); p.wear = v.wear || {}; p.inv = v.inv || {}; p.done = new Set(v.done || []);
   p.taskHist = new Set(v.hist || []); p.boxes = new Set(v.boxes || []); p.gm = !!v.gm; p.meetN = v.meetN || 0; p.meets = v.meets || {};
   if (v.task) p.task = { ...v.task, at: now0() };
   if (v.x) { p.x = v.x; p.y = v.y; }
-  for (const k in p.meets) if (p.meets[k] && p.meets[k].ok) metPairs.set(meetKey(p, { id: k }), { ok: true, q: p.meets[k].q });
+  p.metOk = new Set(v.met || []);
+  for (const k in p.meets) if (p.meets[k] && p.meets[k].ok) p.metOk.add(k);
+  for (const k of p.metOk) metPairs.set(meetKey(p, { id: k }), { ok: true, q: (p.meets[k] || {}).q || "" });
 }
 function saveTick(now) {
   if (now - (saveTick.t || 0) < 4000) return; saveTick.t = now;
@@ -431,7 +433,7 @@ const inZone = z => [...players.values()].filter(p => p.zone === z && !p.ski);
 // ---------- 动作 ----------
 const ROAST_MS = 9000;
 // 每一站最多能拿几次星光（真人一晚在小镇最多约 80 分；雪橇大赛另外算）
-const CAP = { thank: 3, meet: 10 };
+const CAP = { thank: 3, meet: 99 }; // 相遇不设上限：认识越多人分数越多
 // 每个档口的星光只在第一次玩的时候给
 function award(p, key, n, msg) {
   if (!p.done.has(key)) { p.done.add(key); addStars(p, n, `${msg} +${n} 星光`); }
@@ -570,7 +572,7 @@ const TREE_CD = 10 * 60000, SANTA_CD = 8 * 60000;
 function taskTarget(p) {
   const hist = p.taskHist || (p.taskHist = new Set());
   const live = [...players.values()].filter(x => x !== p && !x.off && (p.bot ? x.bot : !x.bot) && !hist.has(x.id));
-  const fresh = live.filter(x => !(p.meets[x.id] && p.meets[x.id].ok));
+  const fresh = live.filter(x => !(p.metOk && p.metOk.has(x.id)) && !(p.meets[x.id] && p.meets[x.id].ok));
   return fresh.length ? pick(fresh) : live.length ? pick(live) : null;
 }
 function setTask(p, q, src) {
@@ -624,7 +626,7 @@ function confirmMeet(a, b, quiet) {
   if (!m) { m = { ok: false, q: pick(MEET_Q) }; metPairs.set(k, m); }
   m.ok = true;
   for (const [x, y] of [[a, b], [b, a]]) {
-    x.meets[y.id] = { n: y.av.name, av: y.av, q: m.q, ok: true, at: Date.now() }; trimMeets(x);
+    x.meets[y.id] = { n: y.av.name, av: y.av, q: m.q, ok: true, at: Date.now() }; (x.metOk || (x.metOk = new Set())).add(y.id); trimMeets(x);
     out(x, { meets: x.meets }); x.meetN = (x.meetN || 0) + 1;
     if (x.meetN <= CAP.meet) addStars(x, 3, `🤝 和 ${y.av.name} 真的见面了 +3 星光`); else toast(x, `🤝 和 ${y.av.name} 见面了 ✓（相遇星光已满 ${CAP.meet} 人）`); buzz(x); x.hop = now0();
   }
@@ -867,6 +869,7 @@ function clearBots() {
     for (const k of Object.keys(p.meets)) if (k.startsWith("bot")) { delete p.meets[k]; ch = true; }
     if (ch) out(p, { meets: p.meets });
     if (p.taskHist) for (const k of [...p.taskHist]) if (k.startsWith("bot")) p.taskHist.delete(k);
+    if (p.metOk) for (const k of [...p.metOk]) if (k.startsWith("bot")) p.metOk.delete(k);
     if (p.task && p.task.tgt.startsWith("bot")) { p.task = null; p.treeAt = p.santaAt = -1e9; out(p, { task: null }); }
   }
   for (const k of [...metPairs.keys()]) if (/(^|\|)bot\d/.test(k)) metPairs.delete(k);
@@ -1257,7 +1260,11 @@ function update(now) {
         if (e < 1) { const k = 1 / (e || .01); p.x = FIRE.x + ex * k * RX; p.y = cy + ey * k * RY; } }
     }
     boxTick(p);
-    if (p.wear.aura && p.moving && now - (p.stepAt || 0) > 140 && fx.length < 380) { p.stepAt = now; fx.push({ x: p.x + (Math.random() - .5) * 10, y: p.y, vx: 0, vy: 0, g: 0, life: 1.6, c: `hsl(${(now / 20) % 360},100%,78%)`, s: 2.6 }); }
+    if (p.wear.aura === "aurora" && p.moving && now - (p.stepAt || 0) > 140 && fx.length < 380) { p.stepAt = now; fx.push({ x: p.x + (Math.random() - .5) * 10, y: p.y, vx: 0, vy: 0, g: 0, life: 1.6, c: `hsl(${(now / 20) % 360},100%,78%)`, s: 2.6 }); }
+    if (p.wear.aura === "comet" && p.moving && now - (p.stepAt || 0) > 45 && fx.length < 380) { // 金色流星尾巴：在身后拉出一条
+      p.stepAt = now; const sd = dep(p.y);
+      fx.push({ x: p.x - p.f * 10 * sd + (Math.random() - .5) * 6, y: p.y - (18 + Math.random() * 26) * sd, vx: -p.f * (30 + Math.random() * 40), vy: (Math.random() - .5) * 10, g: 0, life: 1.1, c: pick(["#FFE27A", "#FFF6D0", "#FFB347"]), s: 3.4 });
+    }
     if (p.wear.pet) { if (!p.pet) p.pet = { x: p.x, y: p.y }; const tx = p.x - 36 * p.f, ty = p.y + 4; p.pet.x += (tx - p.pet.x) * Math.min(1, dt * 4); p.pet.y += (ty - p.pet.y) * Math.min(1, dt * 4); }
     const z = zoneAt(p.x, p.y);
     if (z !== p.zone) { p.zone = z; if (p.roast && z !== "fire") p.roast = null; sendZone(p); }

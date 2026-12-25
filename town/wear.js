@@ -15,7 +15,11 @@ export const WEAR = [
   { id: "angel", cat: "wing", name: "大天使翅膀", icon: "👼", hidden: true, desc: "金边大翅膀，会拍动、会掉羽毛" },
   { id: "flydeer", cat: "pet", name: "飞天小驯鹿", icon: "🦌", hidden: true, desc: "在你头顶飞，红鼻子发光，拖着星尘" },
   { id: "penguin", cat: "pet", name: "圣诞小企鹅", icon: "🐧", hidden: true, desc: "戴圣诞帽、围围巾，摇摇摆摆跟着你" },
-  { id: "aurora", cat: "aura", name: "极光星芒", icon: "🌌", hidden: true, desc: "全身极光，走到哪里都留下星星脚印" }
+  { id: "aurora", cat: "aura", name: "极光星芒", icon: "🌌", hidden: true, desc: "全身极光，走到哪里都留下星星脚印" },
+  { id: "icewing", cat: "wing", name: "冰晶翅膀", icon: "❄️", hidden: true, desc: "半透明冰蓝翅膀，一直飘雪花" },
+  { id: "phoenix", cat: "wing", name: "凤凰火翼", icon: "🔥", hidden: true, desc: "红金色火焰翅膀，会冒火星" },
+  { id: "cherub", cat: "pet", name: "飞天小天使", icon: "👼", hidden: true, desc: "戴光环的小天使在你身边飞" },
+  { id: "comet", cat: "aura", name: "流星拖尾", icon: "☄️", hidden: true, desc: "走路时身后拖着一条金色流星尾巴" }
 ];
 export const wearItem = id => WEAR.find(w => w.id === id);
 export const CATS = { hat: "帽子", glow: "会发光的", hand: "拿在手上", wing: "翅膀", pet: "宠物跟班", aura: "全身光芒" };
@@ -24,6 +28,10 @@ const head = (y, s, sit) => y - (47 - (sit ? 7 : 0)) * s;
 
 // 画在小人「后面」的：翅膀、星星的后半圈
 export function drawWearBack(g, x, y, s, w, t, f, sit) {
+  if (w.aura === "comet") {
+    const cy = y - (26 - (sit ? 7 : 0)) * s, gr = g.createRadialGradient(x, cy, 2 * s, x, cy, 36 * s);
+    gr.addColorStop(0, "rgba(255,226,140,.45)"); gr.addColorStop(1, "rgba(255,200,90,0)"); g.fillStyle = gr; g.beginPath(); g.ellipse(x, cy, 30 * s, 44 * s, 0, 0, 7); g.fill();
+  }
   if (w.aura === "aurora") {
     const cy = y - (30 - (sit ? 7 : 0)) * s;
     g.save(); g.globalCompositeOperation = "lighter";
@@ -34,17 +42,20 @@ export function drawWearBack(g, x, y, s, w, t, f, sit) {
     }
     g.restore();
   }
-  if (w.wing === "angel") {
-    const by = y - (30 - (sit ? 7 : 0)) * s, flap = Math.sin(t * 3.2) * .16;
+  const WP = { angel: { a: "#FFFFFF", b: "#FFF6DD", e: "rgba(201,146,46,.85)", gl: "rgba(255,225,140,.9)" },
+    icewing: { a: "rgba(225,246,255,.82)", b: "rgba(170,225,255,.7)", e: "rgba(90,170,230,.9)", gl: "rgba(140,215,255,.95)" },
+    phoenix: { a: "#FFC24A", b: "#F0532A", e: "rgba(160,20,10,.85)", gl: "rgba(255,120,40,.95)" } }[w.wing];
+  if (WP) {
+    const by = y - (30 - (sit ? 7 : 0)) * s, flap = Math.sin(t * (w.wing === "phoenix" ? 4.2 : 3.2)) * .16;
     for (const d of [-1, 1]) {
       g.save(); g.translate(x + d * 5 * s, by); g.rotate(d * (-.1 + flap)); g.scale(d, 1);
-      g.shadowColor = "rgba(255,225,140,.9)"; g.shadowBlur = 10 * s;
+      g.shadowColor = WP.gl; g.shadowBlur = 10 * s;
       // 长飞羽：扇形展开 7 根
       for (let i = 6; i >= 0; i--) {
         const a = -.95 + i * .2, L = (58 - i * 3) * s, cx = Math.cos(a) * L * .5, cy = Math.sin(a) * L * .5;
         g.save(); g.translate(cx, cy); g.rotate(a);
-        g.fillStyle = i % 2 ? "#FFFFFF" : "#FFF6DD"; g.beginPath(); g.ellipse(0, 0, L * .55, 5.2 * s, 0, 0, 7); g.fill();
-        g.shadowBlur = 0; g.strokeStyle = "rgba(201,146,46,.85)"; g.lineWidth = 1.1 * s; g.stroke();
+        g.fillStyle = i % 2 ? WP.a : WP.b; g.beginPath(); g.ellipse(0, 0, L * .55, 5.2 * s, 0, 0, 7); g.fill();
+        g.shadowBlur = 0; g.strokeStyle = WP.e; g.lineWidth = 1.1 * s; g.stroke();
         g.beginPath(); g.moveTo(-L * .45, 0); g.lineTo(L * .45, 0); g.strokeStyle = "rgba(201,146,46,.4)"; g.stroke();
         g.restore();
       }
@@ -52,13 +63,15 @@ export function drawWearBack(g, x, y, s, w, t, f, sit) {
       for (let i = 0; i < 4; i++) {
         const a = -.7 + i * .3, cx = Math.cos(a) * 14 * s, cy = Math.sin(a) * 14 * s;
         g.save(); g.translate(cx, cy); g.rotate(a); g.shadowBlur = 0;
-        g.fillStyle = "#FFFFFF"; g.beginPath(); g.ellipse(0, 0, 12 * s, 6 * s, 0, 0, 7); g.fill();
-        g.strokeStyle = "rgba(201,146,46,.7)"; g.lineWidth = 1 * s; g.stroke(); g.restore();
+        g.fillStyle = WP.a; g.beginPath(); g.ellipse(0, 0, 12 * s, 6 * s, 0, 0, 7); g.fill();
+        g.strokeStyle = WP.e; g.lineWidth = 1 * s; g.stroke(); g.restore();
       }
       g.restore();
     }
+    if (w.wing === "icewing") for (let i = 0; i < 5; i++) { const k = (t * .4 + i / 5) % 1; g.fillStyle = `rgba(235,250,255,${1 - k})`; star(g, x + Math.sin(t + i * 1.7) * 40 * s, by - 20 * s + k * 60 * s, (2.4 - k) * s); }
+    if (w.wing === "phoenix") for (let i = 0; i < 6; i++) { const k = (t * .9 + i / 6) % 1; g.fillStyle = `rgba(255,${150 + 80 * (1 - k) | 0},60,${1 - k})`; g.beginPath(); g.arc(x + Math.sin(t * 3 + i * 2.1) * 34 * s, by - k * 50 * s, (2.2 - k * 1.4) * s, 0, 7); g.fill(); }
     // 掉落的金色羽毛
-    for (let i = 0; i < 3; i++) { const k = (t * .5 + i / 3) % 1; g.fillStyle = `rgba(255,236,170,${1 - k})`; g.beginPath(); g.ellipse(x + Math.sin(t * 2 + i * 2) * 26 * s, by + k * 40 * s, 3 * s, 1.4 * s, Math.sin(t * 3 + i), 0, 7); g.fill(); }
+    if (w.wing === "angel") for (let i = 0; i < 3; i++) { const k = (t * .5 + i / 3) % 1; g.fillStyle = `rgba(255,236,170,${1 - k})`; g.beginPath(); g.ellipse(x + Math.sin(t * 2 + i * 2) * 26 * s, by + k * 40 * s, 3 * s, 1.4 * s, Math.sin(t * 3 + i), 0, 7); g.fill(); }
   }
   if (w.glow === "wings") {
     const by = y - (28 - (sit ? 7 : 0)) * s, flap = Math.sin(t * 6) * .18;
@@ -149,8 +162,25 @@ function star(g, x, y, r) { g.beginPath(); for (let i = 0; i < 10; i++) { const 
 
 // 宠物跟班（小驯鹿 / 小雪人），(x, y) = 脚底
 export function drawPet(g, x, y, kind, t, f, moving) {
-  if ((kind === "flydeer" || kind === "penguin") && !drawPet.big) { // 隐藏款宠物放大 1.5 倍，更显眼
+  if ((kind === "flydeer" || kind === "penguin" || kind === "cherub") && !drawPet.big) { // 隐藏款宠物放大 1.5 倍，更显眼
     drawPet.big = true; g.save(); g.translate(x, y); g.scale(1.5, 1.5); drawPet(g, 0, 0, kind, t, f, moving); g.restore(); drawPet.big = false; return;
+  }
+  if (kind === "cherub") {
+    const fy = y - 56 + Math.sin(t * 2.2) * 5, fl = Math.sin(t * 14) * .35;
+    g.fillStyle = "rgba(40,0,10,.16)"; g.beginPath(); g.ellipse(x, y + 1, 7, 2.2, 0, 0, 7); g.fill();
+    g.save(); g.translate(x, fy);
+    for (const d of [-1, 1]) { g.save(); g.scale(d, 1); g.rotate(-.3 + fl); g.fillStyle = "#FFFFFF"; g.strokeStyle = "rgba(201,146,46,.8)"; g.lineWidth = .8;
+      g.beginPath(); g.ellipse(9, -3, 8, 4.5, -.5, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.ellipse(7, 2, 6, 3.4, -.2, 0, 7); g.fill(); g.stroke(); g.restore(); }
+    g.fillStyle = "#FFFFFF"; g.beginPath(); g.moveTo(-6, -1); g.quadraticCurveTo(0, -4, 6, -1); g.lineTo(7, 9); g.quadraticCurveTo(0, 12, -7, 9); g.closePath(); g.fill(); // 白袍
+    g.strokeStyle = "rgba(201,146,46,.6)"; g.lineWidth = .8; g.stroke();
+    g.fillStyle = "#FFD9B8"; g.beginPath(); g.arc(0, -8, 6, 0, 7); g.fill(); // 头
+    g.fillStyle = "#E9B94A"; for (const [cx, cy] of [[-4, -12], [0, -14], [4, -12], [-5, -8], [5, -8]]) { g.beginPath(); g.arc(cx, cy, 2.4, 0, 7); g.fill(); } // 卷发
+    g.fillStyle = "#3A1A14"; g.beginPath(); g.arc(-2 + f, -7.5, .9, 0, 7); g.arc(2 + f, -7.5, .9, 0, 7); g.fill();
+    g.fillStyle = "rgba(255,120,120,.5)"; g.beginPath(); g.arc(-3.5 + f, -5.5, 1.3, 0, 7); g.arc(3.5 + f, -5.5, 1.3, 0, 7); g.fill();
+    g.strokeStyle = "#FFD966"; g.lineWidth = 1.6; g.shadowColor = "rgba(255,220,120,.9)"; g.shadowBlur = 8; g.beginPath(); g.ellipse(0, -18 + Math.sin(t * 3) * .8, 6, 2, 0, 0, 7); g.stroke(); // 光环
+    g.restore();
+    for (let i = 0; i < 3; i++) { const k = (t * .7 + i / 3) % 1; g.fillStyle = `rgba(255,240,190,${1 - k})`; star(g, x - f * (6 + k * 18), fy + 4 + k * 10, 1.8 - k); }
+    return;
   }
   if (kind === "flydeer") {
     const fy = y - 58 + Math.sin(t * 2.6) * 6;
