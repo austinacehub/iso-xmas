@@ -27,11 +27,11 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 <div id="tools"><button id="bRace">🛷 雪橇大赛</button><button id="bQR">📱 QR</button><button id="bGather">🔥 全员到营火</button><button id="bSanta">🎅 叫圣诞老人</button><button id="bMeteor">🌠 流星</button><button id="bGM">👑 GM</button><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div><div id="gmP" hidden></div>
 <script src="/iso-xmas/vendor/qrcode.js"></script>
 <script type="module">
-import { drawAvatar, randomAv, code4 } from "./avatar.js?v=23";
-import { CARDS, card } from "./cards.js?v=23";
-import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=23";
-import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=23";
-import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=23";
+import { drawAvatar, randomAv, code4 } from "./avatar.js?v=24";
+import { CARDS, card } from "./cards.js?v=24";
+import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=24";
+import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=24";
+import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=24";
 
 const W = 1920, H = 1080, MAXPX = 1920;
 const cv = document.getElementById("cv"), g = cv.getContext("2d");

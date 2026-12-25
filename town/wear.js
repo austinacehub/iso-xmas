@@ -27,66 +27,68 @@ export const CATS = { hat: "帽子", glow: "会发光的", hand: "拿在手上",
 const head = (y, s, sit) => y - (47 - (sit ? 7 : 0)) * s;
 
 // 画在小人「后面」的：翅膀、星星的后半圈
+// ---------- 效能：光晕、翅膀先画成图片存起来，每一帧只贴图（40 人都穿隐藏款也不卡）----------
+const GLOW = new Map();
+function glowC(col) {
+  let c = GLOW.get(col);
+  if (!c) { c = document.createElement("canvas"); c.width = c.height = 96; const x = c.getContext("2d"), gr = x.createRadialGradient(48, 48, 1, 48, 48, 48);
+    gr.addColorStop(0, col); gr.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = gr; x.fillRect(0, 0, 96, 96); GLOW.set(col, c); }
+  return c;
+}
+function blob(g, col, cx, cy, rx, ry, a = 1) { g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha *= a; g.drawImage(glowC(col), cx - rx, cy - ry, rx * 2, ry * 2); g.restore(); }
+const hueQ = h => Math.round(((h % 360) + 360) % 360 / 30) * 30;
+const WK = 1.5, WOX = 110, WOY = 100, WF = 16, WINGS = new Map();
+function wingFrame(type, WP, fi) {
+  const key = type + fi; let c = WINGS.get(key); if (c) return c;
+  c = document.createElement("canvas"); c.width = 220 * WK; c.height = 160 * WK; const g = c.getContext("2d");
+  const s = WK * 1.4, x = WOX * WK, by = WOY * WK, flap = Math.sin(fi / WF * Math.PI * 2) * .2;
+  for (const d of [-1, 1]) {
+    g.save(); g.translate(x + d * 5 * s, by); g.rotate(d * (-.1 + flap)); g.scale(d, 1);
+    g.shadowColor = WP.gl; g.shadowBlur = 10 * s;
+    for (let i = 6; i >= 0; i--) { // 长飞羽：扇形展开 7 根
+      const a = -.95 + i * .2, L = (58 - i * 3) * s, cx = Math.cos(a) * L * .5, cy = Math.sin(a) * L * .5;
+      g.save(); g.translate(cx, cy); g.rotate(a);
+      g.fillStyle = i % 2 ? WP.a : WP.b; g.beginPath(); g.ellipse(0, 0, L * .55, 5.2 * s, 0, 0, 7); g.fill();
+      g.shadowBlur = 0; g.strokeStyle = WP.e; g.lineWidth = 1.1 * s; g.stroke();
+      g.beginPath(); g.moveTo(-L * .45, 0); g.lineTo(L * .45, 0); g.strokeStyle = "rgba(201,146,46,.4)"; g.stroke();
+      g.restore();
+    }
+    for (let i = 0; i < 4; i++) { // 覆羽
+      const a = -.7 + i * .3, cx = Math.cos(a) * 14 * s, cy = Math.sin(a) * 14 * s;
+      g.save(); g.translate(cx, cy); g.rotate(a); g.shadowBlur = 0;
+      g.fillStyle = WP.a; g.beginPath(); g.ellipse(0, 0, 12 * s, 6 * s, 0, 0, 7); g.fill();
+      g.strokeStyle = WP.e; g.lineWidth = 1 * s; g.stroke(); g.restore();
+    }
+    g.restore();
+  }
+  WINGS.set(key, c); return c;
+}
 const HID = new Set(["angel", "flydeer", "penguin", "aurora", "icewing", "phoenix", "cherub", "comet"]);
 export function drawWearBack(g, x, y, s, w, t, f, sit) {
   if (Object.values(w || {}).some(id => HID.has(id))) { // 隐藏款主人：脚下一圈金色光环 + 环绕星星
-    g.save(); g.globalCompositeOperation = "lighter";
-    const pr = 1 + Math.sin(t * 3) * .08, gr = g.createRadialGradient(x, y, 2 * s, x, y, 34 * s * pr);
-    gr.addColorStop(0, "rgba(255,226,122,.55)"); gr.addColorStop(1, "rgba(255,200,80,0)"); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, 34 * s * pr, 11 * s * pr, 0, 0, 7); g.fill();
+    const pr = 1 + Math.sin(t * 3) * .08; blob(g, "rgba(255,226,122,.6)", x, y, 36 * s * pr, 12 * s * pr);
+    g.save();
     g.strokeStyle = "rgba(255,236,170,.8)"; g.lineWidth = 1.4 * s; g.beginPath(); g.ellipse(x, y, 24 * s, 7.5 * s, 0, 0, 7); g.stroke();
     for (let i = 0; i < 5; i++) { const a = t * 1.8 + i * 1.257; g.fillStyle = "rgba(255,246,200,.95)"; star(g, x + Math.cos(a) * 24 * s, y + Math.sin(a) * 7.5 * s, 2.2 * s); }
     g.restore();
   }
   if (w.aura === "comet") {
-    const cy = y - (26 - (sit ? 7 : 0)) * s, gr = g.createRadialGradient(x, cy, 2 * s, x, cy, 36 * s);
-    gr.addColorStop(0, "rgba(255,226,140,.6)"); gr.addColorStop(1, "rgba(255,200,90,0)"); g.save(); g.globalCompositeOperation = "lighter"; g.fillStyle = gr; g.beginPath(); g.ellipse(x, cy, 40 * s, 56 * s, 0, 0, 7); g.fill(); g.restore();
+    const cy = y - (26 - (sit ? 7 : 0)) * s; blob(g, "rgba(255,226,140,.6)", x, cy, 40 * s, 56 * s);
     for (let i = 0; i < 6; i++) { const k = (t * 1.2 + i / 6) % 1; g.fillStyle = `rgba(255,236,160,${1 - k})`; star(g, x - f * (10 + k * 60) * s, cy - 10 * s + Math.sin(t * 4 + i) * 12 * s, (3.4 - k * 2) * s); }
   }
   if (w.aura === "aurora") {
-    const cy = y - (30 - (sit ? 7 : 0)) * s;
-    { const lp = g.createLinearGradient(0, y - 130 * s, 0, y); lp.addColorStop(0, "rgba(255,255,255,0)"); lp.addColorStop(1, `hsla(${(t * 50) % 360},100%,75%,.35)`);
-      g.save(); g.globalCompositeOperation = "lighter"; g.fillStyle = lp; g.fillRect(x - 20 * s, y - 130 * s, 40 * s, 130 * s); g.restore(); } // 一道光柱
-    g.save(); g.globalCompositeOperation = "lighter";
-    for (let i = 0; i < 3; i++) {
-      const hue = (t * 40 + i * 60) % 360, gr = g.createRadialGradient(x, cy, 4 * s, x, cy, (40 + i * 6) * s);
-      gr.addColorStop(0, `hsla(${hue},90%,70%,.5)`); gr.addColorStop(1, `hsla(${hue},90%,60%,0)`);
-      g.fillStyle = gr; g.beginPath(); g.ellipse(x + Math.sin(t * 1.5 + i) * 4 * s, cy, (34 + i * 5) * s, (52 + i * 4) * s, 0, 0, 7); g.fill();
-    }
-    g.restore();
+    const cy = y - (30 - (sit ? 7 : 0)) * s, hp = hueQ(t * 50);
+    blob(g, `hsla(${hp},100%,75%,.5)`, x, y - 60 * s, 18 * s, 75 * s, .9); // 一道光柱
+    for (let i = 0; i < 3; i++) blob(g, `hsla(${hueQ(t * 40 + i * 60)},90%,68%,.55)`, x + Math.sin(t * 1.5 + i) * 4 * s, cy, (38 + i * 5) * s, (56 + i * 4) * s);
   }
   const WP = { angel: { a: "#FFFFFF", b: "#FFF6DD", e: "rgba(201,146,46,.85)", gl: "rgba(255,225,140,.9)" },
     icewing: { a: "rgba(225,246,255,.82)", b: "rgba(170,225,255,.7)", e: "rgba(90,170,230,.9)", gl: "rgba(140,215,255,.95)" },
     phoenix: { a: "#FFC24A", b: "#F0532A", e: "rgba(160,20,10,.85)", gl: "rgba(255,120,40,.95)" } }[w.wing];
   if (WP) {
     const by = y - (30 - (sit ? 7 : 0)) * s, flap = Math.sin(t * (w.wing === "phoenix" ? 4.2 : 3.2)) * .2;
-    { // 翅膀后面一团会呼吸的光
-      const pr = 1 + Math.sin(t * 2.4) * .12, gr = g.createRadialGradient(x, by - 8 * s, 4 * s, x, by - 8 * s, 80 * s * pr);
-      gr.addColorStop(0, WP.gl); gr.addColorStop(1, "rgba(255,255,255,0)"); g.save(); g.globalAlpha = .55; g.globalCompositeOperation = "lighter";
-      g.fillStyle = gr; g.beginPath(); g.ellipse(x, by - 8 * s, 82 * s * pr, 56 * s * pr, 0, 0, 7); g.fill(); g.restore();
-    }
-    g.save(); g.translate(x, by); g.scale(1.4, 1.4); g.translate(-x, -by); // 翅膀放大 1.4 倍
-    for (const d of [-1, 1]) {
-      g.save(); g.translate(x + d * 5 * s, by); g.rotate(d * (-.1 + flap)); g.scale(d, 1);
-      g.shadowColor = WP.gl; g.shadowBlur = 10 * s;
-      // 长飞羽：扇形展开 7 根
-      for (let i = 6; i >= 0; i--) {
-        const a = -.95 + i * .2, L = (58 - i * 3) * s, cx = Math.cos(a) * L * .5, cy = Math.sin(a) * L * .5;
-        g.save(); g.translate(cx, cy); g.rotate(a);
-        g.fillStyle = i % 2 ? WP.a : WP.b; g.beginPath(); g.ellipse(0, 0, L * .55, 5.2 * s, 0, 0, 7); g.fill();
-        g.shadowBlur = 0; g.strokeStyle = WP.e; g.lineWidth = 1.1 * s; g.stroke();
-        g.beginPath(); g.moveTo(-L * .45, 0); g.lineTo(L * .45, 0); g.strokeStyle = "rgba(201,146,46,.4)"; g.stroke();
-        g.restore();
-      }
-      // 覆羽：靠身体的小羽毛
-      for (let i = 0; i < 4; i++) {
-        const a = -.7 + i * .3, cx = Math.cos(a) * 14 * s, cy = Math.sin(a) * 14 * s;
-        g.save(); g.translate(cx, cy); g.rotate(a); g.shadowBlur = 0;
-        g.fillStyle = WP.a; g.beginPath(); g.ellipse(0, 0, 12 * s, 6 * s, 0, 0, 7); g.fill();
-        g.strokeStyle = WP.e; g.lineWidth = 1 * s; g.stroke(); g.restore();
-      }
-      g.restore();
-    }
-    g.restore();
+    const pr = 1 + Math.sin(t * 2.4) * .12; blob(g, WP.gl, x, by - 8 * s, 84 * s * pr, 58 * s * pr, .55); // 翅膀后面一团会呼吸的光
+    const rate = w.wing === "phoenix" ? 4.2 : 3.2, fi = Math.floor(((t * rate / (Math.PI * 2)) % 1 + 1) % 1 * WF) % WF, wc = wingFrame(w.wing, WP, fi);
+    g.drawImage(wc, x - WOX * s, by - WOY * s, wc.width * s / WK, wc.height * s / WK);
     if (w.wing === "icewing") for (let i = 0; i < 10; i++) { const k = (t * .4 + i / 5) % 1; g.fillStyle = `rgba(235,250,255,${1 - k})`; star(g, x + Math.sin(t + i * 1.7) * 62 * s, by - 34 * s + k * 80 * s, (3.4 - k * 1.4) * s); }
     if (w.wing === "phoenix") for (let i = 0; i < 12; i++) { const k = (t * .9 + i / 12) % 1; g.fillStyle = `rgba(255,${150 + 80 * (1 - k) | 0},60,${1 - k})`; g.beginPath(); g.arc(x + Math.sin(t * 3 + i * 2.1) * 56 * s, by + 10 * s - k * 80 * s, (3.2 - k * 2) * s, 0, 7); g.fill(); }
     // 掉落的金色羽毛
@@ -118,7 +120,8 @@ export function drawWearFront(g, x, y, s, w, t, f, sit, handBusy) {
   }
   if (w.hat === "halo" || w.glow === "halo") {
     const yy = hy - 24 * s + Math.sin(t * 2.5) * 1.5 * s;
-    g.save(); g.shadowColor = "rgba(255,220,120,.95)"; g.shadowBlur = 12 * s; g.strokeStyle = "#FFE27A"; g.lineWidth = 3 * s;
+    blob(g, "rgba(255,220,120,.8)", x, yy, 20 * s, 9 * s);
+    g.save(); g.strokeStyle = "#FFE27A"; g.lineWidth = 3 * s;
     g.beginPath(); g.ellipse(x, yy, 13 * s, 4 * s, 0, 0, 7); g.stroke(); g.restore();
   }
   if (w.glow === "orbit") orbit(g, x, y, s, t, sit, false);
@@ -134,7 +137,8 @@ export function drawWearFront(g, x, y, s, w, t, f, sit, handBusy) {
     g.fillStyle = "#FFE27A"; star(g, x, hy - 46 * s, 5 * s);
     for (const [dx, dy, c] of [[-6, -16, "#FF6B6B"], [5, -24, "#FFD27A"], [-2, -32, "#9BE7A8"]]) { g.fillStyle = c; g.beginPath(); g.arc(x + dx * s, hy + dy * s, 1.8 * s, 0, 7); g.fill(); }
   } else if (w.hat === "snowcrown") {
-    g.save(); g.shadowColor = "rgba(160,220,255,.95)"; g.shadowBlur = 12 * s;
+    blob(g, "rgba(160,220,255,.7)", x, hy - 24 * s, 22 * s, 16 * s);
+    g.save();
     const gr = g.createLinearGradient(0, hy - 34 * s, 0, hy - 10 * s); gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(1, "#8CCBFF");
     g.fillStyle = gr; g.beginPath(); g.moveTo(x - 14 * s, hy - 10 * s);
     for (let i = 0; i <= 6; i++) { const xx = x - 14 * s + i * 28 / 6 * s, top = i % 2 ? hy - 22 * s : hy - (i === 3 ? 38 : 31) * s; g.lineTo(xx, top); }
@@ -160,7 +164,8 @@ export function drawWearFront(g, x, y, s, w, t, f, sit, handBusy) {
     g.beginPath(); g.ellipse(hx - 3 * s, hy2 - 16 * s, 3.5 * s, 2.2 * s, -.5, 0, 7); g.ellipse(hx + 3 * s, hy2 - 16 * s, 3.5 * s, 2.2 * s, .5, 0, 7); g.fill();
   } else if (w.hand === "starwand") {
     g.strokeStyle = "#E9C36A"; g.lineWidth = 2.2 * s; g.lineCap = "round"; g.beginPath(); g.moveTo(hx, hy2 + 2 * s); g.lineTo(hx + 8 * s * f, hy2 - 20 * s); g.stroke();
-    g.save(); g.shadowColor = "rgba(255,230,120,1)"; g.shadowBlur = 14 * s; g.fillStyle = "#FFE27A"; star(g, hx + 9 * s * f, hy2 - 24 * s, 6.5 * s); g.restore();
+    blob(g, "rgba(255,230,120,.9)", hx + 9 * s * f, hy2 - 24 * s, 14 * s, 14 * s);
+    g.save(); g.fillStyle = "#FFE27A"; star(g, hx + 9 * s * f, hy2 - 24 * s, 6.5 * s); g.restore();
     for (let i = 0; i < 3; i++) { const a = t * 3 + i * 2.1, r = (8 + (t * 20 + i * 7) % 10) * s; g.fillStyle = `rgba(255,240,180,${.9 - ((t * 20 + i * 7) % 10) / 12})`; g.fillRect(hx + 9 * s * f + Math.cos(a) * r, hy2 - 24 * s + Math.sin(a) * r, 2 * s, 2 * s); }
   } else if (w.hand === "cocoamug") {
     g.fillStyle = "#C8102E"; g.beginPath(); g.roundRect(hx - 6 * s, hy2 - 14 * s, 12 * s, 13 * s, 2.5 * s); g.fill();
@@ -203,9 +208,8 @@ function star(g, x, y, r) { g.beginPath(); for (let i = 0; i < 10; i++) { const 
 // 宠物跟班（小驯鹿 / 小雪人），(x, y) = 脚底
 export function drawPet(g, x, y, kind, t, f, moving) {
   if ((kind === "flydeer" || kind === "penguin" || kind === "cherub") && !drawPet.big) { // 隐藏款宠物放大 1.5 倍，更显眼
-    const py = y - (kind === "penguin" ? 24 : 100), pr = 1 + Math.sin(t * 3) * .1, gl = g.createRadialGradient(x, py, 2, x, py, 46 * pr);
-    gl.addColorStop(0, kind === "penguin" ? "rgba(170,220,255,.55)" : "rgba(255,226,140,.6)"); gl.addColorStop(1, "rgba(255,255,255,0)");
-    g.save(); g.globalCompositeOperation = "lighter"; g.fillStyle = gl; g.beginPath(); g.arc(x, py, 46 * pr, 0, 7); g.fill(); g.restore();
+    const py = y - (kind === "penguin" ? 24 : 100), pr = 1 + Math.sin(t * 3) * .1;
+    blob(g, kind === "penguin" ? "rgba(170,220,255,.6)" : "rgba(255,226,140,.65)", x, py, 46 * pr, 46 * pr);
     for (let i = 0; i < 4; i++) { const a = t * 2.4 + i * 1.57; g.fillStyle = "rgba(255,246,210,.95)"; star(g, x + Math.cos(a) * 34, py + Math.sin(a) * 14, 2.4); }
     drawPet.big = true; g.save(); g.translate(x, y); g.scale(1.85, 1.85); drawPet(g, 0, 0, kind, t, f, moving); g.restore(); drawPet.big = false; return;
   }
@@ -221,7 +225,7 @@ export function drawPet(g, x, y, kind, t, f, moving) {
     g.fillStyle = "#E9B94A"; for (const [cx, cy] of [[-4, -12], [0, -14], [4, -12], [-5, -8], [5, -8]]) { g.beginPath(); g.arc(cx, cy, 2.4, 0, 7); g.fill(); } // 卷发
     g.fillStyle = "#3A1A14"; g.beginPath(); g.arc(-2 + f, -7.5, .9, 0, 7); g.arc(2 + f, -7.5, .9, 0, 7); g.fill();
     g.fillStyle = "rgba(255,120,120,.5)"; g.beginPath(); g.arc(-3.5 + f, -5.5, 1.3, 0, 7); g.arc(3.5 + f, -5.5, 1.3, 0, 7); g.fill();
-    g.strokeStyle = "#FFD966"; g.lineWidth = 1.6; g.shadowColor = "rgba(255,220,120,.9)"; g.shadowBlur = 8; g.beginPath(); g.ellipse(0, -18 + Math.sin(t * 3) * .8, 6, 2, 0, 0, 7); g.stroke(); // 光环
+    blob(g, "rgba(255,220,120,.9)", 0, -18, 10, 5); g.strokeStyle = "#FFD966"; g.lineWidth = 1.6; g.beginPath(); g.ellipse(0, -18 + Math.sin(t * 3) * .8, 6, 2, 0, 0, 7); g.stroke(); // 光环
     g.restore();
     for (let i = 0; i < 3; i++) { const k = (t * .7 + i / 3) % 1; g.fillStyle = `rgba(255,240,190,${1 - k})`; star(g, x - f * (6 + k * 18), fy + 4 + k * 10, 1.8 - k); }
     return;
@@ -230,10 +234,9 @@ export function drawPet(g, x, y, kind, t, f, moving) {
     const fy = y - 58 + Math.sin(t * 2.6) * 6;
     g.fillStyle = "rgba(40,0,10,.18)"; g.beginPath(); g.ellipse(x, y + 1, 8, 2.4, 0, 0, 7); g.fill();
     for (let i = 1; i <= 8; i++) { const k = i / 8; g.fillStyle = `rgba(255,232,150,${.8 - k * .8})`; star(g, x - f * i * 7, fy - 8 + Math.sin(t * 6 - i) * 3, 2.6 - k * 1.6); }
-    g.save(); g.translate(x, fy); g.rotate(Math.sin(t * 2.6) * .08 * f); g.shadowColor = "rgba(255,215,120,.9)"; g.shadowBlur = 12;
+    g.save(); g.translate(x, fy); g.rotate(Math.sin(t * 2.6) * .08 * f);
     drawPet(g, 0, 10, "petdeer", t, f, false); g.restore();
-    g.save(); g.globalCompositeOperation = "lighter"; const nx = x + 15 * f, ny = fy - 7, gl = g.createRadialGradient(nx, ny, 0, nx, ny, 12);
-    gl.addColorStop(0, `rgba(255,70,70,${.8 + Math.sin(t * 6) * .2})`); gl.addColorStop(1, "rgba(255,40,40,0)"); g.fillStyle = gl; g.fillRect(nx - 12, ny - 12, 24, 24); g.restore();
+    blob(g, "rgba(255,70,70,.95)", x + 15 * f, fy - 7, 12, 12, .8 + Math.sin(t * 6) * .2);
     return;
   }
   if (kind === "penguin") {
