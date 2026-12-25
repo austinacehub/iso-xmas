@@ -27,11 +27,11 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 <div id="tools"><button id="bRace">🛷 雪橇大赛</button><button id="bQR">📱 QR</button><button id="bGather">🔥 全员到营火</button><button id="bSanta">🎅 叫圣诞老人</button><button id="bMeteor">🌠 流星</button><button id="bGM">👑 GM</button><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div><div id="gmP" hidden></div>
 <script src="/iso-xmas/vendor/qrcode.js"></script>
 <script type="module">
-import { drawAvatar, randomAv, code4 } from "./avatar.js?v=24";
-import { CARDS, card } from "./cards.js?v=24";
-import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=24";
-import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=24";
-import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=24";
+import { drawAvatar, randomAv, code4 } from "./avatar.js?v=25";
+import { CARDS, card } from "./cards.js?v=25";
+import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=25";
+import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=25";
+import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=25";
 
 const W = 1920, H = 1080, MAXPX = 1920;
 const cv = document.getElementById("cv"), g = cv.getContext("2d");
@@ -330,14 +330,14 @@ dbGet(ref(db, `town/${room}/o/_wall/sv`)).then(s => { const v = s.val(); if (v &
 });
 function packSv(p) {
   return { stars: p.stars, vch: p.vch, owned: [...p.owned], wear: p.wear, inv: p.inv, done: [...p.done], hist: [...(p.taskHist || [])], boxes: [...p.boxes], gm: !!p.gm,
-    meetN: p.meetN || 0, meets: p.meets, met: [...(p.metOk || [])], task: p.task ? { tgt: p.task.tgt, n: p.task.n, text: p.task.text, src: p.task.src } : null, x: Math.round(p.x), y: Math.round(p.y) };
+    meetN: p.meetN || 0, meets: p.meets, met: [...(p.metOk || [])], vb: p.vb || 0, task: p.task ? { tgt: p.task.tgt, n: p.task.n, text: p.task.text, src: p.task.src } : null, x: Math.round(p.x), y: Math.round(p.y) };
 }
 function unpackSv(p, v) {
   p.stars = v.stars || 0; p.vch = v.vch || 0; p.owned = new Set(v.owned || []); p.wear = v.wear || {}; p.inv = v.inv || {}; p.done = new Set(v.done || []);
   p.taskHist = new Set(v.hist || []); p.boxes = new Set(v.boxes || []); p.gm = !!v.gm; p.meetN = v.meetN || 0; p.meets = v.meets || {};
   if (v.task) p.task = { ...v.task, at: now0() };
   if (v.x) { p.x = v.x; p.y = v.y; }
-  p.metOk = new Set(v.met || []);
+  p.metOk = new Set(v.met || []); p.vb = v.vb || 0;
   for (const k in p.meets) if (p.meets[k] && p.meets[k].ok) p.metOk.add(k);
   for (const k of p.metOk) metPairs.set(meetKey(p, { id: k }), { ok: true, q: (p.meets[k] || {}).q || "" });
 }
@@ -353,7 +353,7 @@ function saveTick(now) {
 function fullOut(p) {
   const tq = p.task && players.get(p.task.tgt);
   out(p, { stars: p.stars, zone: p.zone || "plaza", skiing: false, code: p.code, vch: p.vch, owned: [...p.owned], wear: p.wear, boxes: p.boxes.size, inv: p.inv, fireQ: FIRE_Q[fireQi], gift: null, roast: 0, mug: false, race: null,
-    meets: p.meets, gm: !!p.gm, win: win ? { k: win.k, end: Date.now() + (win.until - now0()) } : null, duel: null, task: p.task ? { text: p.task.text, n: p.task.n, av: tq ? tq.av : null, src: p.task.src, id: p.task.tgt } : null, hi: Date.now() });
+    meets: p.meets, gm: !!p.gm, vb: p.vb || 0, win: win ? { k: win.k, end: Date.now() + (win.until - now0()) } : null, duel: null, task: p.task ? { text: p.task.text, n: p.task.n, av: tq ? tq.av : null, src: p.task.src, id: p.task.tgt } : null, hi: Date.now() });
 }
 
 const codeOf = (id, av) => (/^\d{4}$/.test(av.bd || "") && /^[A-Z]$/.test(av.ini || "")) ? av.bd + av.ini : code4(id);
@@ -433,7 +433,7 @@ const inZone = z => [...players.values()].filter(p => p.zone === z && !p.ski);
 // ---------- 动作 ----------
 const ROAST_MS = 9000;
 // 每一站最多能拿几次星光（真人一晚在小镇最多约 80 分；雪橇大赛另外算）
-const CAP = { thank: 3, meet: 99 }; // 相遇不设上限：认识越多人分数越多
+const CAP = { thank: 3, meet: 99 }, VB_MAX = 7; // 相遇不设上限：认识越多人分数越多
 // 每个档口的星光只在第一次玩的时候给
 function award(p, key, n, msg) {
   if (!p.done.has(key)) { p.done.add(key); addStars(p, n, `${msg} +${n} 星光`); }
@@ -456,6 +456,12 @@ function act(p, d) {
     launchLantern(p.av.name, text, p.bot);
     log(`✨ ${p.av.name} 的 2027 愿望：${text.slice(0, 14)}`); burst(STALLS.wish.cx, STALLS.wish.base - 110, "#FFD27A", 20);
     award(p, "wish", 2, "2027 的愿望挂上许愿墙了 ✨");
+  }
+  else if (t === "buy" && p.zone === "cards" && d.text === "vch") { // voucher：1、2、4、8、16、32、64 星光，每人最多 7 张
+    const n = p.vb || 0; if (n >= VB_MAX) { toast(p, `🎟 voucher 每人最多买 ${VB_MAX} 张，已经买完了`); return; }
+    const price = 2 ** n; if (p.stars < price) { toast(p, `星光不够，还差 ${price - p.stars} ⭐`); return; }
+    p.stars -= price; p.vb = n + 1; p.vch++; boardDirty = true; out(p, { stars: p.stars, vch: p.vch, vb: p.vb });
+    toast(p, `买到 🎟 voucher！下一张要 ${p.vb >= VB_MAX ? "（已买完）" : 2 ** p.vb + " 星光"}`); say(p, "🎟", 2200, true); burst(STALLS.cards.cx, STALLS.cards.base - 120, "#FFE7A8", 18);
   }
   else if (t === "buy" && p.zone === "cards") {
     const c = card(String(d.text || "")); if (!c) return;

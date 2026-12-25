@@ -139,12 +139,12 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div id="toast"></div>
 
 <script type="module">
-import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=24";
-import { CARDS, card } from "./cards.js?v=24";
-import { TEAMS, team, mascot, badge } from "./teams.js?v=24";
-import { readOotd } from "./ootd.js?v=24";
-import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=24";
-import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=24";
+import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=25";
+import { CARDS, card } from "./cards.js?v=25";
+import { TEAMS, team, mascot, badge } from "./teams.js?v=25";
+import { readOotd } from "./ootd.js?v=25";
+import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=25";
+import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=25";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -239,7 +239,7 @@ function connect() {
     const o = s.val(); if (!o) return;
     if (!heard) { heard = true; clearTimeout(waitT); net(""); }
     if (S._init && (o.stars || 0) > S.stars) sfx("coin");
-    S.stars = o.stars || 0; $("stars").textContent = S.stars;
+    S.stars = o.stars || 0; $("stars").textContent = S.stars; S.vb = o.vb || 0;
     const fresh = (k, v) => { const was = seen[k]; seen[k] = v; return S._init && was !== v; }; // 第一次载入的旧资料不弹出，之后的每一次变化都会弹
     if (o.toast && fresh("toast", o.toast.n)) toast(o.toast.m);
     if (o.buzz && fresh("buzz", o.buzz)) navigator.vibrate?.(60);
@@ -473,8 +473,10 @@ function closeOvl() { $("ovl").hidden = true; ovlKind = ""; }
 $("ovl").onclick = e => { if (e.target.id === "ovl") closeOvl(); };
 function shopSheet() {
   const here = S.zone === "cards";
+  const vn = S.vb || 0, vp = 2 ** vn, vDone = vn >= 7;
   ovl(`<h2>🃏 卡牌商店</h2><p>你有 <b style="color:var(--gold-hi)">⭐ ${S.stars}</b>${here ? "" : " · 要走到「卡牌档口」才能买"}</p>
-    <div class="list">${CARDS.map(c => `<div class="it"><div class="ic">${c.icon}</div><div class="x"><b>${esc(c.name)} · ⭐${c.price}</b><p>${esc(c.desc)}</p></div>
+    <div class="list"><div class="it" style="border-color:var(--gold)"><div class="ic">🎟</div><div class="x"><b>Voucher · ⭐${vDone ? "—" : vp}</b><p>拿去纪念品档口抽盲盒 / 换配件。越买越贵：1、2、4、8、16、32、64（已买 ${vn}/7）</p></div>
+      <button class="btn sm" data-buy="vch" ${!here || vDone || S.stars < vp ? "disabled" : ""}>${vDone ? "买完了" : "买"}</button></div>${CARDS.map(c => `<div class="it"><div class="ic">${c.icon}</div><div class="x"><b>${esc(c.name)} · ⭐${c.price}</b><p>${esc(c.desc)}</p></div>
       <button class="btn sm" data-buy="${c.id}" ${!here || S.stars < c.price || (S.inv[c.id] || 0) >= (c.max || 99) ? "disabled" : ""}>${(S.inv[c.id] || 0) >= (c.max || 99) ? "已有" : "买"}</button></div>`).join("")}</div>
     <button class="btn sm ghost" id="xc">关闭</button>`, "shop");
   $("xc").onclick = closeOvl;
