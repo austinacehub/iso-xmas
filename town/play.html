@@ -111,8 +111,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <label class="l">发色</label><div class="row" id="o-hair"></div>
   <label class="l">外套 / 上衣</label><div class="row" id="o-outfit"></div>
   <label class="l">下装</label><div class="row" id="o-pants"></div>
-  <label class="l">帽子</label><div class="row" id="o-hat"></div>
-  <label class="l">配件</label><div class="row" id="o-acc"></div>
+  <p style="font-size:13px;opacity:.8;margin:10px 0 0">🎩 帽子、翅膀、宠物都要进小镇做任务、用 voucher 换，或从盲盒抽 ✨</p>
   <button class="btn" id="go">走进星光小镇 →</button>
   <div class="net" id="net1"></div>
 </section>
@@ -140,12 +139,12 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div id="toast"></div>
 
 <script type="module">
-import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=21";
-import { CARDS, card } from "./cards.js?v=21";
-import { TEAMS, team, mascot, badge } from "./teams.js?v=21";
-import { readOotd } from "./ootd.js?v=21";
-import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=21";
-import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=21";
+import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=22";
+import { CARDS, card } from "./cards.js?v=22";
+import { TEAMS, team, mascot, badge } from "./teams.js?v=22";
+import { readOotd } from "./ootd.js?v=22";
+import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=22";
+import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=22";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -153,6 +152,7 @@ if (!room) { $("noRoom").hidden = false; throw 0; }
 
 let uid = localStorage.getItem("townUid"); if (!uid) { uid = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("townUid", uid); }
 let av; try { av = JSON.parse(localStorage.getItem("townAv")); } catch (e) {}
+if (av) { av.hat = 4; av.acc = 3; } // 旧资料里的帽子和配件也拿掉
 if (!av) av = randomAv("");
 $("myCode").textContent = (av.bd && av.ini) ? av.bd + av.ini : code4(uid);
 
@@ -182,7 +182,7 @@ function colorRows() {
 }
 function showMake() {
   $("make").hidden = false; $("ctl").hidden = true; $("nm").value = av.name || "";
-  opts("o-skin", SKINS, "skin", 1); opts("o-hair", HAIRS, "hair", 1); colorRows(); opts("o-hat", HATS, "hat"); opts("o-acc", ACCS, "acc");
+  opts("o-skin", SKINS, "skin", 1); opts("o-hair", HAIRS, "hair", 1); colorRows(); av.hat = HATS.length - 1; av.acc = ACCS.length - 1; // 一开始不给帽子和配件
   const ph = localStorage.getItem("townPh"); if (ph) { $("ootdRes").hidden = false; $("ootdImg").src = ph; $("ootdMsg").textContent = "已用你的 OOTD 配色"; }
   $("pub").checked = !!av.pub;
   if (av.bd) { $("bm").value = av.bd.slice(0, 2); $("bdd").value = av.bd.slice(2); } if (av.ini) { $("ini").value = av.ini; $("ini").dataset.touched = 1; }
@@ -214,7 +214,7 @@ $("go").onclick = () => {
   if (!av.name) { $("nm").focus(); toast("先写你的名字 🙂"); return; }
   const bm = $("bm").value, bd = $("bdd").value, ini = ($("ini").value || "").toUpperCase();
   if (!bm || !bd || !/^[A-Z]$/.test(ini)) { toast("填一下生日和英文字母，这是你的见面码 🙂"); return; }
-  av.bd = bm + bd; av.ini = ini; $("myCode").textContent = myCode();
+  av.bd = bm + bd; av.ini = ini; av.hat = 4; av.acc = 3; $("myCode").textContent = myCode();
   localStorage.setItem("townAv", JSON.stringify(av));
   $("make").hidden = true; $("ctl").hidden = false; $("myName").textContent = av.name; drawMini(); connect();
 };
