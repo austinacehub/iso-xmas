@@ -43,6 +43,10 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .wr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
 .wb{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);color:#FFF3DE;cursor:pointer}
 .wb span{font-size:26px;line-height:1.1}.wb small{font-size:10.5px;line-height:1.2;opacity:.9}
+.tl{display:grid;gap:6px}.tr{display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
+.tr b{font:700 13.5px "Noto Sans SC";color:#FFF3DE;white-space:nowrap}.tr small{font-size:11px;opacity:.65;margin-right:auto;white-space:nowrap}
+.tr button{min-width:34px;padding:6px 4px;border-radius:9px;border:1px solid var(--line);background:rgba(233,195,106,.15);color:var(--gold-hi);font:700 13px "Noto Sans SC"}
+.tr button.neg{color:#FFB3B3;background:rgba(200,16,46,.15)}
 .wcat{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 0;font:700 13px "Noto Sans SC";color:#FFE7B5;text-align:left}.wcat span{font:500 11px "Noto Sans SC";opacity:.6}
 .wb.hid{border-color:rgba(255,226,122,.55)}
 .wb.on{border-color:var(--gold);background:rgba(233,195,106,.2);box-shadow:0 0 0 1px var(--gold)}
@@ -139,12 +143,12 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div id="toast"></div>
 
 <script type="module">
-import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=25";
-import { CARDS, card } from "./cards.js?v=25";
-import { TEAMS, team, mascot, badge } from "./teams.js?v=25";
-import { readOotd } from "./ootd.js?v=25";
-import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=25";
-import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=25";
+import { drawAvatar, randomAv, code4, SKINS, HAIRS, OUTFITS, HATS, ACCS } from "./avatar.js?v=26";
+import { CARDS, card } from "./cards.js?v=26";
+import { TEAMS, team, mascot, badge } from "./teams.js?v=26";
+import { readOotd } from "./ootd.js?v=26";
+import { WEAR, wearItem, CATS, drawWearFront, drawWearBack, drawPet } from "./wear.js?v=26";
+import { db, ref, set, get, onValue, onDisconnect } from "./rt.js?v=26";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -548,10 +552,15 @@ async function gmSheet() {
       <button class="btn sm ghost" data-g="santa">🎅 叫圣诞老人</button><button class="btn sm ghost" data-g="meteor">🌠 流星</button>
       <button class="btn sm ghost" data-g="botme" style="grid-column:1/-1">🤖 测试：叫一个测试小人对我出牌</button>
     </div>
+    <div style="text-align:left;font:700 14px 'Noto Serif SC';color:var(--gold-hi);margin:14px 0 4px">🏅 整组加分（线下游戏）</div>
+    <div class="tl">${TEAMS.map(T => `<div class="tr"><span style="color:${T.c}">●</span><b>${esc(T.name)}</b><small>${(TM && TM[T.id]) || 0} 人</small>
+      ${[1, 3, 5, 10].map(n => `<button data-ts="${T.id}:${n}">+${n}</button>`).join("")}<button class="neg" data-ts="${T.id}:-5">−5</button></div>`).join("")}</div>
     <div style="text-align:left;font:700 14px 'Noto Serif SC';color:var(--gold-hi);margin:14px 0 4px">给分 / 指定 GM（点名字）</div>
     <input id="gq" placeholder="打名字找人" autocomplete="off"><div class="list" id="gl">载入中…</div>
     <button class="btn sm ghost" id="gx">关闭</button>`, "gm");
   $("gx").onclick = closeOvl;
+  $("ovlBox").querySelectorAll("[data-ts]").forEach(b => b.onclick = () => { const [tm, n] = b.dataset.ts.split(":"); const T = team(tm);
+    if (!confirm(`${T.name}全队 ${+n > 0 ? "+" : ""}${n} 星光？`)) return; send({ t: "gm", text: `tstar:${tm}:${n}` }); navigator.vibrate?.(20); b.style.background = "rgba(233,195,106,.5)"; setTimeout(() => b.style.background = "", 800); });
   $("ovlBox").querySelectorAll("[data-g]").forEach(b => b.onclick = () => { if (b.dataset.g === "win:off" && !confirm("结束卡牌时间？")) return; send({ t: "gm", text: b.dataset.g }); navigator.vibrate?.(20); });
   $("gRace").onclick = raceCtlSheet;
   const d = (await get(ref(db, `${base}/dir`))).val() || {};

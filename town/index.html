@@ -27,11 +27,11 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 <div id="tools"><button id="bRace">🛷 雪橇大赛</button><button id="bQR">📱 QR</button><button id="bGather">🔥 全员到营火</button><button id="bSanta">🎅 叫圣诞老人</button><button id="bMeteor">🌠 流星</button><button id="bGM">👑 GM</button><button id="bBots">＋10 测试小人</button><button id="bClear">清掉测试小人</button><button id="bFs">全屏</button></div><div id="gmP" hidden></div>
 <script src="/iso-xmas/vendor/qrcode.js"></script>
 <script type="module">
-import { drawAvatar, randomAv, code4 } from "./avatar.js?v=25";
-import { CARDS, card } from "./cards.js?v=25";
-import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=25";
-import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=25";
-import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=25";
+import { drawAvatar, randomAv, code4 } from "./avatar.js?v=26";
+import { CARDS, card } from "./cards.js?v=26";
+import { TEAMS, team, mascot, badge, teamCap } from "./teams.js?v=26";
+import { WEAR, wearItem, drawWearBack, drawWearFront, drawPet } from "./wear.js?v=26";
+import { db, ref, update as dbUpdate, set as dbSet, get as dbGet, onValue, onChildAdded, onChildChanged, onChildRemoved } from "./rt.js?v=26";
 
 const W = 1920, H = 1080, MAXPX = 1920;
 const cv = document.getElementById("cv"), g = cv.getContext("2d");
@@ -965,6 +965,13 @@ function gmCmd(p, text) {
     const cid = win.k === "drink" ? "drink" : pick(["grab", "swap"]); b.inv[cid] = (b.inv[cid] || 0) + 1;
     playCard(b, cid === "swap" ? "swap" : `${cid}:${p.id}`); if (cid === "swap") { const D = duelQ[duelQ.length - 1]; if (D && D.a === b) D.d = p; }
     toast(p, `🤖 ${b.av.name} 对你出了 ${card(cid).icon} ${card(cid).name}，准备回应！`);
+  }
+  else if (c === "tstar") { // 线下游戏：整组一起加分
+    const T = TEAMS.find(x => x.id === a), n = clamp(parseInt(b) || 0, -50, 50); if (!T || !n) return;
+    const ms = members(a); if (!ms.length) { toast(p, `${T.name}还没有人`); return; }
+    for (const m of ms) { m.stars = Math.max(0, m.stars + n); out(m, { stars: m.stars }); if (m !== p) toast(m, n > 0 ? `🏅 ${T.name}全队 +${n} 星光！` : `${T.name}全队 ${n} 星光`); buzz(m); say(m, n > 0 ? `⭐ +${n}` : `⭐ ${n}`, 2500, true); if (n > 0) burst(m.x, m.y - 60, "#FFE27A", 12); }
+    boardDirty = true; ann = { text: `🏅 ${T.name} 全队 ${n > 0 ? "+" : ""}${n} 星光！`, t0: now };
+    toast(p, `${T.name} ${ms.length} 人各 ${n > 0 ? "+" : ""}${n} ⭐`); log(`🏅 ${T.name}全队 ${n > 0 ? "+" : ""}${n} 星光`);
   }
   else if (!q) toast(p, "找不到这个人");
   else if (c === "star") {
